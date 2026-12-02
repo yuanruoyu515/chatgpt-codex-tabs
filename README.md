@@ -47,6 +47,10 @@ It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser,
   </tr>
 </table>
 
+<img alt="CodexHost's app with the tab bar under the conversation header; a thread popped out into its own window sits beside it, showing only that conversation" src="assets/web-windows.png" width="800">
+
+<img alt="The tab bar in CodexHost's app, with a tab's right-click menu: close tab, close other tabs, close tabs to the right, open in new window" src="assets/web-menu.png" width="800">
+
 ## <img src="assets/icons/cursor-click.svg" width="20" height="20" align="top"> What you get
 
 <table>

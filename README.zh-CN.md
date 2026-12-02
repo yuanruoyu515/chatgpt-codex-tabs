@@ -47,6 +47,10 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
   </tr>
 </table>
 
+<img alt="CodexHost 里的标签栏在对话标题下面；旁边是拆出来的独立窗口，只显示这一个对话" src="assets/web-windows.png" width="800">
+
+<img alt="CodexHost 里的标签栏和标签右键菜单：关闭标签、关闭其他标签、关闭右侧标签、在新窗口中打开" src="assets/web-menu.png" width="800">
+
 ## <img src="assets/icons/cursor-click.svg" width="20" height="20" align="top"> 功能
 
 <table>

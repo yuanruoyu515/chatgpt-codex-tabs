@@ -5,7 +5,7 @@
     "en": "Codex Tabs",
     "zh-CN": "Codex 标签栏"
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": {
     "en": "Browser-style tabs above the chat, in the Codex desktop app and in CodexHost's own app and Web UI.",
     "zh-CN": "在对话上方加一排浏览器式标签，Codex 桌面版和 CodexHost 自己的桌面版、网页版都能用。"
@@ -22,10 +22,9 @@
   ],
   "icon": "assets/icon.png",
   "screenshots": [
-    "assets/tabs-light.png",
     "assets/web-windows.png",
     "assets/web-menu.png",
-    "assets/tab-menu-en-light.png"
+    "assets/codex-menu.png"
   ],
   "desktop": {
     "apiVersion": 1,

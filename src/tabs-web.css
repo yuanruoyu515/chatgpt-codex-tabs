@@ -1,0 +1,20 @@
+/* Codex Tabs in CodexHost Web. Loaded after tabs.css: the bar is a row of the conversation column, and colors come from the Web UI's own tokens. */
+#ruoyu-chat-tabs,#ruoyu-chat-tabs-menu,#ruoyu-chat-tabs-ghost{--rt-fg:var(--dsw-alias-label-primary,#0f1115);--rt-muted:var(--dsw-alias-label-secondary,#61666b);--rt-hover:var(--dsw-alias-interactive-bg-hover,#2631480f);--rt-line:var(--dsw-alias-border-l2,#0000001a);--rt-ring:var(--dsw-alias-link,#4176e6);--rt-bg:var(--dsw-alias-bg-base,Canvas)}
+.rt-web-slot{flex:none;position:relative;z-index:1;min-width:0}
+#ruoyu-chat-tabs{position:relative;height:38px;padding:0 12px;font-family:var(--dsw-font-family,inherit)}
+#ruoyu-chat-tabs .rt-item{border-radius:var(--dsw-radius-sm,8px)}
+#ruoyu-chat-tabs .rt-add{border-radius:var(--dsw-radius-sm,8px)}
+#ruoyu-chat-tabs .rt-dot{background:var(--dsw-alias-state-business-primary,#4176e6)}
+#ruoyu-chat-tabs .rt-dot.rt-waiting{background:var(--dsw-alias-state-warn-primary,#f59e0b)}
+#ruoyu-chat-tabs .rt-agent{border-radius:3px}
+#ruoyu-chat-tabs.rt-detaching .rt-item.rt-lifted{opacity:.4;box-shadow:none}
+#ruoyu-chat-tabs-menu{border:0;background:var(--dsw-menu-surface-fill,var(--rt-bg));-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter,none);backdrop-filter:var(--dsw-menu-backdrop-filter,none);box-shadow:var(--dsw-elevation-prominent,0 8px 28px rgb(0 0 0/.16));font-family:var(--dsw-font-family,inherit)}
+#ruoyu-chat-tabs-menu button{border-radius:var(--dsw-radius-xs,6px)}
+#ruoyu-chat-tabs-ghost{position:fixed;left:0;top:0;z-index:1001;display:flex;align-items:center;gap:6px;max-width:240px;height:28px;padding:0 10px;box-sizing:border-box;border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-menu-surface-fill,var(--rt-bg));-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter,none);backdrop-filter:var(--dsw-menu-backdrop-filter,none);box-shadow:var(--dsw-elevation-prominent,0 8px 28px rgb(0 0 0/.16));color:var(--rt-fg);font:430 13px/18px var(--dsw-font-family,-apple-system,sans-serif);pointer-events:none;white-space:nowrap}
+#ruoyu-chat-tabs-ghost[hidden]{display:none}
+#ruoyu-chat-tabs-ghost span{overflow:hidden;text-overflow:ellipsis}
+#ruoyu-chat-tabs-ghost .rt-agent{flex:none;width:14px;height:14px}
+[data-cx-ext-chatgpt-codex-tabs-dragging],[data-cx-ext-chatgpt-codex-tabs-dragging] *{user-select:none!important;-webkit-user-select:none!important;cursor:default!important}
+/* A popped-out window shows one thread: no sidebar, no sidebar rail. */
+[data-cx-ext-chatgpt-codex-tabs-window] [data-cx-region="app"]>:has([data-cx-region="sidebar"]){display:none!important}
+[data-cx-ext-chatgpt-codex-tabs-window] [data-cx-region="app"]>:has([data-cx-region="conversation"]){grid-column:1/span 2!important}

@@ -143,6 +143,11 @@ CodexHost can load the tab bar itself, so you don't need the LaunchAgent at all:
 
 It's the same bar either way, and both read the same saved tab list. If the LaunchAgent is still installed, it steps aside while the extension is on, and `python3 uninstall.py` removes it. Turning the extension off in CodexHost removes the bar straight away. Opening the app from the Dock still needs CodexHost to take over the launch, which is what [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) does.
 
+The extension also works in CodexHost's own UI: in the browser (CH Web) and in the CodexHost desktop app, which wraps that same page. There the bar sits under the conversation header, and each tab carries the agent's icon. You can also move a tab into its own window. Drag it off the bar, or right-click it and pick **Open in new window**. The window shows just that thread, with no sidebar, and the tab leaves the bar.
+
+- **In a browser** that opens a popup window. Nothing else is needed.
+- **In the CodexHost desktop app** pages may not open windows, so this needs the local build with a small backend: run `python3 build_extension.py --windows` and import `dist/local/chatgpt-codex-tabs-<version>-windows.zip`. The backend is a Node process that CodexHost keeps running while the extension is on (about 40 MB). The windows come from a helper that starts with the first popped-out tab and quits when you close the last one. The plugin market won't accept this build because it starts a process, so the market version hides the option in the desktop app.
+
 </details>
 
 ### <img src="assets/icons/number-circle-three.svg" width="20" height="20" align="top"> Check it
@@ -241,6 +246,7 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 4. `renderer.js` reads the sidebar rows (`data-app-action-sidebar-thread-*`) to build tabs. With CodexHost, it copies the agent logo from CodexHost's `data-codexhost-sidebar-agent-icon` span and caches it per agent in `localStorage`, so a tab keeps its logo while its sidebar row is collapsed or scrolled away.
 5. Switching tabs clicks the sidebar row, or falls back to the app's own `open-in-main-window` message. Right-clicking a tab opens the tab bar's own menu. Hovering its **Thread options…** item sends a right-click to that row, so the app opens its own menu. That menu is native, so the tab actions can't be added to it. It opens on hover rather than on click because macOS puts a native menu under the pointer when it opens right after a click, whatever position the app asks for.
 6. As a CodexHost extension, the same `renderer.js` runs through CodexHost's desktop extension API. `build_extension.py` wraps it with `codexhost/activate.js` into `desktop.js` and ships `tabs.css` as `desktop.css`. CodexHost injects both. The bar touches the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the stylesheet and the marks when the extension is turned off.
+7. In CodexHost's own UI the same file runs again, wrapped by `codexhost/web.mjs` into the `web` entry (`web/index.mjs`, with `tabs.css` plus `src/tabs-web.css`). There it doesn't read the app's internals: the selected thread comes from `api.session`. Titles, agent and running state come from the sidebar rows' data attributes, read only, or from `api.threads.watchTree` for threads hidden in a collapsed folder. The bar mounts into the conversation column with `api.dom.mount`. A popped-out window opens `?session=<id>&cxTabsWindow=1`, and in that window the extension hides the sidebar instead of showing a bar. In the desktop app, the local build's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`. That helper draws native windows with WebKit, all sharing one cookie store kept in memory. It signs in with the local link CodexHost writes to `web-service-ready.json`, sent over stdin, never on a command line.
 
 I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS refused to launch it (spawn error 163 from restricted entitlements, then library validation failing on mixed Team IDs), and every official update would have meant doing it all again. Runtime injection skips all of that, and I'd pick it again.
 
@@ -248,8 +254,9 @@ I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS 
 |---|---|
 | `src/renderer.js` | The tab bar. Runs inside the app's main window |
 | `src/tabs.css` | The tab bar's stylesheet |
+| `src/tabs-web.css` | Extra styles for CodexHost's own UI |
 | `src/inject.py` | The injector. A minimal DevTools client, standard library only |
-| `codexhost/` | The CodexHost extension: manifest, entry wrapper, icon |
+| `codexhost/` | The CodexHost extension: manifest, entry wrappers, icon, and the local build's window backend |
 | `build_extension.py` | Builds the CodexHost extension package into `dist/` |
 | `install.py` / `uninstall.py` | Register or remove the LaunchAgent |
 | `doctor.py` | Read-only health check |

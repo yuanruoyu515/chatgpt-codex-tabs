@@ -142,6 +142,11 @@ CodexHost 可以自己加载标签栏，这样就用不着 LaunchAgent：
 
 两种装法是同一个标签栏，读的也是同一份标签记录。LaunchAgent 还装着也没关系，扩展开着时它会自己让开；想卸掉就运行 `python3 uninstall.py`。在 CodexHost 里关掉扩展，标签栏马上消失。从 Dock 打开 App 时，仍然要 CodexHost 接管启动才行，这正是 [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) 做的事。
 
+这个扩展在 CodexHost 自己的界面里也能用：浏览器里的 CH Web，以及把同一个网页包起来的 CodexHost 桌面版。标签栏在对话标题下面，标签上带着 Agent 图标。标签还能拆成单独的窗口：把它拖出标签栏，或者右键选「在新窗口中打开」。新窗口只显示这一个对话，没有侧栏，原来的标签从标签栏里移走。
+
+- **在浏览器里**会开一个弹出窗口，不用另外装什么。
+- **在 CodexHost 桌面版里**，网页不能自己开窗口，得用带小后端的本地构建版：运行 `python3 build_extension.py --windows`，导入 `dist/local/chatgpt-codex-tabs-<版本>-windows.zip`。后端是一个 Node 进程，扩展开着时 CodexHost 会让它一直运行（约 40 MB）。窗口由一个辅助进程画出来，拆出第一个标签时启动，最后一个窗口关掉就退出。这个构建版要启动进程，插件市场不收，所以市场版在桌面版里不显示这个选项。
+
 </details>
 
 ### <img src="assets/icons/number-circle-three.svg" width="20" height="20" align="top"> 检查
@@ -240,6 +245,7 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 4. `renderer.js` 读侧栏每一行的 `data-app-action-sidebar-thread-*` 属性来生成标签。装了 CodexHost 时，再从它的 `data-codexhost-sidebar-agent-icon` 复制 Agent logo，按 Agent 缓存到 `localStorage`。侧栏折叠或滚走了，标签上的 logo 也还在。
 5. 切换标签时点侧栏对应那一行；找不到那一行，就发 App 自己的 `open-in-main-window` 消息。右键标签弹出的是标签栏自己的菜单；鼠标移到里面的「对话选项…」上，才把右键转给侧栏那一行，由 App 弹出它自己的菜单。App 那个菜单是系统原生菜单，加不进标签操作。之所以悬停打开而不是点击打开，是因为刚点过鼠标就弹出的原生菜单，macOS 会把它放在光标底下，不管 App 指定的位置。
 6. 装成 CodexHost 扩展时，跑的还是同一份 `renderer.js`，只是走 CodexHost 的桌面扩展接口。`build_extension.py` 用 `codexhost/activate.js` 把它包成 `desktop.js`，`tabs.css` 作为 `desktop.css` 一起打包，由 CodexHost 注入。标签栏改动 App 自己的元素时，只用 CodexHost 的 data 属性标记；关掉扩展时，CodexHost 会把标签栏、样式表和这些标记一起收走。
+7. 在 CodexHost 自己的界面里，跑的还是这份文件，由 `codexhost/web.mjs` 包成 `web` 入口（`web/index.mjs`，样式是 `tabs.css` 加 `src/tabs-web.css`）。这里不碰 App 内部：当前对话来自 `api.session`；标题、Agent 和运行状态从侧栏行的 data 属性只读取得，折叠文件夹里看不到的对话再查 `api.threads.watchTree`。标签栏用 `api.dom.mount` 挂进对话那一栏。拆出来的窗口打开的是 `?session=<id>&cxTabsWindow=1`，扩展在那个窗口里不显示标签栏，改为隐藏侧栏。桌面版里，本地构建版的后端（`codexhost/backend/`）用系统自带的 `osascript` 运行 `window-helper.js`，由它用 WebKit 画原生窗口；这些窗口共用一份只在内存里的 cookie。它用 CodexHost 写在 `web-service-ready.json` 里的本机登录链接登录，链接走 stdin 传过去，不出现在命令行里。
 
 我一开始走的是改包的路：复制一份 App，改 `app.asar`，再 ad-hoc 重签名。macOS 直接拒绝启动（先是受限 entitlement 导致 spawn error 163，后来 Team ID 不一致，库校验又过不去），而且每次官方更新都得从头再来一遍。运行时注入没有这些麻烦，再选一次我还是选它。
 
@@ -247,8 +253,9 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 |---|---|
 | `src/renderer.js` | 标签栏本体，在 App 主窗口里运行 |
 | `src/tabs.css` | 标签栏的样式表 |
+| `src/tabs-web.css` | CodexHost 自己界面里额外的样式 |
 | `src/inject.py` | 注入器，一个最小的 DevTools 客户端，只用标准库 |
-| `codexhost/` | CodexHost 扩展：清单、入口包装、图标 |
+| `codexhost/` | CodexHost 扩展：清单、入口包装、图标，以及本地构建版的窗口后端 |
 | `build_extension.py` | 把 CodexHost 扩展打包到 `dist/` |
 | `install.py` / `uninstall.py` | 注册、移除 LaunchAgent |
 | `doctor.py` | 只读的自检脚本 |

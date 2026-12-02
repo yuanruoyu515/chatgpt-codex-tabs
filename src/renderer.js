@@ -1,20 +1,38 @@
 /* Independent implementation inspired by codexplusplus-horizontal-tabs. */
-// Two loaders run this function. The standalone injector (src/inject.py) passes the stylesheet in
-// `css`. The CodexHost extension (codexhost/activate.js) passes its extension API in `ext`;
+// Three loaders run this function. The standalone injector (src/inject.py) passes the stylesheet in
+// `css`. The CodexHost extension passes its extension API: `ext` in the Codex desktop app
+// (codexhost/activate.js), `web` in CodexHost's own Web UI and desktop shell (codexhost/web.mjs).
 // CodexHost then installs the stylesheet itself and removes everything when the extension is off.
+// In the Codex desktop app the bar reads the sidebar's DOM; in CodexHost Web it reads the
+// extension API (active session, thread tree) and does not touch the sidebar at all.
 (function installTabs(navigate, options) {
   'use strict';
-  const { css, ext } = options || {};
+  const { css, ext, web } = options || {};
   // When the CodexHost extension runs the bar, the standalone injector leaves it alone.
-  if (!ext && window.__ruoyuTabs?.host === 'codexhost') return;
+  if (!ext && !web && window.__ruoyuTabs?.host === 'codexhost') return;
   window.__ruoyuTabs?.dispose();
   // Only the main window gets a tab bar; overlays and windows opened on a single route do not.
-  if (new URL(location.href).searchParams.has('initialRoute')) return;
+  if (!web && new URL(location.href).searchParams.has('initialRoute')) return;
   const store = localStorage;
+  // A tab popped out into its own window (CodexHost Web only) shows just that thread: no tab bar
+  // and no sidebar. The flag survives reloads of that window through sessionStorage.
+  const WINDOW_FLAG = 'cxTabsWindow';
+  if (web && isPoppedOut()) return windowMode();
+  function isPoppedOut() {
+    let flag = new URL(location.href).searchParams.get(WINDOW_FLAG) === '1';
+    try { if (flag) sessionStorage.setItem(WINDOW_FLAG, '1'); else flag = sessionStorage.getItem(WINDOW_FLAG) === '1'; } catch {}
+    return flag;
+  }
+  function windowMode() {
+    try { web.dom.mark(document.documentElement, 'window'); } catch {}
+    const dispose = () => { try { web.dom.unmark(document.documentElement, 'window'); } catch {} };
+    web.signal.addEventListener('abort', dispose, { once: true });
+    return dispose;
+  }
   // The bar changes the app's own elements only through data-attribute marks, which tabs.css
   // targets. Under CodexHost these calls go through its extension API.
   const MARK = 'data-cx-chatgpt-codex-tabs-';
-  const dom = ext ? ext.dom : {
+  const dom = ext ? ext.dom : web ? web.dom : {
     mount: (node, parent) => parent.append(node),
     mark: (el, name) => el.setAttribute(MARK + name, ''),
     unmark: (el, name) => el.removeAttribute(MARK + name),
@@ -26,29 +44,29 @@
   const MAX_TABS = 30;
   // UI strings follow the app's own language: it sets <html lang> from the language chosen in
   // its settings. Languages without a table here fall back to English.
-  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow.
+  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow.
   const STRINGS = {
-    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar'],
-    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话'],
-    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話'],
-    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません'],
-    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음'],
-    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral'],
-    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale'],
-    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste'],
-    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale'],
-    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral'],
-    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral'],
-    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk'],
-    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym'],
-    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели'],
-    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі'],
-    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok'],
-    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên'],
-    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping'],
-    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง'],
+    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window'],
+    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开'],
+    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟'],
+    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く'],
+    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기'],
+    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva'],
+    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre'],
+    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen'],
+    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra'],
+    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela'],
+    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela'],
+    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster'],
+    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie'],
+    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне'],
+    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні'],
+    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç'],
+    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới'],
+    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru'],
+    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่'],
   };
-  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow'];
+  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow'];
   // Titles stored by older versions for threads without a name; shown in the current language now.
   const OLD_UNTITLED = new Set(['未命名对话']);
   let str = {}, lang = '';
@@ -64,16 +82,18 @@
   }
   localize();
   // A thread started in this session keeps a client-side id ("client-new-thread:<uuid>") on its row.
-  const ID = /^(?:client-new-thread:)?[\w-]{1,100}$/, CLIENT = 'client-new-thread:';
+  // CodexHost Web ids can also carry a prefix such as "web-remote:".
+  const ID = web ? /^[\w.:-]{1,256}$/ : /^(?:client-new-thread:)?[\w-]{1,100}$/, CLIENT = 'client-new-thread:';
   const abort = new AbortController();
   const opts = { signal: abort.signal };
   // active: the tab shown as selected. appActive: what the app itself reports.
   // pending: a tab the user just picked, shown as selected before the app catches up.
   let tabs = [], active = '', appActive = '', pending = null, scrolledTo = '';
   let disposed = false, timer = 0, suppressed = '', saved = '';
+  const AGENT = /^[\w.-]{1,64}$/;
   try { tabs = JSON.parse(store.getItem(key) || '[]').filter(valid).slice(-MAX_TABS).map(stored); } catch {}
   for (const tab of tabs) if (OLD_UNTITLED.has(tab.title)) tab.title = '';
-  function valid(t) { return t && typeof t.id === 'string' && ID.test(t.id) && typeof t.title === 'string' && (t.agent === undefined || /^[\w-]{1,40}$/.test(t.agent)); }
+  function valid(t) { return t && typeof t.id === 'string' && ID.test(t.id) && typeof t.title === 'string' && (t.agent === undefined || AGENT.test(t.agent)); }
   function stored({ id, title, agent }) { return agent ? { id, title, agent } : { id, title }; }
   function visible(el) { return el && !el.closest('[data-app-shell-active-page="false"], [inert]') && el.getBoundingClientRect().width > 0; }
   function isLocal(r) { return ['', 'local'].includes(r.getAttribute(attr + 'host-id') || ''); }
@@ -115,6 +135,7 @@
     return kind;
   }
   function agentIcon(kind) {
+    if (web) return webAgentIcon(kind);
     if (!kind || !icons[kind]) return null;
     if (!iconParsed.has(kind)) {
       const tpl = document.createElement('template'); tpl.innerHTML = icons[kind];
@@ -123,6 +144,20 @@
       iconParsed.set(kind, el?.hasAttribute(agentAttr) ? el : null);
     }
     return iconParsed.get(kind)?.cloneNode(true) || null;
+  }
+  // CodexHost Web describes each harness with a name and an icon URL. A harness that is not known
+  // yet (its catalog still loading) is looked up again on the next render.
+  function webAgentIcon(kind) {
+    if (!kind) return null;
+    if (!iconParsed.has(kind)) {
+      const info = web.harnesses?.describe(kind);
+      if (!info?.icon) return null;
+      const img = document.createElement('img');
+      img.className = 'rt-agent'; img.alt = ''; img.width = img.height = 14; img.draggable = false;
+      img.src = info.icon; img.dataset.name = info.name || '';
+      iconParsed.set(kind, img);
+    }
+    return iconParsed.get(kind).cloneNode(true);
   }
   function persist() { try { const value = JSON.stringify(tabs.map(stored)); if (value !== saved) { store.setItem(key, value); saved = value; } } catch {} }
   const icon = {
@@ -134,10 +169,60 @@
   bar.id = 'ruoyu-chat-tabs';
   const list = document.createElement('div'); list.className = 'rt-list'; list.setAttribute('role','tablist'); bar.append(list);
   const add = document.createElement('button'); add.className = 'rt-add'; add.innerHTML = icon.plus;
-  add.addEventListener('click', () => navigate('/'), opts); bar.append(add);
+  add.addEventListener('click', () => newChat(), opts); bar.append(add);
   const menu = document.createElement('div'); menu.id = 'ruoyu-chat-tabs-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
+  // Shown under the pointer while a tab is dragged out of the bar to open it in its own window.
+  const ghost = document.createElement('div'); ghost.id = 'ruoyu-chat-tabs-ghost'; ghost.hidden = true;
   if (style) document.head.append(style);
-  dom.mount(bar, document.body); dom.mount(menu, document.body);
+  // CodexHost Web mounts the bar into the conversation column (see webLayout); menus go in a body container.
+  let slot = null, overlay = null;
+  if (web) { overlay = web.dom.mount(document.body); overlay?.container.append(menu, ghost); }
+  else { dom.mount(bar, document.body); dom.mount(menu, document.body); }
+  function newChat() {
+    if (!web) return navigate('/');
+    // The Web UI's own "new chat" button; it sits in the conversation header at every width.
+    const button = document.querySelector('[data-cx-region="topbar"] [data-phone-new-session]')
+      || document.querySelector('[data-phone-new-session]');
+    if (button) button.click();
+    else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', metaKey: true, altKey: true, bubbles: true }));
+  }
+  function openThread(id) {
+    if (!web) return navigate('/local/' + id);
+    web.navigate?.openThread(id).catch(() => {});
+  }
+  // Popping a tab out into its own window (CodexHost Web only): from the tab menu, or by dragging
+  // the tab off the bar. In a browser the page opens a popup window itself. CodexHost's desktop
+  // shell refuses new windows, so there the extension's backend opens a native one, if the
+  // installed package has a backend (codexhost/backend/). Otherwise the feature stays hidden.
+  let popper = null;
+  if (web && window.__CODEXHOST_DESKTOP_SHELL__ !== true) popper = browserPopout;
+  else if (web) web.backend.invoke('windows/status').then(r => { if (!disposed && r?.available) popper = shellPopout; }, () => {});
+  function popupUrl(id) {
+    const url = new URL('./', document.baseURI); url.search = ''; url.hash = '';
+    url.searchParams.set('session', id); url.searchParams.set(WINDOW_FLAG, '1');
+    return url.href;
+  }
+  async function browserPopout(tab, f) {
+    const win = window.open(popupUrl(tab.id), 'cx-tab-' + tab.id.replace(/\W/g, '_'),
+      `popup,width=${f.w},height=${f.h},left=${f.x},top=${f.y}`);
+    if (win) try { win.opener = null; } catch {}
+    return !!win;
+  }
+  async function shellPopout(tab, f) {
+    const r = await web.backend.invoke('windows/open', { origin: location.origin, threadId: tab.id,
+      title: tab.title || str.untitled, frame: [f.x, f.y, f.w, f.h] }).catch(() => null);
+    return !!r?.ok;
+  }
+  // `at`: the screen point where a dragged tab was dropped. The window opens under it.
+  function popout(id, at) {
+    const tab = tabs.find(t => t.id === id); if (!tab || !popper) return;
+    const w = Math.round(Math.min(Math.max(innerWidth * 0.7, 560), 1000));
+    const h = Math.round(Math.min(Math.max(innerHeight * 0.85, 480), 900));
+    const x = Math.round(at ? at.x - Math.min(160, w / 4) : window.screenX + 48);
+    const y = Math.round(at ? at.y - 14 : window.screenY + 48);
+    // The thread moves to the new window, as a browser tab dragged out of its window does.
+    popper(tab, { x, y, w, h }).then(ok => { if (ok && !disposed) close(id); });
+  }
   function labels() {
     bar.setAttribute('aria-label', str.bar); add.title = str.add; add.setAttribute('aria-label', str.add);
   }
@@ -150,6 +235,7 @@
   const resized = new ResizeObserver(() => layout());
   function layout() {
     if (disposed) return;
+    if (web) return webLayout();
     const main = Array.from(document.querySelectorAll('[data-app-shell-main-surface], main')).find(visible);
     const titlebar = Array.from(document.querySelectorAll('[data-app-shell-main-titlebar], header')).find(visible);
     const body = main?.querySelector('[data-app-shell-main-content-layout]');
@@ -167,18 +253,36 @@
     const bg = getComputedStyle(main).backgroundColor;
     if (bg !== background) { background = bg; bar.style.background = bg; bar.style.setProperty('--rt-bg', bg); menu.style.setProperty('--rt-bg', bg); }
   }
+  // CodexHost Web: the bar is a row of the conversation column, right under its header, so the
+  // conversation below simply gets shorter. Nothing is positioned over the app.
+  function webLayout() {
+    const conv = document.querySelector('[data-cx-region="conversation"]');
+    const hide = !conv || !tabs.length;
+    if (bar.hidden !== hide) bar.hidden = hide;
+    if (!conv) return;
+    if (!slot || !slot.container.isConnected || slot.container.parentElement !== conv) {
+      slot?.dispose();
+      slot = web.dom.mount(conv, 'prepend');
+      if (!slot) return;
+      slot.container.className = 'rt-web-slot';
+      slot.container.append(bar);
+    }
+    let header = conv.querySelector('[data-cx-region="topbar"]');
+    while (header && header.parentElement !== conv) header = header.parentElement;
+    if (header && slot.container.previousSibling !== header) conv.insertBefore(slot.container, header.nextSibling);
+  }
   function go(id) {
     if (!id) return;
     if (id === appActive && !pending) return;
     // Select the tab right away; the app's own navigation finishes a moment later.
     if (id !== active) { pending = { id, at: performance.now() }; active = id; render(); }
-    const row = rowFor(id);
-    if (row) row.click(); else navigate('/local/' + id);
+    const row = web ? null : rowFor(id);
+    if (row) row.click(); else openThread(id);
   }
   function close(id) {
     const at = tabs.findIndex(t => t.id === id); if (at < 0) return;
     suppressed = id; tabs.splice(at, 1); persist();
-    if (id === active) { active = ''; pending = null; if (tabs.length) go(tabs[Math.min(at, tabs.length - 1)].id); else navigate('/'); }
+    if (id === active) { active = ''; pending = null; if (tabs.length) go(tabs[Math.min(at, tabs.length - 1)].id); else newChat(); }
     render(); layout();
   }
   // Close several tabs at once; if the selected one goes, `keep` becomes the selection.
@@ -214,11 +318,15 @@
       }
       const kind = tab.agent || '';
       if (n.kind !== kind) {
-        n.kind = kind; n.open.querySelector('.rt-agent')?.remove();
+        n.open.querySelector('.rt-agent')?.remove();
         const logo = agentIcon(kind); if (logo) n.open.prepend(logo);
-        n.agentName = logo?.getAttribute('aria-label') || '';
+        // A logo that is not available yet is looked up again on the next render.
+        n.kind = logo || !kind ? kind : null;
+        n.agentName = logo?.getAttribute('aria-label') || logo?.dataset.name || '';
       }
-      if (n.dot.hidden === !!tab.running) n.dot.hidden = !tab.running;
+      const busy = !!(tab.running || tab.waiting);
+      if (n.dot.hidden === busy) n.dot.hidden = !busy;
+      if (n.dot.classList.contains('rt-waiting') !== !!tab.waiting) n.dot.classList.toggle('rt-waiting', !!tab.waiting);
       if (n.item.classList.contains('rt-active') !== on) {
         n.item.classList.toggle('rt-active', on);
         n.open.setAttribute('aria-selected', String(on));
@@ -245,6 +353,7 @@
     if (disposed) return;
     clearTimeout(timer); timer = 0;
     if (drag?.moved) return;  // endDrag() refreshes once the tab is dropped
+    if (web) return webRefresh();
     const byId = new Map(); let selected = null;
     for (const r of sidebarRows()) {
       if (!isLocal(r)) continue;
@@ -275,6 +384,49 @@
     }
     render(); persist(); layout();
   }
+  // CodexHost Web: the selection comes from the active session (extension API). Title, harness and
+  // running state come from the sidebar row while it is rendered, else from the thread tree (which
+  // only holds threads with delegations or handoffs), else from the active session. A tab whose
+  // row is in a collapsed folder keeps what it last knew. Rows are only read, never changed.
+  let tree = null;
+  function webRows() {
+    const rows = new Map();
+    for (const r of document.querySelectorAll('[data-cx-region="sidebar"] [data-row-key^="session:"]')) {
+      const id = r.getAttribute('data-row-key').slice(8);
+      if (rows.has(id)) continue;
+      const status = r.querySelector('[data-session-status]')?.getAttribute('data-session-status') || '';
+      rows.set(id, { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
+        agent: r.querySelector('[data-harness-id]')?.getAttribute('data-harness-id') || '',
+        running: status === 'ongoing', waiting: /wait|approv|question|input|attention/.test(status) });
+    }
+    return rows;
+  }
+  function webInfo(id, rows, session) {
+    const row = rows.get(id), node = tree?.nodes[id];
+    if (row) return row;
+    if (node) return { title: node.title || '', agent: node.harnessId, running: node.status === 'running', waiting: node.status === 'waiting' };
+    if (session?.id === id) return { title: session.title || '', agent: '', running: session.running, waiting: false };
+    return null;
+  }
+  function webRefresh() {
+    const session = web.session.getActive(), rows = webRows();
+    appActive = session && !session.isBlank && ID.test(session.id) ? session.id : '';
+    if (pending && (pending.id === appActive || performance.now() - pending.at > 1500)) pending = null;
+    const id = pending ? pending.id : appActive;
+    active = id; if (appActive !== suppressed) suppressed = '';
+    for (const t of tabs) {
+      const info = webInfo(t.id, rows, session); if (!info) continue;
+      t.title = info.title || t.title; if (AGENT.test(info.agent)) t.agent = info.agent;
+      t.running = info.running; t.waiting = info.waiting;
+    }
+    if (id && id === appActive && id !== suppressed && !tabs.some(t => t.id === id)) {
+      const info = webInfo(id, rows, session), agent = AGENT.test(info?.agent) ? info.agent : '';
+      const title = info?.title || '';
+      tabs.push(agent ? { id, title, agent } : { id, title });
+      if (tabs.length > MAX_TABS) tabs.shift();
+    }
+    render(); persist(); layout();
+  }
   // Throttle rather than debounce: a steady stream of mutations must not postpone the refresh forever.
   function schedule() { if (!timer) timer = setTimeout(refresh, 80); }
   const observer = new MutationObserver(ms => {
@@ -285,7 +437,11 @@
       schedule(); return;
     }
   });
-  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page']});
+  const unsubscribe = [];
+  if (web) {
+    unsubscribe.push(web.session.onChange(schedule));
+    if (web.threads) unsubscribe.push(web.threads.watchTree(next => { tree = next; schedule(); }));
+  } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page']});
   window.addEventListener('resize',layout,opts);
   window.addEventListener('popstate',schedule,opts);
   list.addEventListener('click', e => {
@@ -306,15 +462,18 @@
     const item = e.target.closest('.rt-item'); if (!item) return;
     // Select on press, as browsers do; dragging still works from here.
     go(item.dataset.id);
-    drag = { id: item.dataset.id, item, pointerId: e.pointerId, startX: e.clientX, x: e.clientX, moved: false };
+    drag = { id: item.dataset.id, item, pointerId: e.pointerId, startX: e.clientX, x: e.clientX, startY: e.clientY, y: e.clientY, moved: false };
     // Capture from the press on, so the release reaches us wherever the pointer is let go.
     try { list.setPointerCapture(e.pointerId); } catch {}
   }, opts);
   list.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
     if (!(e.buttons & 1)) return endDrag(true);
-    drag.x = e.clientX;
-    if (!drag.moved) { if (Math.abs(drag.x - drag.startX) < 5) return; startDrag(); }
+    drag.x = e.clientX; drag.y = e.clientY; drag.sx = e.screenX; drag.sy = e.screenY;
+    // Only where tabs can be dragged out does a vertical move start a drag.
+    const moved = popper ? Math.hypot(drag.x - drag.startX, drag.y - drag.startY) : Math.abs(drag.x - drag.startX);
+    if (!drag.moved) { if (moved < 5) return; startDrag(); }
+    if (popper) detachCheck();
     dragUpdate();
   }, opts);
   list.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pointerId) endDrag(true); }, opts);
@@ -341,7 +500,7 @@
     if (!tabs.some(t => t.id === id)) return;
     const from = menu.hidden ? document.activeElement : menuFrom?.el;
     menuFrom = { id, el: from };
-    const at = tabs.findIndex(t => t.id === id), hasRow = !!rowFor(id, true);
+    const at = tabs.findIndex(t => t.id === id), hasRow = !web && !!rowFor(id, true);
     // Positions are looked up again when an item runs: the tab list may change while the menu is open.
     const closeRight = () => { const i = tabs.findIndex(t => t.id === id); if (i >= 0) closeOthers(id, tabs.slice(i + 1)); };
     const closeOther = () => { if (tabs.some(t => t.id === id)) closeOthers(id, tabs.filter(t => t.id !== id)); };
@@ -349,8 +508,9 @@
       [str.close, () => close(id), true],
       [str.closeOthers, closeOther, tabs.length > 1],
       [str.closeRight, closeRight, at < tabs.length - 1],
-      null,
-      hasRow ? [str.options, b => openThreadMenu(id, b), true, 'sub'] : [str.noRow, null, false],
+      // The Web UI has no native thread menu to open; it gets "Open in new window" instead.
+      ...web ? (popper ? [null, [str.newWindow, () => popout(id), true]] : [])
+        : [null, hasRow ? [str.options, b => openThreadMenu(id, b), true, 'sub'] : [str.noRow, null, false]],
     ];
     menu.replaceChildren(...entries.map(entry => {
       if (!entry) { const hr = document.createElement('hr'); hr.setAttribute('role', 'separator'); return hr; }
@@ -453,8 +613,29 @@
     };
     d.raf = requestAnimationFrame(step);
   }
+  // A tab dragged well above or below the bar is about to leave it: the others slide back, and a
+  // chip with its title follows the pointer. Releasing there opens the thread in a new window.
+  function detachCheck() {
+    const d = drag, r = bar.getBoundingClientRect();
+    const out = d.y > r.bottom + 32 || d.y < r.top - 32;
+    if (out !== !!d.out) {
+      d.out = out;
+      bar.classList.toggle('rt-detaching', out);
+      if (out) {
+        const tab = tabs.find(t => t.id === d.id), logo = agentIcon(tab?.agent);
+        ghost.replaceChildren(...(logo ? [logo] : []), Object.assign(document.createElement('span'), { textContent: tab?.title || str.untitled }));
+      }
+      ghost.hidden = !out;
+    }
+    if (out) ghost.style.transform = `translate(${Math.round(d.x + 12)}px, ${Math.round(d.y + 8)}px)`;
+  }
   function dragUpdate() {
     const d = drag, start = d.lefts[d.from];
+    if (d.out) {
+      d.item.style.transform = '';
+      if (d.to !== d.from) { d.to = d.from; d.items.forEach(it => { if (it !== d.item) it.style.transform = ''; }); }
+      return;
+    }
     const left = Math.min(Math.max(start + d.x - d.startX + list.scrollLeft - d.scroll0, 0), d.end - d.width);
     d.item.style.transform = `translateX(${left - start}px)`;
     // Swap with a neighbour once the leading edge crosses its midpoint. Testing the dragged tab's
@@ -480,6 +661,10 @@
     try { list.releasePointerCapture(d.pointerId); } catch {}
     if (!d.moved) return;
     cancelAnimationFrame(d.raf);
+    // Released off the bar: put the tab back, then open it in its own window.
+    const detach = d.out && commit; d.out = false;
+    if (detach) commit = false;
+    bar.classList.remove('rt-detaching'); ghost.hidden = true;
     unmark(document.documentElement, 'dragging');
     const moved = commit && d.to !== d.from;
     const before = d.item.getBoundingClientRect().left;
@@ -502,6 +687,7 @@
     const done = () => d.items.forEach(it => { if (!(drag?.moved && drag.item === it)) it.classList.remove('rt-settle', 'rt-lifted'); });
     setTimeout(done, 220);
     refresh();
+    if (detach) popout(d.id, { x: d.sx, y: d.sy });
   }
   list.addEventListener('auxclick', e => {
     const item = e.target.closest('.rt-item');
@@ -540,13 +726,14 @@
     if (drag) cancelAnimationFrame(drag.raf); drag = null;
     clearInterval(interval); clearTimeout(timer);
     observer.disconnect(); langWatch.disconnect(); resized.disconnect(); abort.abort();
+    for (const stop of unsubscribe) try { stop(); } catch {}
     unmark(document.documentElement, 'dragging'); unmark(spaced, 'space');
-    bar.remove(); menu.remove(); style?.remove();
+    bar.remove(); menu.remove(); ghost.remove(); style?.remove(); slot?.dispose(); overlay?.dispose();
     if (window.__ruoyuTabs === instance) delete window.__ruoyuTabs;
   }
-  const instance = { host: ext ? 'codexhost' : 'injector', dispose };
+  const instance = { host: ext ? 'codexhost' : web ? 'codexhost-web' : 'injector', dispose };
   window.__ruoyuTabs = instance;
-  ext?.signal.addEventListener('abort', dispose, { once: true });
+  (ext || web)?.signal.addEventListener('abort', dispose, { once: true });
   refresh();
   return dispose;
 })

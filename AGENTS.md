@@ -11,6 +11,8 @@ There are two install modes. They share files and the LaunchAgent label, so re-r
 
 A third way skips the LaunchAgent: the **CodexHost extension** (`codexhost/`, built by `build_extension.py`). CodexHost loads the same `src/renderer.js` and `src/tabs.css` through its desktop extension API. The user installs it from CodexHost's plugin market (Settings → Plugins, **Codex Tabs**) or imports the zip from `dist/release/`. If the LaunchAgent is also installed, the injector sees `window.__ruoyuTabs.host === 'codexhost'` and leaves the bar alone.
 
+The same extension has a `web` entry for CodexHost's own UI (CH Web in a browser, and the CodexHost desktop app that wraps it). There tabs can be popped out into their own window. Browsers need nothing extra. The CodexHost desktop app only allows it with the local build that adds a backend (`python3 build_extension.py --windows`, zip in `dist/local/`). That build is for the user's own machine: never publish it or submit it to the registry, which rejects packages that start processes.
+
 Pick the mode by what the user has: CodexHost installed and in use → with CodexHost (LaunchAgent or extension; ask which); otherwise → standalone. Ask if unsure.
 
 In CodexHost mode, also ask the user whether to install [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) (step 2b). Stock CodexHost only takes over when the app is started through it; this companion hands Dock, Finder and Spotlight cold starts to CodexHost, so the tab bar comes back every time the user opens the app normally.
@@ -119,7 +121,8 @@ A count of 0 while the sidebar shows threads means the selectors moved. Fix `src
 
 Rules for `src/renderer.js`, so it stays valid as a CodexHost extension:
 
-- It stays one function expression, `(function installTabs(navigate, options) {…})`. The injector calls it with `{css}`, the extension with `{ext}`.
+- It stays one function expression, `(function installTabs(navigate, options) {…})`. The injector calls it with `{css}`, the extension with `{ext}` in the Codex desktop app and `{web}` in CodexHost's own UI.
+- In `web` mode it uses the Web extension API (`api.session`, `api.threads`, `api.navigate`, `api.harnesses`, `api.dom.mount`) and reads only these sidebar attributes: `[data-row-key="session:<id>"]`, `[data-session-title]`, `[data-harness-id]`, `[data-session-status]`. The bar mounts into `[data-cx-region="conversation"]` right after the header; new chat clicks `[data-phone-new-session]`. Popped-out windows load `?session=<id>&cxTabsWindow=1` and get the `window` mark, which `src/tabs-web.css` uses to hide the sidebar column.
 - Change the app's own elements only through `dom.mark` / `dom.unmark` (data attributes `data-cx-chatgpt-codex-tabs-<name>`) and style them from `src/tabs.css`. Do not set `style` or `class` on app elements. The bar's own elements are fine.
 - No `eval(`, `new Function`, `child_process`, `document.cookie`, `sendBeacon` or `new WebSocket`, not even in comments: the CodexHost registry blocks or flags them. `build_extension.py` checks this.
 
@@ -134,8 +137,8 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 Only for the repository owner, and only when asked. Publishing a release is public: confirm with the user first.
 
-1. Bump `version` in `codexhost/manifest.json` whenever the package changes (`src/renderer.js`, `src/tabs.css`, `codexhost/*`, the screenshots). The registry rejects changed bytes under an old version.
-2. `python3 build_extension.py`. It checks the registry's limits and blocked patterns and writes `dist/chatgpt-codex-tabs/` (unpacked) and `dist/release/` (zip plus PNGs).
+1. Bump `version` in `codexhost/manifest.json` whenever the package changes (`src/renderer.js`, `src/tabs.css`, `src/tabs-web.css`, `codexhost/*`, the screenshots). The registry rejects changed bytes under an old version.
+2. `python3 build_extension.py`. It checks the registry's limits and blocked patterns and writes `dist/chatgpt-codex-tabs/` (unpacked) and `dist/release/` (zip plus PNGs). Release only this build, never the `--windows` one.
 3. Publish a GitHub Release (not a draft or prerelease) and upload **every** file in `dist/release/`: the one `.zip` and the PNGs with their names unchanged. The registry compares each PNG with the copy inside the zip.
 4. First listing only: the owner submits the repository URL through https://github.com/BytePioneer-AI/codexhost-extensions-registry/issues/new?template=submit-extension.yml . The extension has no backend, so a submission by the repository owner that passes the checks is merged automatically. Later releases are picked up within about 5 minutes without another submission.
 
@@ -149,6 +152,7 @@ Only for the repository owner, and only when asked. Publishing a release is publ
 | Runtime files and logs | `~/Library/Application Support/chatgpt-tabs-inject/` (`inject.log`, `service.log`) |
 | Page globals | `window.__ruoyuTabs` (`dispose()`, and `host`: `injector` or `codexhost`), `window.__ruoyuTabsVersion` (injector only) |
 | App element marks | `data-cx-chatgpt-codex-tabs-space` (content area pushed down 40 px), `data-cx-chatgpt-codex-tabs-dragging` (on `<html>` while a tab is dragged) |
-| CodexHost extension | id `chatgpt-codex-tabs`, manifest `codexhost/manifest.json`, built by `build_extension.py` |
+| CodexHost extension | id `chatgpt-codex-tabs`, manifest `codexhost/manifest.json`, built by `build_extension.py`; entries `desktop` (Codex desktop app) and `web` (CodexHost's UI); `--windows` adds `backend` |
+| Popped-out windows | URL flag `cxTabsWindow=1`; CodexHost desktop app: helper `codexhost/backend/window-helper.js` (osascript, one process for all windows, quits with the last one) |
 | Storage keys | `localStorage['ruoyu-horizontal-tabs:v1']`, `localStorage['ruoyu-horizontal-tabs:v1:agent-icons']` |
 | Target page | URL exactly `app://-/index.html`; windows with an `initialRoute` query get no bar |

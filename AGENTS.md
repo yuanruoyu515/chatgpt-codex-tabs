@@ -9,7 +9,9 @@ There are two install modes. They share files and the LaunchAgent label, so re-r
 - **With CodexHost** (`python3 install.py`): CodexHost opens the debug port; the injector only injects. Tabs get agent logos.
 - **Standalone** (`python3 install.py --standalone`): no CodexHost needed. When the app process is under 20 s old and has no debug port, the injector quits it (SIGTERM) and reopens it with `open -a <app> --args --remote-debugging-address=127.0.0.1 --remote-debugging-port=<free port>`. Older processes are never touched. If a `codexhost launch` process is running, it yields to CodexHost. A relaunch that still has no port pauses takeover for 10 minutes. Tabs show titles only.
 
-Pick the mode by what the user has: CodexHost installed and in use → with CodexHost; otherwise → standalone. Ask if unsure.
+A third way skips the LaunchAgent: the **CodexHost extension** (`codexhost/`, built by `build_extension.py`). CodexHost loads the same `src/renderer.js` and `src/tabs.css` through its desktop extension API. The user installs it from CodexHost's plugin market (Settings → Plugins, **Codex Tabs**) or imports the zip from `dist/release/`. If the LaunchAgent is also installed, the injector sees `window.__ruoyuTabs.host === 'codexhost'` and leaves the bar alone.
+
+Pick the mode by what the user has: CodexHost installed and in use → with CodexHost (LaunchAgent or extension; ask which); otherwise → standalone. Ask if unsure.
 
 In CodexHost mode, also ask the user whether to install [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) (step 2b). Stock CodexHost only takes over when the app is started through it; this companion hands Dock, Finder and Spotlight cold starts to CodexHost, so the tab bar comes back every time the user opens the app normally.
 
@@ -113,7 +115,13 @@ cd ~/Library/Application\ Support/chatgpt-tabs-inject
 python3 -c "import sys; sys.path.insert(0, '.'); import inject; [print(inject.evaluate(u, \"document.querySelectorAll('[data-app-action-sidebar-thread-row]').length\")) for p in inject.ports() for u in inject.targets(p)]"
 ```
 
-A count of 0 while the sidebar shows threads means the selectors moved. Fix `src/renderer.js`, run `python3 install.py`, and confirm with `doctor.py`.
+A count of 0 while the sidebar shows threads means the selectors moved. Fix `src/renderer.js`, run `python3 install.py`, and confirm with `doctor.py`. The CodexHost extension needs a new release too (section 6).
+
+Rules for `src/renderer.js`, so it stays valid as a CodexHost extension:
+
+- It stays one function expression, `(function installTabs(navigate, options) {…})`. The injector calls it with `{css}`, the extension with `{ext}`.
+- Change the app's own elements only through `dom.mark` / `dom.unmark` (data attributes `data-cx-chatgpt-codex-tabs-<name>`) and style them from `src/tabs.css`. Do not set `style` or `class` on app elements. The bar's own elements are fine.
+- No `eval(`, `new Function`, `child_process`, `document.cookie`, `sendBeacon` or `new WebSocket`, not even in comments: the CodexHost registry blocks or flags them. `build_extension.py` checks this.
 
 ## 5. Uninstall
 
@@ -121,6 +129,15 @@ A count of 0 while the sidebar shows threads means the selectors moved. Fix `src
 python3 uninstall.py
 rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 ```
+
+## 6. CodexHost extension: build and release
+
+Only for the repository owner, and only when asked. Publishing a release is public: confirm with the user first.
+
+1. Bump `version` in `codexhost/manifest.json` whenever the package changes (`src/renderer.js`, `src/tabs.css`, `codexhost/*`, the screenshots). The registry rejects changed bytes under an old version.
+2. `python3 build_extension.py`. It checks the registry's limits and blocked patterns and writes `dist/chatgpt-codex-tabs/` (unpacked) and `dist/release/` (zip plus PNGs).
+3. Publish a GitHub Release (not a draft or prerelease) and upload **every** file in `dist/release/`: the one `.zip` and the PNGs with their names unchanged. The registry compares each PNG with the copy inside the zip.
+4. First listing only: the owner submits the repository URL through https://github.com/BytePioneer-AI/codexhost-extensions-registry/issues/new?template=submit-extension.yml . The extension has no backend, so a submission by the repository owner that passes the checks is merged automatically. Later releases are picked up within about 5 minutes without another submission.
 
 ## Reference
 
@@ -130,6 +147,8 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 | Plist | `~/Library/LaunchAgents/com.ruoyu.chatgpt-tabs.inject.plist` |
 | Mode | `doctor.py` prints `Mode:`; standalone has `--standalone` in the plist's `ProgramArguments` |
 | Runtime files and logs | `~/Library/Application Support/chatgpt-tabs-inject/` (`inject.log`, `service.log`) |
-| Page globals | `window.__ruoyuTabs` (has `dispose()`), `window.__ruoyuTabsVersion` |
+| Page globals | `window.__ruoyuTabs` (`dispose()`, and `host`: `injector` or `codexhost`), `window.__ruoyuTabsVersion` (injector only) |
+| App element marks | `data-cx-chatgpt-codex-tabs-space` (content area pushed down 40 px), `data-cx-chatgpt-codex-tabs-dragging` (on `<html>` while a tab is dragged) |
+| CodexHost extension | id `chatgpt-codex-tabs`, manifest `codexhost/manifest.json`, built by `build_extension.py` |
 | Storage keys | `localStorage['ruoyu-horizontal-tabs:v1']`, `localStorage['ruoyu-horizontal-tabs:v1:agent-icons']` |
 | Target page | URL exactly `app://-/index.html`; windows with an `initialRoute` query get no bar |

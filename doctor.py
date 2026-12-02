@@ -51,7 +51,7 @@ state = subprocess.run(['launchctl', 'print', f'gui/{os.getuid()}/{LABEL}'], cap
 running = state.returncode == 0 and 'state = running' in state.stdout
 line(running, 'Injector LaunchAgent', 'running' if running else 'not running; run python3 install.py')
 
-files = [DEST / 'inject.py', DEST / 'renderer.js']
+files = [DEST / n for n in ['inject.py', 'renderer.js', 'tabs.css']]
 line(all(f.exists() for f in files), 'Installed files', str(DEST))
 
 if (DEST / 'inject.py').exists():
@@ -67,10 +67,11 @@ if (DEST / 'inject.py').exists():
     for port in ports:
         try:
             for url in inject.targets(port):
-                version = inject.evaluate(url, "window.__ruoyuTabs ? (window.__ruoyuTabsVersion || 'unknown') : ''")
+                version = inject.evaluate(url, "window.__ruoyuTabs?.host === 'codexhost' ? 'from the CodexHost extension' : "
+                                               "window.__ruoyuTabs ? 'renderer ' + (window.__ruoyuTabsVersion || 'unknown') : ''")
                 if version:
                     live += 1
-                    print(f'     port {port}: tab bar live, renderer {version}')
+                    print(f'     port {port}: tab bar live, {version}')
         except Exception as e:  # report and keep going
             print(f'     port {port}: {e}')
     line(live > 0, 'Tab bar injected', f'{live} window(s)' if live else 'not yet; see inject.log')

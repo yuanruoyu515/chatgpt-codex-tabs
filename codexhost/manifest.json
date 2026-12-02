@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 2,
+  "id": "chatgpt-codex-tabs",
+  "name": { "en": "Codex Tabs", "zh-CN": "Codex 标签栏" },
+  "version": "1.0.0",
+  "description": {
+    "en": "Browser-style tabs above the chat: one per open thread, with its agent's logo.",
+    "zh-CN": "在对话上方加一排浏览器式标签，每个打开的对话一个，标签上带它的 Agent 图标。"
+  },
+  "details": {
+    "en": "Open a thread in the sidebar and it gets a tab. Press ⌘1 to ⌘8 to switch, ⌘9 for the last tab. Drag tabs to reorder them; the order survives restarts. Right-click a tab to close it, the others, or the ones to its right, or to open the sidebar's own thread menu. Closing a tab never deletes or archives the thread. A blue dot marks a thread that is still running. The labels follow the app's language.\n\nIf you installed the LaunchAgent version from the repository before, you can remove it with python3 uninstall.py. Left in place, it steps aside while this extension is on.",
+    "zh-CN": "在侧栏打开一个对话，它就有了自己的标签。⌘1 到 ⌘8 切换，⌘9 跳到最后一个。拖动标签可以调整顺序，重启后顺序还在。右键标签可以关闭它、关闭其他或关闭右侧标签，也能打开侧栏原本的对话菜单。关标签不会删除或归档对话。对话还在运行时，标签上有个蓝点。界面文字跟随应用语言。\n\n如果之前装过仓库里的 LaunchAgent 版，可以用 python3 uninstall.py 卸掉。不卸也行，这个扩展开着时它会自动让开。"
+  },
+  "author": "yuanruoyu515",
+  "repository": "https://github.com/yuanruoyu515/chatgpt-codex-tabs",
+  "categories": ["interface", "workflow"],
+  "icon": "assets/icon.png",
+  "screenshots": [
+    "assets/tabs-light.png",
+    "assets/tab-menu-en-light.png",
+    "assets/tab-menu-zh-dark.png"
+  ],
+  "desktop": { "apiVersion": 1, "script": "desktop.js", "style": "desktop.css" }
+}

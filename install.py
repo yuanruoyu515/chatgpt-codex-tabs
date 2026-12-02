@@ -4,7 +4,7 @@
     python3 install.py               # with CodexHost: CodexHost opens the debug port
     python3 install.py --standalone  # without CodexHost: the injector reopens the app with the port
 
-Copies src/inject.py and src/renderer.js to ~/Library/Application Support/chatgpt-tabs-inject/
+Copies src/inject.py, src/renderer.js and src/tabs.css to ~/Library/Application Support/chatgpt-tabs-inject/
 and registers com.ruoyu.chatgpt-tabs.inject. Never touches the ChatGPT / Codex app bundle.
 Running it again switches modes or picks up edits in src/; open windows update within seconds.
 """
@@ -16,6 +16,7 @@ DEST = pathlib.Path.home() / 'Library/Application Support/chatgpt-tabs-inject'
 LABEL = 'com.ruoyu.chatgpt-tabs.inject'
 AGENT = pathlib.Path.home() / f'Library/LaunchAgents/{LABEL}.plist'
 PYTHON = '/usr/bin/python3'
+FILES = ['inject.py', 'renderer.js', 'tabs.css']
 AUTO_LAUNCH = 'https://github.com/yuanruoyu515/codexhost-auto-launch'
 # codexhost-auto-launch and the two helpers it replaces (codex-host#702 and an earlier local listener).
 AUTO_LAUNCH_LABELS = ['com.ruoyu.codexhost.auto-launch', 'ai.bytepioneer.codexhost.auto-launch',
@@ -34,7 +35,7 @@ if platform.system() != 'Darwin':
     fail('macOS only (the injector is a LaunchAgent).')
 if not os.access(PYTHON, os.X_OK):
     fail(f'{PYTHON} not found. Install the Xcode Command Line Tools: xcode-select --install')
-for name in ['inject.py', 'renderer.js']:
+for name in FILES:
     if not (SRC / name).is_file():
         fail(f'missing src/{name}; run this script from a full checkout.')
 has_host = pathlib.Path('/Applications/codexhost.app').exists() or bool(shutil.which('codexhost'))
@@ -48,7 +49,7 @@ elif not standalone and not has_host:
 
 domain = f'gui/{os.getuid()}'
 DEST.mkdir(parents=True, exist_ok=True)
-for name in ['inject.py', 'renderer.js']:
+for name in FILES:
     shutil.copy2(SRC / name, DEST / name)
 plist = {
     'Label': LABEL,

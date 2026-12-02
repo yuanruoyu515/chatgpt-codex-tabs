@@ -1,10 +1,26 @@
 /* Independent implementation inspired by codexplusplus-horizontal-tabs. */
-(function installTabs(navigate) {
+// Two loaders run this function. The standalone injector (src/inject.py) passes the stylesheet in
+// `css`. The CodexHost extension (codexhost/activate.js) passes its extension API in `ext`;
+// CodexHost then installs the stylesheet itself and removes everything when the extension is off.
+(function installTabs(navigate, options) {
   'use strict';
+  const { css, ext } = options || {};
+  // When the CodexHost extension runs the bar, the standalone injector leaves it alone.
+  if (!ext && window.__ruoyuTabs?.host === 'codexhost') return;
   window.__ruoyuTabs?.dispose();
   // Only the main window gets a tab bar; overlays and windows opened on a single route do not.
   if (new URL(location.href).searchParams.has('initialRoute')) return;
   const store = localStorage;
+  // The bar changes the app's own elements only through data-attribute marks, which tabs.css
+  // targets. Under CodexHost these calls go through its extension API.
+  const MARK = 'data-cx-chatgpt-codex-tabs-';
+  const dom = ext ? ext.dom : {
+    mount: (node, parent) => parent.append(node),
+    mark: (el, name) => el.setAttribute(MARK + name, ''),
+    unmark: (el, name) => el.removeAttribute(MARK + name),
+  };
+  // CodexHost refuses unmark once it has started unloading the extension, and then removes marks itself.
+  function unmark(el, name) { try { if (el) dom.unmark(el, name); } catch {} }
   const key = 'ruoyu-horizontal-tabs:v1';
   const attr = 'data-app-action-sidebar-thread-';
   const MAX_TABS = 30;
@@ -113,54 +129,15 @@
     close: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     plus: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
   };
-  // z-index 45: above the app's in-page layers (up to z-40), below its menus, dialogs and dimming overlays (z-50 and up).
-  const style = document.createElement('style');
-  style.textContent = `
-    #ruoyu-chat-tabs,#ruoyu-chat-tabs-menu{--rt-fg:var(--color-text-primary-ghost,#1f2328);--rt-muted:var(--color-text-secondary-ghost,#1f23287e);--rt-hover:var(--color-background-primary-ghost-hover,#1f23280e);--rt-line:var(--color-border,#1f232814);--rt-ring:var(--color-ring,#0969da);--rt-ease:var(--ease-enter-snappy,cubic-bezier(.23,1,.32,1))}
-    #ruoyu-chat-tabs{position:fixed;z-index:45;display:flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 12px;box-sizing:border-box;border-bottom:1px solid var(--rt-line);color:var(--rt-fg);font:430 13px/18px var(--font-sans,-apple-system,BlinkMacSystemFont,sans-serif);-webkit-app-region:no-drag;overflow:hidden;user-select:none;-webkit-user-select:none}
-    #ruoyu-chat-tabs *{-webkit-user-drag:none}
-    #ruoyu-chat-tabs[hidden]{display:none!important}
-    #ruoyu-chat-tabs .rt-list{position:relative;display:flex;align-items:center;gap:2px;min-width:0;flex:1;height:100%;overflow-x:auto;scrollbar-width:none}
-    #ruoyu-chat-tabs .rt-list::-webkit-scrollbar{display:none}
-    #ruoyu-chat-tabs .rt-item{position:relative;display:flex;align-items:center;flex:0 1 200px;min-width:84px;height:28px;padding:0 3px 0 10px;border-radius:var(--radius-md,10px);color:var(--rt-muted);cursor:default;transition:background-color .15s var(--rt-ease),color .15s var(--rt-ease),opacity .15s}
-    #ruoyu-chat-tabs .rt-item:hover{background:var(--rt-hover);color:var(--rt-fg)}
-    #ruoyu-chat-tabs .rt-item.rt-active{background:var(--rt-hover);color:var(--rt-fg)}
-    #ruoyu-chat-tabs.rt-reordering .rt-item:not(.rt-lifted),#ruoyu-chat-tabs .rt-item.rt-settle{transition:transform .2s var(--rt-ease),background-color .15s var(--rt-ease),color .15s var(--rt-ease)}
-    #ruoyu-chat-tabs.rt-reordering .rt-item:not(.rt-lifted):not(.rt-active){background:transparent}
-    #ruoyu-chat-tabs .rt-item.rt-lifted{z-index:1;color:var(--rt-fg);background:linear-gradient(var(--rt-hover),var(--rt-hover)),var(--rt-bg,Canvas);box-shadow:0 1px 2px rgb(0 0 0/.1),0 4px 14px rgb(0 0 0/.1)}
-    #ruoyu-chat-tabs.rt-reordering .rt-close{opacity:0!important}
-    #ruoyu-chat-tabs button{font:inherit;color:inherit;background:transparent;border:0;padding:0;margin:0;cursor:default;-webkit-app-region:no-drag}
-    #ruoyu-chat-tabs button:focus-visible{outline:2px solid var(--rt-ring);outline-offset:-2px;border-radius:var(--radius-sm,7px)}
-    #ruoyu-chat-tabs .rt-open{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-align:start}
-    #ruoyu-chat-tabs .rt-agent{flex:none;display:inline-flex!important;width:14px!important;height:14px!important}
-    #ruoyu-chat-tabs .rt-item:not(.rt-active):not(:hover) .rt-agent{opacity:.85}
-    #ruoyu-chat-tabs .rt-label{overflow:hidden;text-overflow:ellipsis}
-    #ruoyu-chat-tabs .rt-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--color-text-info-ghost-hover,#0169cc)}
-    #ruoyu-chat-tabs .rt-dot[hidden]{display:none}
-    #ruoyu-chat-tabs .rt-close{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;color:var(--rt-muted);opacity:0;transition:opacity .15s,background-color .15s}
-    #ruoyu-chat-tabs .rt-item:hover .rt-close,#ruoyu-chat-tabs .rt-active .rt-close,#ruoyu-chat-tabs .rt-close:focus-visible{opacity:1}
-    #ruoyu-chat-tabs .rt-close:hover{background:var(--rt-hover);color:var(--rt-fg)}
-    #ruoyu-chat-tabs .rt-add{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-md,10px);color:var(--rt-muted);transition:background-color .15s,color .15s}
-    #ruoyu-chat-tabs .rt-add:hover{background:var(--rt-hover);color:var(--rt-fg)}
-    #ruoyu-chat-tabs-menu{position:fixed;z-index:1000;min-width:180px;padding:5px;box-sizing:border-box;border-radius:12px;border:1px solid var(--rt-line);background:var(--rt-bg,Canvas);color:var(--rt-fg);box-shadow:0 8px 28px rgb(0 0 0/.16);font:430 13px/18px var(--font-sans,-apple-system,BlinkMacSystemFont,sans-serif);user-select:none;-webkit-app-region:no-drag}
-    #ruoyu-chat-tabs-menu[hidden]{display:none}
-    #ruoyu-chat-tabs-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:5px 10px;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:default}
-    #ruoyu-chat-tabs-menu .rt-chevron{color:var(--rt-muted)}
-    #ruoyu-chat-tabs-menu button:is(:hover,:focus-visible,.rt-expanded):not(:disabled){background:var(--rt-hover);outline:none}
-    #ruoyu-chat-tabs-menu button:disabled{color:var(--rt-muted)}
-    #ruoyu-chat-tabs-menu hr{height:1px;margin:4px 6px;border:0;background:var(--rt-line)}
-    html.rt-dragging,html.rt-dragging *{-webkit-app-region:no-drag!important}
-    [data-ruoyu-tabs-space]{padding-top:40px!important;box-sizing:border-box!important}
-    @media(prefers-reduced-motion:reduce){#ruoyu-chat-tabs *{transition:none!important}}
-    @media(forced-colors:active){#ruoyu-chat-tabs .rt-active{outline:1px solid Highlight}}
-  `;
+  const style = css ? Object.assign(document.createElement('style'), { textContent: css }) : null;
   const bar = document.createElement('nav');
   bar.id = 'ruoyu-chat-tabs';
   const list = document.createElement('div'); list.className = 'rt-list'; list.setAttribute('role','tablist'); bar.append(list);
   const add = document.createElement('button'); add.className = 'rt-add'; add.innerHTML = icon.plus;
   add.addEventListener('click', () => navigate('/'), opts); bar.append(add);
   const menu = document.createElement('div'); menu.id = 'ruoyu-chat-tabs-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
-  document.head.append(style); document.body.append(bar, menu);
+  if (style) document.head.append(style);
+  dom.mount(bar, document.body); dom.mount(menu, document.body);
   function labels() {
     bar.setAttribute('aria-label', str.bar); add.title = str.add; add.setAttribute('aria-label', str.add);
   }
@@ -180,10 +157,10 @@
     // If the app layout cannot be identified, fail closed instead of covering the composer.
     const hide = !rect || /(?:\/|^)settings(?:\/|$)/.test(location.href) || !tabs.length;
     if (bar.hidden !== hide) bar.hidden = hide;
-    if (hide) { spaced?.removeAttribute('data-ruoyu-tabs-space'); spaced = null; resized.disconnect(); return; }
+    if (hide) { unmark(spaced, 'space'); spaced = null; resized.disconnect(); return; }
     const target = body || main;
-    if (spaced !== target) { spaced?.removeAttribute('data-ruoyu-tabs-space'); spaced = target; resized.disconnect(); resized.observe(target); }
-    if (!spaced.hasAttribute('data-ruoyu-tabs-space')) spaced.setAttribute('data-ruoyu-tabs-space','');
+    if (spaced !== target) { unmark(spaced, 'space'); spaced = target; resized.disconnect(); resized.observe(target); }
+    if (!spaced.hasAttribute(MARK + 'space')) dom.mark(spaced, 'space');
     const top = Math.max(rect.top, titlebar?.getBoundingClientRect().bottom || 0);
     bar.style.left = `${Math.max(0, rect.left)}px`; bar.style.top = `${top}px`;
     bar.style.width = `${rect.width}px`;
@@ -465,7 +442,7 @@
     d.scroll0 = list.scrollLeft;
     // The titlebar is a window drag region: the system takes mouse events over it, and a
     // release there would never reach the page. Switch drag regions off until the drop.
-    document.documentElement.classList.add('rt-dragging');
+    dom.mark(document.documentElement, 'dragging');
     bar.classList.add('rt-reordering'); d.item.classList.remove('rt-settle'); d.item.classList.add('rt-lifted');
     const edge = 36, step = () => {
       if (drag !== d) return;
@@ -503,7 +480,7 @@
     try { list.releasePointerCapture(d.pointerId); } catch {}
     if (!d.moved) return;
     cancelAnimationFrame(d.raf);
-    document.documentElement.classList.remove('rt-dragging');
+    unmark(document.documentElement, 'dragging');
     const moved = commit && d.to !== d.from;
     const before = d.item.getBoundingClientRect().left;
     if (moved) {
@@ -557,6 +534,19 @@
     }
   },opts);
   const interval = setInterval(refresh,1500);
-  window.__ruoyuTabs = { dispose() { if (drag) cancelAnimationFrame(drag.raf); drag = null; document.documentElement.classList.remove('rt-dragging'); disposed=true; clearInterval(interval); clearTimeout(timer); observer.disconnect(); langWatch.disconnect(); resized.disconnect(); abort.abort(); spaced?.removeAttribute('data-ruoyu-tabs-space'); bar.remove(); menu.remove(); style.remove(); delete window.__ruoyuTabs; } };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (drag) cancelAnimationFrame(drag.raf); drag = null;
+    clearInterval(interval); clearTimeout(timer);
+    observer.disconnect(); langWatch.disconnect(); resized.disconnect(); abort.abort();
+    unmark(document.documentElement, 'dragging'); unmark(spaced, 'space');
+    bar.remove(); menu.remove(); style?.remove();
+    if (window.__ruoyuTabs === instance) delete window.__ruoyuTabs;
+  }
+  const instance = { host: ext ? 'codexhost' : 'injector', dispose };
+  window.__ruoyuTabs = instance;
+  ext?.signal.addEventListener('abort', dispose, { once: true });
   refresh();
+  return dispose;
 })

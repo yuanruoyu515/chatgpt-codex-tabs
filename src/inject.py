@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inject renderer.js into the running ChatGPT/Codex app. Never modifies the app bundle.
+"""Inject renderer.js and tabs.css into the running ChatGPT/Codex app. Never modifies the app bundle.
 
 Needs the app to run with a local-only DevTools port. Two modes:
   default       CodexHost opens the port when it takes over the app; this script only injects.
@@ -169,11 +169,15 @@ def main():
     standalone = '--standalone' in sys.argv[1:]
     takeover = Takeover() if standalone else None
     source = (ROOT / 'renderer.js').read_text()
-    version = hashlib.sha256(source.encode()).hexdigest()[:16]
+    css = (ROOT / 'tabs.css').read_text()
+    version = hashlib.sha256((source + css).encode()).hexdigest()[:16]
     # Polling sends only this short probe; the full source goes over the wire only when a window needs it.
-    probe = f"window.__ruoyuTabsVersion === '{version}' && !!window.__ruoyuTabs"
+    # A bar run by the CodexHost extension counts as present: the injector never replaces it.
+    probe = (f"window.__ruoyuTabs?.host === 'codexhost' || "
+             f"(window.__ruoyuTabsVersion === '{version}' && !!window.__ruoyuTabs)")
     expression = (f"({probe}) ? 'present' : "
-                  f"(({source.strip()})({BRIDGE}), window.__ruoyuTabsVersion = '{version}', 'installed')")
+                  f"(({source.strip()})({BRIDGE}, {{css: {json.dumps(css)}}}), "
+                  f"window.__ruoyuTabsVersion = '{version}', 'installed')")
     log(f"started{' (standalone)' if standalone else ''}, renderer {version}")
     seen = {}
     while True:

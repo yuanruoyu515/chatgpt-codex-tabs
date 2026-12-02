@@ -129,6 +129,21 @@ App 开着的话先退出，再照常从 Dock 打开。窗口会先出来、关�
 
 想换一种？重新运行 `install.py`，带不带 `--standalone` 就决定切到哪一种。两种用的是同一套文件，直接切换。
 
+<a id="codexhost-extension"></a>
+
+<details>
+<summary><b>用 CodexHost 的话，也可以装成 CodexHost 扩展</b></summary>
+<br>
+
+CodexHost 可以自己加载标签栏，这样就用不着 LaunchAgent：
+
+- **从插件市场装：**在 Codex 桌面版打开「设置 → 插件」（CH Web 里是「插件」），找到 **Codex 标签栏**，安装。
+- **从本仓库装：**运行 `python3 build_extension.py`，再到「设置 → 插件 → 导入插件」选 `dist/release/chatgpt-codex-tabs-<版本>.zip`。
+
+两种装法是同一个标签栏，读的也是同一份标签记录。LaunchAgent 还装着也没关系，扩展开着时它会自己让开；想卸掉就运行 `python3 uninstall.py`。在 CodexHost 里关掉扩展，标签栏马上消失。从 Dock 打开 App 时，仍然要 CodexHost 接管启动才行，这正是 [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) 做的事。
+
+</details>
+
 ### <img src="assets/icons/number-circle-three.svg" width="20" height="20" align="top"> 检查
 
 ```bash
@@ -221,16 +236,20 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 1. App 运行时带着 `--remote-debugging-port`，只监听 `127.0.0.1`。CodexHost 启动 App 时会加上这个参数；独立模式下，`inject.py` 盯着启动不到 20 秒、又没带参数的 App 进程，把它退出，再用 `open -a … --args --remote-debugging-port=<空闲端口>` 重新打开。
 2. `src/inject.py` 作为 LaunchAgent 常驻，从 `ps` 里找带这个参数的 App 进程，读 `http://127.0.0.1:<端口>/json`，找到主窗口（`app://-/index.html`）。
-3. 它用 DevTools 协议的 `Runtime.evaluate` 把 `src/renderer.js` 送进去。脚本按自身内容的哈希算版本：页面刷新了，或者 `renderer.js` 改了，几秒内会重新注入；没变就不动。
+3. 它用 DevTools 协议的 `Runtime.evaluate` 把 `src/renderer.js` 和 `src/tabs.css` 送进去。版本按两者内容的哈希算：页面刷新了，或者文件改了，几秒内会重新注入；没变就不动。
 4. `renderer.js` 读侧栏每一行的 `data-app-action-sidebar-thread-*` 属性来生成标签。装了 CodexHost 时，再从它的 `data-codexhost-sidebar-agent-icon` 复制 Agent logo，按 Agent 缓存到 `localStorage`。侧栏折叠或滚走了，标签上的 logo 也还在。
 5. 切换标签时点侧栏对应那一行；找不到那一行，就发 App 自己的 `open-in-main-window` 消息。右键标签弹出的是标签栏自己的菜单；鼠标移到里面的「对话选项…」上，才把右键转给侧栏那一行，由 App 弹出它自己的菜单。App 那个菜单是系统原生菜单，加不进标签操作。之所以悬停打开而不是点击打开，是因为刚点过鼠标就弹出的原生菜单，macOS 会把它放在光标底下，不管 App 指定的位置。
+6. 装成 CodexHost 扩展时，跑的还是同一份 `renderer.js`，只是走 CodexHost 的桌面扩展接口。`build_extension.py` 用 `codexhost/activate.js` 把它包成 `desktop.js`，`tabs.css` 作为 `desktop.css` 一起打包，由 CodexHost 注入。标签栏改动 App 自己的元素时，只用 CodexHost 的 data 属性标记；关掉扩展时，CodexHost 会把标签栏、样式表和这些标记一起收走。
 
 我一开始走的是改包的路：复制一份 App，改 `app.asar`，再 ad-hoc 重签名。macOS 直接拒绝启动（先是受限 entitlement 导致 spawn error 163，后来 Team ID 不一致，库校验又过不去），而且每次官方更新都得从头再来一遍。运行时注入没有这些麻烦，再选一次我还是选它。
 
 | 路径 | 是什么 |
 |---|---|
 | `src/renderer.js` | 标签栏本体，在 App 主窗口里运行 |
+| `src/tabs.css` | 标签栏的样式表 |
 | `src/inject.py` | 注入器，一个最小的 DevTools 客户端，只用标准库 |
+| `codexhost/` | CodexHost 扩展：清单、入口包装、图标 |
+| `build_extension.py` | 把 CodexHost 扩展打包到 `dist/` |
 | `install.py` / `uninstall.py` | 注册、移除 LaunchAgent |
 | `doctor.py` | 只读的自检脚本 |
 | `AGENTS.md` | 给 AI Agent 的配置说明 |

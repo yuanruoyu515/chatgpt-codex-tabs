@@ -130,6 +130,21 @@ If the app is open, quit it. Then open it from the Dock as usual. The window sho
 
 Changed your mind? Run `install.py` again, with or without `--standalone`. Both use the same files, so it just switches.
 
+<a id="codexhost-extension"></a>
+
+<details>
+<summary><b>On CodexHost: install it as a CodexHost extension instead</b></summary>
+<br>
+
+CodexHost can load the tab bar itself, so you don't need the LaunchAgent at all:
+
+- **From the plugin market:** in Codex Desktop open Settings → Plugins (in CH Web, Plugins), find **Codex Tabs** and install it.
+- **From this repository:** run `python3 build_extension.py`, then in Settings → Plugins → Import choose `dist/release/chatgpt-codex-tabs-<version>.zip`.
+
+It's the same bar either way, and both read the same saved tab list. If the LaunchAgent is still installed, it steps aside while the extension is on, and `python3 uninstall.py` removes it. Turning the extension off in CodexHost removes the bar straight away. Opening the app from the Dock still needs CodexHost to take over the launch, which is what [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) does.
+
+</details>
+
 ### <img src="assets/icons/number-circle-three.svg" width="20" height="20" align="top"> Check it
 
 ```bash
@@ -222,16 +237,20 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 
 1. The app runs with `--remote-debugging-port` bound to `127.0.0.1`. CodexHost passes the flag when it starts the app. In standalone mode, `inject.py` watches for an app process younger than 20 seconds that lacks it, quits that process, and reopens the app with `open -a … --args --remote-debugging-port=<free port>`.
 2. `src/inject.py` runs as a LaunchAgent. It watches `ps` for the app process with that flag, reads `http://127.0.0.1:<port>/json` and finds the main window (`app://-/index.html`).
-3. It sends `src/renderer.js` over the DevTools protocol with `Runtime.evaluate`. The script is versioned by its own hash, so a reload or a changed `renderer.js` gets re-injected within a few seconds and an unchanged one is left alone.
+3. It sends `src/renderer.js` and `src/tabs.css` over the DevTools protocol with `Runtime.evaluate`. They are versioned by their hash, so a reload or a changed file gets re-injected within a few seconds and an unchanged one is left alone.
 4. `renderer.js` reads the sidebar rows (`data-app-action-sidebar-thread-*`) to build tabs. With CodexHost, it copies the agent logo from CodexHost's `data-codexhost-sidebar-agent-icon` span and caches it per agent in `localStorage`, so a tab keeps its logo while its sidebar row is collapsed or scrolled away.
 5. Switching tabs clicks the sidebar row, or falls back to the app's own `open-in-main-window` message. Right-clicking a tab opens the tab bar's own menu. Hovering its **Thread options…** item sends a right-click to that row, so the app opens its own menu. That menu is native, so the tab actions can't be added to it. It opens on hover rather than on click because macOS puts a native menu under the pointer when it opens right after a click, whatever position the app asks for.
+6. As a CodexHost extension, the same `renderer.js` runs through CodexHost's desktop extension API. `build_extension.py` wraps it with `codexhost/activate.js` into `desktop.js` and ships `tabs.css` as `desktop.css`. CodexHost injects both. The bar touches the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the stylesheet and the marks when the extension is turned off.
 
 I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS refused to launch it (spawn error 163 from restricted entitlements, then library validation failing on mixed Team IDs), and every official update would have meant doing it all again. Runtime injection skips all of that, and I'd pick it again.
 
 | Path | What it is |
 |---|---|
 | `src/renderer.js` | The tab bar. Runs inside the app's main window |
+| `src/tabs.css` | The tab bar's stylesheet |
 | `src/inject.py` | The injector. A minimal DevTools client, standard library only |
+| `codexhost/` | The CodexHost extension: manifest, entry wrapper, icon |
+| `build_extension.py` | Builds the CodexHost extension package into `dist/` |
 | `install.py` / `uninstall.py` | Register or remove the LaunchAgent |
 | `doctor.py` | Read-only health check |
 | `AGENTS.md` | Setup instructions for AI agents |

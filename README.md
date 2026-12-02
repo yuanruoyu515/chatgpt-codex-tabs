@@ -3,31 +3,47 @@
   <img alt="ChatGPT Codex Tabs: a row of tabs above the chat, each with its agent's logo" src="assets/banner-light.png">
 </picture>
 
-<p>
-  <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-18181B?logo=apple&logoColor=white">
-  <img alt="Python 3, standard library only" src="https://img.shields.io/badge/Python_3-stdlib_only-3B82F6?logo=python&logoColor=white">
-  <a href="https://github.com/BytePioneer-AI/codex-host"><img alt="Works with or without CodexHost" src="https://img.shields.io/badge/CodexHost-optional-3B82F6"></a>
-  <a href="https://linux.do/"><img alt="Recognizes the LINUX DO community" src="https://img.shields.io/badge/community-LINUX%20DO-FFB000"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-18181B"></a>
+<p align="center">
+  <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?label=release&color=4285F4"></a>
+  <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-EA4335?logo=apple&logoColor=white">
+  <a href="#install-as-a-codexhost-plugin"><img alt="CodexHost plugin" src="https://img.shields.io/badge/CodexHost-plugin-34A853"></a>
+  <img alt="Python 3, standard library only" src="https://img.shields.io/badge/Python_3-stdlib_only-F9AB00?logo=python&logoColor=white">
+  <img alt="20 languages" src="https://img.shields.io/badge/languages-20-A142F4">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12B5CB"></a>
+  <a href="https://linux.do/"><img alt="LINUX DO community" src="https://img.shields.io/badge/community-LINUX%20DO-FA7B17"></a>
   <a href="https://www.threads.com/@realtimyry"><img alt="Threads @realtimyry" src="https://img.shields.io/badge/Threads-@realtimyry-18181B?logo=threads&logoColor=white"></a>
 </p>
 
-**English** · [简体中文](README.zh-CN.md) · [Setup guide for AI agents](AGENTS.md)
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="AGENTS.md">Setup guide for AI agents</a></p>
+
+<p align="center">
+  <a href="https://github.com/BytePioneer-AI/codex-host">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
+      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="300">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
   <img alt="The Codex Tabs duck holding a blue tabbed window" src="assets/brand/logo.svg" width="120" align="right">
 </picture>
 
-Codex Desktop keeps every thread in the sidebar. With four or five threads going at once, I kept scrolling that sidebar to get back to the one I had open a minute ago. This adds a tab row above the chat, the way a browser does it, and puts each thread's agent logo (Codex, Claude Code, DeepSeek, WorkBuddy and the rest) on its tab.
+Codex keeps every thread in the sidebar. With four or five going at once, I kept scrolling that sidebar to find the one I had open a minute ago. So this adds a row of tabs above the chat, like a browser, with each thread's agent logo on its tab: Codex, Claude Code, DeepSeek, WorkBuddy and the rest.
 
-Nothing inside the app bundle changes. A small background script adds the tab bar while the app runs, so the official signature stays intact and app updates keep working. You can use it with [CodexHost](https://github.com/BytePioneer-AI/codex-host) or on its own.
+It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser, and the CodexHost desktop app. Nothing in `/Applications` is modified.
+
+## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> New in 1.1
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> <b>3 commands to install</b><br>Copy, paste, done. No packages to install.</td>
-    <td width="33%" valign="top"><img src="assets/icons/plug.svg" width="20" height="20" align="top"> <b>CodexHost optional</b><br>Works with it or without it.</td>
-    <td width="33%" valign="top"><img src="assets/icons/shield-warning.svg" width="20" height="20" align="top"> <b>App left untouched</b><br>Nothing in <code>/Applications</code> is modified.</td>
+    <td width="50%" valign="top"><img src="assets/icons/globe.svg" width="20" height="20" align="top"> <b>CodexHost's own app and Web UI</b><br>The plugin now runs in CodexHost's Web UI and in the CodexHost desktop app too, not only in Codex. The bar sits under the conversation header and follows the app's colors.</td>
+    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>Pop a tab out into its own window</b><br>Drag a tab off the bar, or right-click it and pick <b>Open in new window</b>. The window shows just that thread, with no sidebar.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/pulse.svg" width="20" height="20" align="top"> <b>Waiting dot</b><br>Blue means the thread is running. Orange means it's waiting for you.</td>
+    <td valign="top"><img src="assets/icons/package.svg" width="20" height="20" align="top"> <b>Ready-made downloads</b><br>Every <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest">release</a> carries the plugin zip and a standalone package. No clone needed.</td>
   </tr>
 </table>
 
@@ -35,24 +51,24 @@ Nothing inside the app bundle changes. A small background script adds the tab ba
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/icons/tabs.svg" width="20" height="20" align="top"> <b>A tab per thread</b><br>Open a thread in the sidebar and it gets a tab. <kbd>+</kbd> starts a new chat.</td>
+    <td width="50%" valign="top"><img src="assets/icons/tabs.svg" width="20" height="20" align="top"> <b>A tab per thread</b><br>Open a thread and it gets a tab. <kbd>+</kbd> starts a new chat.</td>
     <td width="50%" valign="top"><img src="assets/icons/keyboard.svg" width="20" height="20" align="top"> <b>Keyboard switching</b><br>Click a tab, or press <kbd>⌘1</kbd> to <kbd>⌘8</kbd>. <kbd>⌘9</kbd> jumps to the last tab.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/hand-grabbing.svg" width="20" height="20" align="top"> <b>Drag to reorder</b><br>The other tabs slide out of the way; <kbd>Esc</kbd> cancels. The tab drops wherever you let go.</td>
+    <td valign="top"><img src="assets/icons/hand-grabbing.svg" width="20" height="20" align="top"> <b>Drag to reorder</b><br>The other tabs slide out of the way; <kbd>Esc</kbd> cancels.</td>
     <td valign="top"><img src="assets/icons/list-bullets.svg" width="20" height="20" align="top"> <b>Right-click menu</b><br>Close a tab, the others, or the ones to its right. <kbd>Shift</kbd><kbd>F10</kbd> opens it from the keyboard.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/robot.svg" width="20" height="20" align="top"> <b>Agent logos</b><br>With CodexHost, each tab shows the agent's logo. Hover for its name.</td>
-    <td valign="top"><img src="assets/icons/pulse.svg" width="20" height="20" align="top"> <b>Running indicator</b><br>A blue dot marks a thread that is still running.</td>
+    <td valign="top"><img src="assets/icons/robot.svg" width="20" height="20" align="top"> <b>Agent logos</b><br>With CodexHost, each tab shows its agent's logo. Hover for the name.</td>
+    <td valign="top"><img src="assets/icons/x-circle.svg" width="20" height="20" align="top"> <b>Closing is safe</b><br><kbd>×</kbd> or a middle click closes the tab only. The thread is not deleted or archived.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/x-circle.svg" width="20" height="20" align="top"> <b>Closing is safe</b><br><kbd>×</kbd> or middle-click closes the tab only. The thread is not deleted or archived.</td>
+    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="20" height="20" align="top"> <b>Thread options</b><br>In the Codex desktop app, hover <b>Thread options…</b> in the tab menu and the sidebar's own menu opens beside it: rename, pin, archive and the rest.</td>
+    <td valign="top"><img src="assets/icons/translate.svg" width="20" height="20" align="top"> <b>Speaks your language</b><br>Follows the app's language. 20 languages built in; anything else falls back to English.</td>
+  </tr>
+  <tr>
     <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="20" height="20" align="top"> <b>Remembers your order</b><br>Tab order survives restarts.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="20" height="20" align="top"> <b>Thread options</b><br>Hover <b>Thread options…</b> in the tab menu and the sidebar's own menu opens beside it: rename, pin, archive and the rest.</td>
-    <td valign="top"><img src="assets/icons/translate.svg" width="20" height="20" align="top"> <b>Speaks your language</b><br>Follows the language Codex is set to. 20 languages built in; anything else falls back to English.</td>
+    <td valign="top"><img src="assets/icons/shield-warning.svg" width="20" height="20" align="top"> <b>App left untouched</b><br>The official signature stays intact and app updates keep working.</td>
   </tr>
 </table>
 
@@ -72,98 +88,81 @@ Right-click a tab for the tab actions. Hover **Thread options…** and the sideb
   <img alt="A tab's right-click menu with close tab, close other tabs, close tabs to the right and Thread options…, and the app's thread menu open beside it with rename, pin, archive and delete" src="assets/tab-menu-en-light.png" width="800">
 </picture>
 
-## <img src="assets/icons/puzzle-piece.svg" width="20" height="20" align="top"> Before you start
+## <img src="assets/icons/download-simple.svg" width="20" height="20" align="top"> Pick your install
 
-| You need | How to check |
+<table>
+  <tr>
+    <th width="33%"><img src="assets/icons/plug.svg" width="20" height="20" align="top"><br>I use CodexHost</th>
+    <th width="33%"><img src="assets/icons/package.svg" width="20" height="20" align="top"><br>I want the zip</th>
+    <th width="33%"><img src="assets/icons/lightning.svg" width="20" height="20" align="top"><br>I don't use CodexHost</th>
+  </tr>
+  <tr>
+    <td valign="top">Install <b>Codex Tabs</b> from CodexHost's plugin market. Works in Codex, CodexHost's Web UI and the CodexHost desktop app.<br><br><a href="#install-as-a-codexhost-plugin">Plugin market ↓</a></td>
+    <td valign="top">Download <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip"><code>chatgpt-codex-tabs.zip</code></a> and import it in CodexHost.<br><br><a href="#install-as-a-codexhost-plugin">Import the zip ↓</a></td>
+    <td valign="top">A background script adds the bar to the Codex desktop app on its own.<br><br><a href="#install-without-codexhost">Standalone install ↓</a></td>
+  </tr>
+</table>
+
+### Before you start
+
+| You need | Notes |
 |---|---|
-| A Mac. Tested on macOS 27.0.1 | |
-| `ChatGPT.app` (the Electron build with Codex) in `/Applications`. Tested on 26.1027.51404 and 26.1029.61003. `Codex.app` is matched too but untested | Open Finder → Applications |
-| `/usr/bin/python3`, from Apple's Command Line Tools | Run `python3 --version` in Terminal. If macOS offers to install the tools, click Install |
-| [CodexHost](https://github.com/BytePioneer-AI/codex-host): optional. Tested on 0.17.0 and 0.17.3 | Only needed for the CodexHost install and for agent logos |
+| A Mac | Tested on macOS 27.0.1 |
+| `ChatGPT.app` (the Electron build with Codex) in `/Applications` | Tested on 26.1027.51404 and 26.1029.61003. `Codex.app` is matched too but untested |
+| [CodexHost](https://github.com/BytePioneer-AI/codex-host), for the plugin | Tested on 0.17 to 0.32. Not needed for the standalone install |
+| `/usr/bin/python3`, for the standalone install | Run `python3 --version` in Terminal. If macOS offers to install the tools, click Install |
 
-> [!TIP]
-> **Never used Terminal?** Press <kbd>⌘</kbd><kbd>Space</kbd>, type `Terminal`, press <kbd>Return</kbd>. Paste each command below and press <kbd>Return</kbd>.
+<a id="install-as-a-codexhost-plugin"></a>
 
-## <img src="assets/icons/download-simple.svg" width="20" height="20" align="top"> Install
+### <img src="assets/icons/number-circle-one.svg" width="20" height="20" align="top"> As a CodexHost plugin
 
-### <img src="assets/icons/number-circle-one.svg" width="20" height="20" align="top"> Download
+1. **From the plugin market:** open the plugin center (Settings → Plugins in the Codex desktop app, **Plugins** in CodexHost's Web UI and desktop app), search for **Codex Tabs** and install it.
+2. **Or from a release:** download [`chatgpt-codex-tabs.zip`](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip), then in the plugin center choose **Import plugin** and pick the zip.
+
+That's it. Turning the plugin off removes the bar straight away. In the Codex desktop app, CodexHost has to start the app for the bar to appear; to make opening from the Dock work too, add [codexhost-auto-launch](#opening-from-the-dock-with-codexhost).
+
+<details>
+<summary><b>Popping tabs out in the CodexHost desktop app</b></summary>
+<br>
+
+In a browser, a popped-out tab opens as a popup window, and nothing else is needed. The CodexHost desktop app doesn't let pages open windows, so there the plugin needs a small backend that draws the windows itself. The plugin market won't accept a package that starts processes, so the market version hides **Open in new window** in the desktop app. To get it, build the local package:
 
 ```bash
 git clone https://github.com/yuanruoyu515/chatgpt-codex-tabs.git
 cd chatgpt-codex-tabs
+python3 build_extension.py --windows
 ```
 
-### <img src="assets/icons/number-circle-two.svg" width="20" height="20" align="top"> Pick one install
-
-<table>
-  <tr>
-    <th width="50%"><img src="assets/icons/plug.svg" width="20" height="20" align="top"> I use CodexHost</th>
-    <th width="50%"><img src="assets/icons/lightning.svg" width="20" height="20" align="top"> I don't use CodexHost</th>
-  </tr>
-  <tr>
-    <td valign="top">
-
-```bash
-python3 install.py
-```
-
-Start Codex Desktop through CodexHost, the way its README describes. The tab bar shows up about two seconds after the window loads.
-
-✅ Agent logos on tabs<br>
-💡 Add [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) so opening from the Dock works too
-
-</td>
-    <td valign="top">
-
-```bash
-python3 install.py --standalone
-```
-
-If the app is open, quit it. Then open it from the Dock as usual. The window shows up, closes, and comes back a few seconds later with the tab bar.
-
-✅ Works from the Dock, Finder and Spotlight<br>
-➖ Tabs show titles only, no agent logos
-
-</td>
-  </tr>
-</table>
-
-Changed your mind? Run `install.py` again, with or without `--standalone`. Both use the same files, so it just switches.
-
-<a id="codexhost-extension"></a>
-
-<details>
-<summary><b>On CodexHost: install it as a CodexHost extension instead</b></summary>
-<br>
-
-CodexHost can load the tab bar itself, so you don't need the LaunchAgent at all:
-
-- **From the plugin market:** in Codex Desktop open Settings → Plugins (in CH Web, Plugins), find **Codex Tabs** and install it.
-- **From this repository:** run `python3 build_extension.py`, then in Settings → Plugins → Import choose `dist/release/chatgpt-codex-tabs-<version>.zip`.
-
-It's the same bar either way, and both read the same saved tab list. If the LaunchAgent is still installed, it steps aside while the extension is on, and `python3 uninstall.py` removes it. Turning the extension off in CodexHost removes the bar straight away. Opening the app from the Dock still needs CodexHost to take over the launch, which is what [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) does.
-
-The extension also works in CodexHost's own UI: in the browser (CH Web) and in the CodexHost desktop app, which wraps that same page. There the bar sits under the conversation header, and each tab carries the agent's icon. You can also move a tab into its own window. Drag it off the bar, or right-click it and pick **Open in new window**. The window shows just that thread, with no sidebar, and the tab leaves the bar.
-
-- **In a browser** that opens a popup window. Nothing else is needed.
-- **In the CodexHost desktop app** pages may not open windows, so this needs the local build with a small backend: run `python3 build_extension.py --windows` and import `dist/local/chatgpt-codex-tabs-<version>-windows.zip`. The backend is a Node process that CodexHost keeps running while the extension is on (about 40 MB). The windows come from a helper that starts with the first popped-out tab and quits when you close the last one. The plugin market won't accept this build because it starts a process, so the market version hides the option in the desktop app.
+Import `dist/local/chatgpt-codex-tabs-<version>-windows.zip`. The backend is a Node process that CodexHost keeps running while the plugin is on, about 40 MB. The windows come from a helper that starts with the first popped-out tab and quits when you close the last one. A later market update replaces this build; import it again after one.
 
 </details>
 
-### <img src="assets/icons/number-circle-three.svg" width="20" height="20" align="top"> Check it
+<a id="install-without-codexhost"></a>
+
+### <img src="assets/icons/number-circle-two.svg" width="20" height="20" align="top"> Without CodexHost (standalone)
+
+Download [`chatgpt-codex-tabs-standalone.tar.gz`](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs-standalone.tar.gz) and double-click it, or clone the repository. Then in Terminal:
 
 ```bash
+cd ~/Downloads/chatgpt-codex-tabs     # or the folder you cloned
+python3 install.py --standalone
 python3 doctor.py
 ```
 
-Every line should read `[ok]`. Anything marked `[!!]` tells you what's missing; see [Troubleshooting](#troubleshooting). Once it passes you can delete the downloaded folder. Everything needed was copied to `~/Library/Application Support/chatgpt-tabs-inject/` and starts at login.
+If the app is open, quit it, then open it from the Dock as usual. The window shows up, closes, and comes back a few seconds later with the tab bar. Tabs show titles only here; agent logos need CodexHost.
 
 > [!TIP]
-> **Let your AI agent do it.** [AGENTS.md](AGENTS.md) is written for coding agents: preconditions, exact commands, how to verify, and what not to touch. Paste this into Claude Code, Codex or any agent that can run shell commands:
->
-> ```text
-> Set up https://github.com/yuanruoyu515/chatgpt-codex-tabs on this Mac. Follow AGENTS.md in that repo and stop to ask me before restarting my desktop app.
-> ```
+> **Never used Terminal?** Press <kbd>⌘</kbd><kbd>Space</kbd>, type `Terminal`, press <kbd>Return</kbd>. Paste each line and press <kbd>Return</kbd>.
+
+`doctor.py` should print `[ok]` on every line. Anything marked `[!!]` tells you what's missing; see [Troubleshooting](#troubleshooting). Once it passes you can delete the downloaded folder: everything needed now lives in `~/Library/Application Support/chatgpt-tabs-inject/` and starts at login.
+
+<details>
+<summary><b>The same script, with CodexHost instead of the plugin</b></summary>
+<br>
+
+`python3 install.py` (no `--standalone`) installs the background script for use alongside CodexHost: CodexHost opens the app's debug port, the script only injects the bar. Start the app through CodexHost as its README describes. The plugin does the same job without a background script, so most people should pick the plugin. Run `install.py` again, with or without `--standalone`, to switch. If the plugin is on too, the script steps aside.
+
+</details>
 
 <details>
 <summary><b>What the standalone install will and won't restart</b></summary>
@@ -180,12 +179,12 @@ When you open the app without a debug port, the injector quits that fresh launch
 <a id="opening-from-the-dock-with-codexhost"></a>
 
 <details>
-<summary><b>Opening from the Dock with CodexHost</b></summary>
+<summary><b>Opening the Codex app from the Dock with CodexHost</b></summary>
 <br>
 
-Stock CodexHost only takes over when you start the app through CodexHost. Open ChatGPT/Codex straight from the Dock, Finder or Spotlight and there is no debug port, so no tab bar.
+Stock CodexHost only takes over when you start the app through CodexHost. Open ChatGPT/Codex straight from the Dock, Finder or Spotlight and the bar has nowhere to load.
 
-My companion [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) fixes that: it notices the cold start and hands it to CodexHost, and the tab bar follows. With CodexHost, Auto Launch and Tabs together, you open the app the usual way and get everything back. It needs macOS 13+ and Swift 6 from the Xcode Command Line Tools:
+My companion [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) fixes that: it notices the cold start and hands it to CodexHost, and the tab bar follows. It needs macOS 13+ and Swift 6 from the Xcode Command Line Tools:
 
 ```bash
 git clone https://github.com/yuanruoyu515/codexhost-auto-launch.git
@@ -193,27 +192,38 @@ cd codexhost-auto-launch
 python3 install.py
 ```
 
-If you installed the older helper from [codex-host#702](https://github.com/BytePioneer-AI/codex-host/pull/702), the installer migrates it. Don't install Auto Launch with the standalone install; that one already handles cold starts on its own.
-
-On each cold start the app restarts once (the window flashes briefly). That restart is CodexHost taking over.
+If you installed the older helper from [codex-host#702](https://github.com/BytePioneer-AI/codex-host/pull/702), the installer migrates it. Don't combine it with the standalone install, which already handles cold starts. On each cold start the app restarts once (the window flashes briefly); that restart is CodexHost taking over.
 
 </details>
+
+> [!TIP]
+> **Let your AI agent do it.** [AGENTS.md](AGENTS.md) is written for coding agents: preconditions, exact commands, how to verify, and what not to touch. Paste this into Claude Code, Codex or any agent that can run shell commands:
+>
+> ```text
+> Set up https://github.com/yuanruoyu515/chatgpt-codex-tabs on this Mac. Follow AGENTS.md in that repo and stop to ask me before restarting my desktop app.
+> ```
 
 <a id="troubleshooting"></a>
 
 ## <img src="assets/icons/stethoscope.svg" width="20" height="20" align="top"> Troubleshooting
 
-Run `python3 doctor.py` and look at the first `[!!]` line.
+**Plugin:** no bar in CodexHost? Check that **Codex Tabs** is switched on in the plugin center. In the Codex desktop app, the app must have been started by CodexHost.
+
+**Standalone script:** run `python3 doctor.py` and look at the first `[!!]` line.
 
 | `[!!]` line | What it means | What to do |
 |---|---|---|
 | `Desktop app` | ChatGPT.app / Codex.app is not in `/Applications` | Install the Codex desktop app first |
 | `CodexHost` | You picked the CodexHost install but CodexHost isn't there | Install CodexHost, or switch: `python3 install.py --standalone` |
 | `Injector LaunchAgent` | The background script isn't running | Run `python3 install.py` again (add `--standalone` if that's your install) |
-| `App started with a debug port` | The app is closed, or was opened without the port | CodexHost: quit and start it through CodexHost, or install [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch) for Dock launches. Standalone: quit and open it again |
+| `App started with a debug port` | The app is closed, or was opened without the port | CodexHost: quit and start it through CodexHost, or install [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch). Standalone: quit and open it again |
 | `Tab bar injected` | The port is there but the bar isn't yet | Wait 5 seconds and run `doctor.py` again. Still failing? The app may have changed; [open an issue](https://github.com/yuanruoyu515/chatgpt-codex-tabs/issues) with the `inject.log` lines `doctor.py` prints |
 
 ## <img src="assets/icons/trash.svg" width="20" height="20" align="top"> Uninstall
+
+**Plugin:** remove **Codex Tabs** in CodexHost's plugin center.
+
+**Standalone script:**
 
 ```bash
 python3 uninstall.py
@@ -224,15 +234,15 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 
 ## <img src="assets/icons/warning-circle.svg" width="20" height="20" align="top"> Limits
 
-- Local Codex threads only. Remote hosts, cloud tasks and plain ChatGPT chats do not get tabs yet.
-- **Thread options…** needs the thread's row in the sidebar. If the thread sits in a collapsed project, the tab menu can only close tabs.
-- Only the main window has a tab bar. Windows opened with "Open in new window" do not.
-- Without CodexHost there are no sidebar agent icons, so tabs show titles only.
+- In the Codex desktop app, only local Codex threads get tabs. Remote hosts, cloud tasks and plain ChatGPT chats don't yet.
+- **Thread options…** needs the thread's row in the sidebar. If the thread sits in a collapsed project, the tab menu can only close tabs. CodexHost's Web UI has no such menu, so it offers **Open in new window** instead.
+- Popping tabs out works in CodexHost's Web UI and desktop app, not in the Codex desktop app.
+- Without CodexHost there are no agent logos, so tabs show titles only.
 - In standalone mode, every cold start costs one extra app launch, a few seconds.
-- It depends on the app's DOM attributes. If an update renames `data-app-action-sidebar-thread-*` or the `open-in-main-window` message, the bar stops appearing until the selectors are updated. `doctor.py` will still show the injector running.
+- The bar relies on the app's DOM attributes. If an update renames them, the bar stops appearing until the selectors are updated.
 
 > [!WARNING]
-> The debug port only listens on `127.0.0.1`, but any program running on your Mac can connect to it and run code inside the app. That holds in both modes; CodexHost opens the same port.
+> The standalone script and CodexHost both open the Codex app's debug port on `127.0.0.1`. Only this Mac can reach it, but any program running on it can connect and run code inside the app.
 
 ## <img src="assets/icons/tree-structure.svg" width="20" height="20" align="top"> How it works
 
@@ -240,26 +250,23 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 <summary><b>The technical part</b></summary>
 <br>
 
-1. The app runs with `--remote-debugging-port` bound to `127.0.0.1`. CodexHost passes the flag when it starts the app. In standalone mode, `inject.py` watches for an app process younger than 20 seconds that lacks it, quits that process, and reopens the app with `open -a … --args --remote-debugging-port=<free port>`.
-2. `src/inject.py` runs as a LaunchAgent. It watches `ps` for the app process with that flag, reads `http://127.0.0.1:<port>/json` and finds the main window (`app://-/index.html`).
-3. It sends `src/renderer.js` and `src/tabs.css` over the DevTools protocol with `Runtime.evaluate`. They are versioned by their hash, so a reload or a changed file gets re-injected within a few seconds and an unchanged one is left alone.
-4. `renderer.js` reads the sidebar rows (`data-app-action-sidebar-thread-*`) to build tabs. With CodexHost, it copies the agent logo from CodexHost's `data-codexhost-sidebar-agent-icon` span and caches it per agent in `localStorage`, so a tab keeps its logo while its sidebar row is collapsed or scrolled away.
-5. Switching tabs clicks the sidebar row, or falls back to the app's own `open-in-main-window` message. Right-clicking a tab opens the tab bar's own menu. Hovering its **Thread options…** item sends a right-click to that row, so the app opens its own menu. That menu is native, so the tab actions can't be added to it. It opens on hover rather than on click because macOS puts a native menu under the pointer when it opens right after a click, whatever position the app asks for.
-6. As a CodexHost extension, the same `renderer.js` runs through CodexHost's desktop extension API. `build_extension.py` wraps it with `codexhost/activate.js` into `desktop.js` and ships `tabs.css` as `desktop.css`. CodexHost injects both. The bar touches the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the stylesheet and the marks when the extension is turned off.
-7. In CodexHost's own UI the same file runs again, wrapped by `codexhost/web.mjs` into the `web` entry (`web/index.mjs`, with `tabs.css` plus `src/tabs-web.css`). There it doesn't read the app's internals: the selected thread comes from `api.session`. Titles, agent and running state come from the sidebar rows' data attributes, read only, or from `api.threads.watchTree` for threads hidden in a collapsed folder. The bar mounts into the conversation column with `api.dom.mount`. A popped-out window opens `?session=<id>&cxTabsWindow=1`, and in that window the extension hides the sidebar instead of showing a bar. In the desktop app, the local build's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`. That helper draws native windows with WebKit, all sharing one cookie store kept in memory. It signs in with the local link CodexHost writes to `web-service-ready.json`, sent over stdin, never on a command line.
+1. **One renderer, three hosts.** `src/renderer.js` is a single function. The standalone injector calls it with `{css}`, the CodexHost plugin with `{ext}` in the Codex desktop app and `{web}` in CodexHost's own UI.
+2. **Codex desktop app.** The app runs with `--remote-debugging-port` bound to `127.0.0.1`; CodexHost passes the flag, or in standalone mode `inject.py` quits a fresh launch without it and reopens the app with it. `src/inject.py` (a LaunchAgent) finds the main window (`app://-/index.html`) and sends `renderer.js` and `tabs.css` over the DevTools protocol, versioned by their hash. As a CodexHost plugin, the same file runs through CodexHost's desktop extension API instead.
+3. **Reading Codex.** Tabs come from the sidebar rows (`data-app-action-sidebar-thread-*`). With CodexHost, the agent logo is copied from its `data-codexhost-sidebar-agent-icon` span and cached per agent. Switching clicks the sidebar row, or falls back to the app's `open-in-main-window` message. **Thread options…** replays a right-click on that row so the app opens its native menu. It opens on hover because macOS puts a native menu under the pointer when it opens right after a click.
+4. **CodexHost's own UI.** `codexhost/web.mjs` wraps the renderer into the plugin's `web` entry. The selected thread comes from `api.session`; titles, agents and running state come from the sidebar rows' data attributes (read only) or `api.threads.watchTree`. The bar mounts into the conversation column with `api.dom.mount`.
+5. **Pop-out windows.** A popped-out window loads `?session=<id>&cxTabsWindow=1`, where the plugin hides the sidebar. Browsers open it with `window.open`. In the CodexHost desktop app the local build's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`, which draws native WebKit windows sharing one in-memory cookie store. It signs in with the local link CodexHost writes to `web-service-ready.json`, passed over stdin, never on a command line.
+6. **Clean exits.** The plugin changes the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the styles and the marks when the plugin is turned off.
 
-I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS refused to launch it (spawn error 163 from restricted entitlements, then library validation failing on mixed Team IDs), and every official update would have meant doing it all again. Runtime injection skips all of that, and I'd pick it again.
+I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS refused to launch it (spawn error 163 from restricted entitlements, then library validation failing on mixed Team IDs), and every official update would have meant doing it all again. Runtime injection skips all of that.
 
 | Path | What it is |
 |---|---|
-| `src/renderer.js` | The tab bar. Runs inside the app's main window |
-| `src/tabs.css` | The tab bar's stylesheet |
-| `src/tabs-web.css` | Extra styles for CodexHost's own UI |
-| `src/inject.py` | The injector. A minimal DevTools client, standard library only |
-| `codexhost/` | The CodexHost extension: manifest, entry wrappers, icon, and the local build's window backend |
-| `build_extension.py` | Builds the CodexHost extension package into `dist/` |
-| `install.py` / `uninstall.py` | Register or remove the LaunchAgent |
-| `doctor.py` | Read-only health check |
+| `src/renderer.js` | The tab bar |
+| `src/tabs.css` / `src/tabs-web.css` | Its styles; the second one only for CodexHost's own UI |
+| `src/inject.py` | The standalone injector, a minimal DevTools client using only the standard library |
+| `codexhost/` | The CodexHost plugin: manifest, entry wrappers, icon, and the local build's window backend |
+| `build_extension.py` | Builds the plugin zip and the standalone package into `dist/` |
+| `install.py` / `uninstall.py` / `doctor.py` | Register, remove and check the LaunchAgent |
 | `AGENTS.md` | Setup instructions for AI agents |
 
 </details>
@@ -267,7 +274,7 @@ I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS 
 ## Credits
 
 - Tab design follows [Horizontal Tabs](https://github.com/b-nnett/codexplusplus-horizontal-tabs). The code here is a separate implementation.
-- Agent logos come from [CodexHost](https://github.com/BytePioneer-AI/codex-host) at runtime. None are shipped in this repo.
+- Agent logos come from [CodexHost](https://github.com/BytePioneer-AI/codex-host) at runtime. The otter in the "works with CodexHost" badge is CodexHost's logo, used to point to that project. This repo is not affiliated with it.
 - Section icons: [Phosphor Icons](https://phosphoricons.com) (MIT).
 
 Made by Ruoyu. Find me on Threads: [@realtimyry](https://www.threads.com/@realtimyry).

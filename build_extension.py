@@ -7,15 +7,18 @@
 
 Writes to dist/:
   chatgpt-codex-tabs/            unpacked extension; CodexHost can install it as a local folder
-  release/<id>-<version>.zip     the package for a GitHub Release
+  release/<id>.zip               the CodexHost package for a GitHub Release (the only .zip there:
+                                 the registry refuses a Release with two)
   release/*.png                  icon and screenshots; the registry wants them as separate Release assets too
+  release/<id>-standalone.tar.gz the LaunchAgent install, for people who don't clone the repository
+Asset names carry no version, so releases/latest/download/<name> links keep working.
   local/chatgpt-codex-tabs/      with --windows: the unpacked local package (release/ is left alone)
   local/<id>-<version>-windows.zip
 
 The zip is reproducible: the same sources give the same bytes, so the version only has to go up
 when the package really changes. Standard library only.
 """
-import json, pathlib, re, shutil, sys, zipfile
+import io, json, pathlib, re, shutil, sys, tarfile, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 EXT = ROOT / 'codexhost'
@@ -96,7 +99,7 @@ for path, data in files.items():
     target = unpacked / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
-package = release / f'{ext_id}-{version}{"-windows" if WINDOWS else ""}.zip'
+package = release / (f'{ext_id}-{version}-windows.zip' if WINDOWS else f'{ext_id}.zip')
 with zipfile.ZipFile(package, 'w', zipfile.ZIP_DEFLATED) as z:
     for path in sorted(files):
         info = zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
@@ -111,6 +114,17 @@ if WINDOWS:
 for path, data in files.items():
     if path.lower().endswith('.png'):
         (release / pathlib.PurePosixPath(path).name).write_bytes(data)
+
+# The LaunchAgent install, same files a clone would use, under one top folder.
+STANDALONE = ['install.py', 'uninstall.py', 'doctor.py', 'src/inject.py', 'src/renderer.js', 'src/tabs.css',
+              'README.md', 'README.zh-CN.md', 'AGENTS.md', 'LICENSE']
+with tarfile.open(release / f'{ext_id}-standalone.tar.gz', 'w:gz', format=tarfile.PAX_FORMAT) as tar:
+    for rel in STANDALONE:
+        data = (ROOT / rel).read_bytes()
+        info = tarfile.TarInfo(f'{ext_id}/{rel}')
+        info.size, info.mtime = len(data), 1577836800
+        info.mode = 0o755 if rel.endswith('.py') and '/' not in rel else 0o644
+        tar.addfile(info, io.BytesIO(data))
 
 print(f'Built {ext_id} {version}')
 print(f'  local folder: {unpacked}')

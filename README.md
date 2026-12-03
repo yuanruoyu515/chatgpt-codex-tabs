@@ -1,7 +1,7 @@
-<picture>
+<a href="https://github.com/BytePioneer-AI/codex-host"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img alt="ChatGPT Codex Tabs: a row of tabs above the chat, each with its agent's logo, next to a works-with-CodexHost badge and the Codex Tabs duck" src="assets/banner-light.png">
-</picture>
+  <img alt="ChatGPT Codex Tabs: a row of tabs above the chat, each with its agent's logo, next to a works-with-CodexHost badge (links to CodexHost) and the Codex Tabs duck" src="assets/banner-light.png">
+</picture></a>
 
 <p align="center">
   <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?style=flat-square&label=release&labelColor=24292F&color=1F6FEB"></a>
@@ -27,7 +27,7 @@ Codex keeps every thread in the sidebar. With four or five going at once, I kept
 It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser, and the CodexHost desktop app. Nothing in `/Applications` is modified.
 
 > [!NOTE]
-> **New in 1.2:** in CodexHost, drag a tab off the bar and it becomes its own window; **Move back to main window** turns it back into a tab. Since 1.1 the bar also runs in CodexHost's Web UI and desktop app, and every [release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) carries a ready-made plugin zip and standalone package.
+> **New in 1.3:** in CodexHost, **Thread options…** in the tab menu opens CodexHost's own thread menu beside it, so you can pin, rename, move to a section, fork or archive a thread from its tab. 1.2 added popping a tab out into its own window: drag it off the bar, and **Move back to main window** turns it back into a tab. Since 1.1 the bar also runs in CodexHost's Web UI and desktop app, and every [release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) carries a ready-made plugin zip and standalone package.
 
 <p align="center">
   <img alt="CodexHost's app with the tab bar under the conversation header; a thread popped out into its own window sits beside it, showing only that conversation" src="assets/web-windows-cutout.png" width="860">
@@ -55,7 +55,7 @@ It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser,
     <td valign="top"><img src="assets/icons/x-circle.svg" width="18" height="18" align="top">&nbsp; <b>Closing is safe</b><br><sub><kbd>×</kbd> or a middle click closes the tab only. The thread is not deleted or archived.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="18" height="18" align="top">&nbsp; <b>Thread options</b><br><sub>In the Codex desktop app, hover <b>Thread options…</b> in the tab menu and the sidebar's own menu opens beside it: rename, pin, archive and the rest.</sub></td>
+    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="18" height="18" align="top">&nbsp; <b>Thread options</b><br><sub>Hover <b>Thread options…</b> in the tab menu and the sidebar's own menu opens beside it: rename, pin, archive and the rest. Works in the Codex desktop app and in CodexHost.</sub></td>
     <td valign="top"><img src="assets/icons/translate.svg" width="18" height="18" align="top">&nbsp; <b>Speaks your language</b><br><sub>Follows the app's language. 20 languages built in; anything else falls back to English.</sub></td>
   </tr>
   <tr>
@@ -86,7 +86,7 @@ Hover **Thread options…** and the sidebar's own menu opens next to it, while t
 
 ### In CodexHost
 
-The bar sits under the conversation header and follows the app's colors. Its tab menu swaps **Thread options…** for **Open in new window**.
+The bar sits under the conversation header and follows the app's colors. Its tab menu adds **Open in new window**, and **Thread options…** opens CodexHost's own thread menu: pin, move to a section, rename, fork, copy the link, archive, delete.
 
 <p align="center">
   <img alt="The tab bar in CodexHost's app, with a tab's right-click menu: close tab, close other tabs, close tabs to the right, open in new window" src="assets/web-menu-cutout.png" width="760">
@@ -241,7 +241,7 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 ## <img src="assets/icons/warning-circle.svg" width="22" height="22" align="top"> Limits
 
 - In the Codex desktop app, only local Codex threads get tabs. Remote hosts, cloud tasks and plain ChatGPT chats don't yet.
-- **Thread options…** needs the thread's row in the sidebar. If the thread sits in a collapsed project, the tab menu can only close tabs. CodexHost's Web UI has no such menu, so it offers **Open in new window** instead.
+- **Thread options…** needs the thread's row in the sidebar. If the thread sits in a collapsed project, or has dropped out of CodexHost's Recent list, the item is greyed out.
 - Popping tabs out works in CodexHost's Web UI and desktop app, not in the Codex desktop app.
 - Without CodexHost there are no agent logos, so tabs show titles only.
 - In standalone mode, every cold start costs one extra app launch, a few seconds.

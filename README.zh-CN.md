@@ -1,7 +1,7 @@
-<picture>
+<a href="https://github.com/BytePioneer-AI/codex-host"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img alt="ChatGPT Codex Tabs：对话区上方的一排标签，每个标签带 Agent logo；旁边是 works with CodexHost 徽章和 Codex Tabs 小鸭子" src="assets/banner-light.png">
-</picture>
+  <img alt="ChatGPT Codex Tabs：对话区上方的一排标签，每个标签带 Agent logo；旁边是 works with CodexHost 徽章（点击打开 CodexHost）和 Codex Tabs 小鸭子" src="assets/banner-light.png">
+</picture></a>
 
 <p align="center">
   <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?style=flat-square&label=release&labelColor=24292F&color=1F6FEB"></a>
@@ -27,7 +27,7 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 三个地方都能用：Codex 桌面版、浏览器里的 CodexHost 网页版，以及 CodexHost 桌面版。`/Applications` 里的东西一样都不改。
 
 > [!NOTE]
-> **1.2 新功能：**在 CodexHost 里把标签拖出标签栏，它就成了独立窗口；点「放回主窗口」又变回标签。从 1.1 起，标签栏也能在 CodexHost 网页版和桌面版里用，每个 [Release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) 都附带插件 zip 和独立安装包。
+> **1.3 新功能：**在 CodexHost 里，标签右键菜单的「对话选项…」会在旁边打开 CodexHost 自己的会话菜单，置顶、重命名、移动到分区、分叉、归档都能直接从标签上做。1.2 加了拆窗口：把标签拖出标签栏就成了独立窗口，点「放回主窗口」又变回标签。从 1.1 起，标签栏也能在 CodexHost 网页版和桌面版里用，每个 [Release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) 都附带插件 zip 和独立安装包。
 
 <p align="center">
   <img alt="CodexHost 里的标签栏在对话标题下面；旁边是拆出来的独立窗口，只显示这一个对话" src="assets/web-windows-cutout.png" width="860">
@@ -55,7 +55,7 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
     <td valign="top"><img src="assets/icons/x-circle.svg" width="18" height="18" align="top">&nbsp; <b>放心关</b><br><sub>点 <kbd>×</kbd> 或中键只关标签，对话不会被删除或归档。</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="18" height="18" align="top">&nbsp; <b>对话选项</b><br><sub>在 Codex 桌面版里，鼠标移到标签菜单的「对话选项…」上，侧栏原本的菜单会在旁边弹出：重命名、置顶、归档都在里面。</sub></td>
+    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="18" height="18" align="top">&nbsp; <b>对话选项</b><br><sub>鼠标移到标签菜单的「对话选项…」上，侧栏原本的菜单会在旁边弹出：重命名、置顶、归档都在里面。Codex 桌面版和 CodexHost 里都能用。</sub></td>
     <td valign="top"><img src="assets/icons/translate.svg" width="18" height="18" align="top">&nbsp; <b>跟随语言</b><br><sub>界面语言跟着 App 设置走，内置 20 种语言，其他语言显示英文。</sub></td>
   </tr>
   <tr>
@@ -86,7 +86,7 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 
 ### 在 CodexHost 里
 
-标签栏在对话标题下面，颜色跟着 App 走。标签菜单里没有「对话选项…」，换成了「在新窗口中打开」。
+标签栏在对话标题下面，颜色跟着 App 走。标签菜单多了「在新窗口中打开」，「对话选项…」打开的是 CodexHost 自己的会话菜单：置顶、移动到分区、重命名、分叉、复制链接、归档、删除。
 
 <p align="center">
   <img alt="CodexHost 里的标签栏和标签右键菜单：关闭标签、关闭其他标签、关闭右侧标签、在新窗口中打开" src="assets/web-menu-cutout.png" width="760">
@@ -241,7 +241,7 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 ## <img src="assets/icons/warning-circle.svg" width="22" height="22" align="top"> 限制
 
 - 在 Codex 桌面版里，只有本地的 Codex 对话有标签。远程主机、云端任务和普通 ChatGPT 聊天暂时没有。
-- 「对话选项…」需要侧栏里有这个对话的那一行。对话在折叠的项目里时，标签菜单只能关标签。CodexHost 网页版没有这个菜单，换成了「在新窗口中打开」。
+- 「对话选项…」需要侧栏里有这个对话的那一行。对话在折叠的项目里，或者已经不在 CodexHost 的「最近」列表里时，这一项是灰的。
 - 拆出窗口只在 CodexHost 网页版和桌面版里能用，Codex 桌面版里不行。
 - 没有 CodexHost 就没有 Agent logo，标签上只有标题。
 - 独立安装模式下，每次冷启动 App 会多启动一次，多花几秒。

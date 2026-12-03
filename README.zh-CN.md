@@ -4,77 +4,72 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?label=release&color=4285F4"></a>
-  <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-EA4335?logo=apple&logoColor=white">
-  <a href="#装成-codexhost-插件"><img alt="CodexHost 插件" src="https://img.shields.io/badge/CodexHost-plugin-34A853"></a>
-  <img alt="Python 3，只用标准库" src="https://img.shields.io/badge/Python_3-stdlib_only-F9AB00?logo=python&logoColor=white">
-  <img alt="20 种语言" src="https://img.shields.io/badge/languages-20-A142F4">
-  <a href="LICENSE"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-12B5CB"></a>
-  <a href="https://linux.do/"><img alt="LINUX DO 社区" src="https://img.shields.io/badge/community-LINUX%20DO-FA7B17"></a>
-  <a href="https://www.threads.com/@realtimyry"><img alt="Threads @realtimyry" src="https://img.shields.io/badge/Threads-@realtimyry-18181B?logo=threads&logoColor=white"></a>
+  <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?style=flat-square&label=release&labelColor=24292F&color=1F6FEB"></a>
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-only-1F6FEB?style=flat-square&logo=apple&logoColor=white&labelColor=24292F">
+  <a href="#装成-codexhost-插件"><img alt="CodexHost 插件" src="https://img.shields.io/badge/CodexHost-plugin-1F6FEB?style=flat-square&labelColor=24292F"></a>
+  <img alt="Python 3，只用标准库" src="https://img.shields.io/badge/Python_3-stdlib_only-1F6FEB?style=flat-square&logo=python&logoColor=white&labelColor=24292F">
+  <a href="LICENSE"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-1F6FEB?style=flat-square&labelColor=24292F"></a>
+  <a href="https://linux.do/"><img alt="LINUX DO 社区" src="https://img.shields.io/badge/community-LINUX_DO-1F6FEB?style=flat-square&labelColor=24292F"></a>
 </p>
-
-<p align="center"><a href="README.md">English</a> · <b>简体中文</b> · <a href="AGENTS.md">给 AI Agent 的配置说明</a></p>
 
 <p align="center">
-  <a href="https://github.com/BytePioneer-AI/codex-host">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
-      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="300">
-    </picture>
-  </a>
+  <a href="#安装"><b>安装</b></a> &nbsp;·&nbsp;
+  <a href="#功能">功能</a> &nbsp;·&nbsp;
+  <a href="#排查">排查</a> &nbsp;·&nbsp;
+  <a href="AGENTS.md">给 AI Agent 的配置说明</a> &nbsp;·&nbsp;
+  <a href="README.md">English</a>
 </p>
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-  <img alt="Codex Tabs 的小鸭子，抱着一个蓝色的标签窗口" src="assets/brand/logo.svg" width="120" align="right">
+  <img alt="Codex Tabs 的小鸭子，抱着一个蓝色的标签窗口" src="assets/brand/logo.svg" width="104" align="right">
 </picture>
 
 Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候，我老是在侧栏里上下翻，找一分钟前还开着的那个。所以我在对话上方加了一排浏览器那样的标签，每个标签上带着这个对话的 Agent logo：Codex、Claude Code、DeepSeek、WorkBuddy 等等。
 
 三个地方都能用：Codex 桌面版、浏览器里的 CodexHost 网页版，以及 CodexHost 桌面版。`/Applications` 里的东西一样都不改。
 
-## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> 1.1 和 1.2 版新功能
+> [!NOTE]
+> **1.2 新功能：**在 CodexHost 里把标签拖出标签栏，它就成了独立窗口；点「放回主窗口」又变回标签。从 1.1 起，标签栏也能在 CodexHost 网页版和桌面版里用，每个 [Release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) 都附带插件 zip 和独立安装包。
+
+<p align="center">
+  <img alt="CodexHost 里的标签栏在对话标题下面；旁边是拆出来的独立窗口，只显示这一个对话" src="assets/web-windows-cutout.png" width="860">
+</p>
+
+<a id="功能"></a>
+
+## <img src="assets/icons/cursor-click.svg" width="22" height="22" align="top"> 功能
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/icons/globe.svg" width="20" height="20" align="top"> <b>CodexHost 自己的桌面版和网页版</b><br>插件不只在 Codex 里能用了，CodexHost 网页版和 CodexHost 桌面版里也能用。标签栏在对话标题下面，颜色跟着 App 走。</td>
-    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>标签拆成独立窗口</b><br>把标签拖出标签栏，或者右键选「在新窗口中打开」。新窗口只显示这一个对话，没有侧栏。点窗口右上角的「放回主窗口」，它就回到标签栏里。</td>
+    <td width="50%" valign="top"><img src="assets/icons/tabs.svg" width="18" height="18" align="top">&nbsp; <b>一个对话一个标签</b><br><sub>打开一个对话，它就有了自己的标签。<kbd>+</kbd> 新建对话。</sub></td>
+    <td width="50%" valign="top"><img src="assets/icons/keyboard.svg" width="18" height="18" align="top">&nbsp; <b>键盘切换</b><br><sub>点标签，或者按 <kbd>⌘1</kbd> 到 <kbd>⌘8</kbd>。<kbd>⌘9</kbd> 跳到最后一个。</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/pulse.svg" width="20" height="20" align="top"> <b>等你处理的橙点</b><br>蓝点表示对话还在运行，橙点表示它在等你。</td>
-    <td valign="top"><img src="assets/icons/package.svg" width="20" height="20" align="top"> <b>直接下载</b><br>每个 <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest">Release</a> 都附带插件 zip 和独立安装包，不用 clone 仓库。</td>
+    <td valign="top"><img src="assets/icons/hand-grabbing.svg" width="18" height="18" align="top">&nbsp; <b>拖动排序</b><br><sub>其他标签会自动让开；按 <kbd>Esc</kbd> 取消。</sub></td>
+    <td valign="top"><img src="assets/icons/list-bullets.svg" width="18" height="18" align="top">&nbsp; <b>右键菜单</b><br><sub>关闭这个标签、其他标签或右侧标签。键盘上按 <kbd>Shift</kbd><kbd>F10</kbd> 也能打开。</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/arrow-square-out.svg" width="18" height="18" align="top">&nbsp; <b>拆成独立窗口</b><br><sub>在 CodexHost 里把标签拖出标签栏，或者右键选「在新窗口中打开」。新窗口只显示这一个对话，没有侧栏。</sub></td>
+    <td valign="top"><img src="assets/icons/pulse.svg" width="18" height="18" align="top">&nbsp; <b>状态点</b><br><sub>蓝点表示对话还在运行，橙点表示它在等你。</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/robot.svg" width="18" height="18" align="top">&nbsp; <b>Agent logo</b><br><sub>装了 CodexHost，每个标签都带 Agent 的 logo，鼠标停上去能看到名字。</sub></td>
+    <td valign="top"><img src="assets/icons/x-circle.svg" width="18" height="18" align="top">&nbsp; <b>放心关</b><br><sub>点 <kbd>×</kbd> 或中键只关标签，对话不会被删除或归档。</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="18" height="18" align="top">&nbsp; <b>对话选项</b><br><sub>在 Codex 桌面版里，鼠标移到标签菜单的「对话选项…」上，侧栏原本的菜单会在旁边弹出：重命名、置顶、归档都在里面。</sub></td>
+    <td valign="top"><img src="assets/icons/translate.svg" width="18" height="18" align="top">&nbsp; <b>跟随语言</b><br><sub>界面语言跟着 App 设置走，内置 20 种语言，其他语言显示英文。</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="18" height="18" align="top">&nbsp; <b>记住顺序</b><br><sub>重启后标签顺序还在。</sub></td>
+    <td valign="top"><img src="assets/icons/shield-warning.svg" width="18" height="18" align="top">&nbsp; <b>不动 App 本体</b><br><sub>官方签名完好，App 照常更新。</sub></td>
   </tr>
 </table>
 
-<img alt="CodexHost 里的标签栏在对话标题下面；旁边是拆出来的独立窗口，只显示这一个对话" src="assets/web-windows.png" width="800">
-
-<img alt="CodexHost 里的标签栏和标签右键菜单：关闭标签、关闭其他标签、关闭右侧标签、在新窗口中打开" src="assets/web-menu.png" width="800">
-
-## <img src="assets/icons/cursor-click.svg" width="20" height="20" align="top"> 功能
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="assets/icons/tabs.svg" width="20" height="20" align="top"> <b>一个对话一个标签</b><br>打开一个对话，它就有了自己的标签。<kbd>+</kbd> 新建对话。</td>
-    <td width="50%" valign="top"><img src="assets/icons/keyboard.svg" width="20" height="20" align="top"> <b>键盘切换</b><br>点标签，或者按 <kbd>⌘1</kbd> 到 <kbd>⌘8</kbd>。<kbd>⌘9</kbd> 跳到最后一个。</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/hand-grabbing.svg" width="20" height="20" align="top"> <b>拖动排序</b><br>其他标签会自动让开；按 <kbd>Esc</kbd> 取消。</td>
-    <td valign="top"><img src="assets/icons/list-bullets.svg" width="20" height="20" align="top"> <b>右键菜单</b><br>关闭这个标签、其他标签或右侧标签。键盘上按 <kbd>Shift</kbd><kbd>F10</kbd> 也能打开。</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/robot.svg" width="20" height="20" align="top"> <b>Agent logo</b><br>装了 CodexHost，每个标签都带 Agent 的 logo，鼠标停上去能看到名字。</td>
-    <td valign="top"><img src="assets/icons/x-circle.svg" width="20" height="20" align="top"> <b>放心关</b><br>点 <kbd>×</kbd> 或中键只关标签，对话不会被删除或归档。</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="20" height="20" align="top"> <b>对话选项</b><br>在 Codex 桌面版里，鼠标移到标签菜单的「对话选项…」上，侧栏原本的菜单会在旁边弹出：重命名、置顶、归档都在里面。</td>
-    <td valign="top"><img src="assets/icons/translate.svg" width="20" height="20" align="top"> <b>跟随语言</b><br>界面语言跟着 App 设置走，内置 20 种语言，其他语言显示英文。</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="20" height="20" align="top"> <b>记住顺序</b><br>重启后标签顺序还在。</td>
-    <td valign="top"><img src="assets/icons/shield-warning.svg" width="20" height="20" align="top"> <b>不动 App 本体</b><br>官方签名完好，App 照常更新。</td>
-  </tr>
-</table>
+### 在 Codex 桌面版里
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tabs-dark.png">
@@ -83,29 +78,48 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 
 拖动一个标签，其他标签跟着让开。右键一下，就能把其余标签一次关掉。
 
-<img alt="拖动一个标签换位置，其他标签跟着让开，再用右键菜单关掉其他标签" src="assets/drag-reorder.gif" width="800">
+<p align="center">
+  <img alt="拖动一个标签换位置，其他标签跟着让开，再用右键菜单关掉其他标签" src="assets/drag-reorder.gif" width="820">
+</p>
 
-右键标签是标签操作。鼠标移到「对话选项…」上，侧栏原本的菜单就在旁边打开，标签菜单也不会消失。
+鼠标移到「对话选项…」上，侧栏原本的菜单就在旁边打开，标签菜单也不会消失。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tab-menu-zh-dark.png">
-  <img alt="标签的右键菜单：关闭标签、关闭其他标签、关闭右侧标签、对话选项…；旁边是 App 自己的对话菜单，有重命名、置顶、归档、永久删除等" src="assets/tab-menu-zh-light.png" width="800">
+  <img alt="标签的右键菜单：关闭标签、关闭其他标签、关闭右侧标签、对话选项…；旁边是 App 自己的对话菜单，有重命名、置顶、归档、永久删除等" src="assets/tab-menu-zh-light.png" width="820">
 </picture>
 
-## <img src="assets/icons/download-simple.svg" width="20" height="20" align="top"> 选一种装法
+### 在 CodexHost 里
+
+标签栏在对话标题下面，颜色跟着 App 走。标签菜单里没有「对话选项…」，换成了「在新窗口中打开」。
+
+<p align="center">
+  <img alt="CodexHost 里的标签栏和标签右键菜单：关闭标签、关闭其他标签、关闭右侧标签、在新窗口中打开" src="assets/web-menu-cutout.png" width="760">
+</p>
+
+<a id="安装"></a>
+
+## <img src="assets/icons/download-simple.svg" width="22" height="22" align="top"> 安装
 
 <table>
   <tr>
-    <th width="33%"><img src="assets/icons/plug.svg" width="20" height="20" align="top"><br>我用 CodexHost</th>
-    <th width="33%"><img src="assets/icons/package.svg" width="20" height="20" align="top"><br>我要 zip 包</th>
-    <th width="33%"><img src="assets/icons/lightning.svg" width="20" height="20" align="top"><br>我不用 CodexHost</th>
+    <th width="33%"><img src="assets/icons/plug.svg" width="22" height="22"><br>我用 CodexHost</th>
+    <th width="33%"><img src="assets/icons/package.svg" width="22" height="22"><br>我要 zip 包</th>
+    <th width="33%"><img src="assets/icons/lightning.svg" width="22" height="22"><br>我不用 CodexHost</th>
   </tr>
   <tr>
-    <td valign="top">在 CodexHost 插件市场装 <b>Codex 标签栏</b>。Codex、CodexHost 网页版和桌面版都能用。<br><br><a href="#装成-codexhost-插件">插件市场 ↓</a></td>
-    <td valign="top">下载 <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip"><code>chatgpt-codex-tabs.zip</code></a>，在 CodexHost 里导入。<br><br><a href="#装成-codexhost-插件">导入 zip ↓</a></td>
-    <td valign="top">用一个后台脚本，单独给 Codex 桌面版加上标签栏。<br><br><a href="#不用-codexhost独立安装">独立安装 ↓</a></td>
+    <td valign="top"><sub>在 CodexHost 插件市场装 <b>Codex 标签栏</b>。Codex、CodexHost 网页版和桌面版都能用。</sub><br><br><a href="#装成-codexhost-插件">插件市场 ↓</a></td>
+    <td valign="top"><sub>下载 <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip"><code>chatgpt-codex-tabs.zip</code></a>，在 CodexHost 里导入。</sub><br><br><a href="#装成-codexhost-插件">导入 zip ↓</a></td>
+    <td valign="top"><sub>用一个后台脚本，单独给 Codex 桌面版加上标签栏。</sub><br><br><a href="#不用-codexhost独立安装">独立安装 ↓</a></td>
   </tr>
 </table>
+
+> [!TIP]
+> **让 AI Agent 帮你装。**[AGENTS.md](AGENTS.md) 是写给编程 Agent 看的：前提条件、具体命令、怎么验证、哪些东西不能碰。把下面这段贴给 Claude Code、Codex 或任何能跑命令的 Agent：
+>
+> ```text
+> Set up https://github.com/yuanruoyu515/chatgpt-codex-tabs on this Mac. Follow AGENTS.md in that repo and stop to ask me before restarting my desktop app.
+> ```
 
 ### 开始之前
 
@@ -200,16 +214,9 @@ python3 install.py
 
 </details>
 
-> [!TIP]
-> **让 AI Agent 帮你装。**[AGENTS.md](AGENTS.md) 是写给编程 Agent 看的：前提条件、具体命令、怎么验证、哪些东西不能碰。把下面这段贴给 Claude Code、Codex 或任何能跑命令的 Agent：
->
-> ```text
-> Set up https://github.com/yuanruoyu515/chatgpt-codex-tabs on this Mac. Follow AGENTS.md in that repo and stop to ask me before restarting my desktop app.
-> ```
-
 <a id="排查"></a>
 
-## <img src="assets/icons/stethoscope.svg" width="20" height="20" align="top"> 排查
+## <img src="assets/icons/stethoscope.svg" width="22" height="22" align="top"> 排查
 
 **插件：**CodexHost 里没有标签栏？先看插件中心里 **Codex 标签栏** 有没有打开。在 Codex 桌面版里，App 必须是由 CodexHost 启动的。
 
@@ -223,7 +230,7 @@ python3 install.py
 | `App started with a debug port` | App 没开，或者打开时没带端口 | CodexHost：退出后通过 CodexHost 启动，或者装 [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch)。独立安装：退出再重新打开 |
 | `Tab bar injected` | 端口有了，标签栏还没出来 | 等 5 秒再运行一次 `doctor.py`。还不行的话，可能是 App 改版了；带上 `doctor.py` 打出来的 `inject.log` 那几行[提个 issue](https://github.com/yuanruoyu515/chatgpt-codex-tabs/issues) |
 
-## <img src="assets/icons/trash.svg" width="20" height="20" align="top"> 卸载
+## <img src="assets/icons/trash.svg" width="22" height="22" align="top"> 卸载
 
 **插件：**在 CodexHost 插件中心里移除 **Codex 标签栏**。
 
@@ -236,7 +243,7 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 已经显示在屏幕上的标签栏，下次页面刷新或 App 重启后消失。
 
-## <img src="assets/icons/warning-circle.svg" width="20" height="20" align="top"> 限制
+## <img src="assets/icons/warning-circle.svg" width="22" height="22" align="top"> 限制
 
 - 在 Codex 桌面版里，只有本地的 Codex 对话有标签。远程主机、云端任务和普通 ChatGPT 聊天暂时没有。
 - 「对话选项…」需要侧栏里有这个对话的那一行。对话在折叠的项目里时，标签菜单只能关标签。CodexHost 网页版没有这个菜单，换成了「在新窗口中打开」。
@@ -248,7 +255,7 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 > [!WARNING]
 > 独立脚本和 CodexHost 都会在 `127.0.0.1` 上打开 Codex App 的调试端口。只有这台 Mac 能连上，但这台 Mac 上运行的任何程序都能连进去，在 App 里执行代码。
 
-## <img src="assets/icons/tree-structure.svg" width="20" height="20" align="top"> 原理
+## <img src="assets/icons/tree-structure.svg" width="22" height="22" align="top"> 原理
 
 <details>
 <summary><b>技术细节</b></summary>
@@ -282,6 +289,15 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 - Agent logo 都是运行时从 [CodexHost](https://github.com/BytePioneer-AI/codex-host) 读来的。「works with CodexHost」徽章里的水獭是 CodexHost 的 logo，用来指向那个项目；本仓库和它没有隶属关系。
 - 小节图标：[Phosphor Icons](https://phosphoricons.com)（MIT）。
 
-Ruoyu 做的。Threads 上找我：[@realtimyry](https://www.threads.com/@realtimyry)。
+<br>
 
-[MIT 许可](LICENSE)
+<p align="center">
+  <a href="https://github.com/BytePioneer-AI/codex-host">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
+      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="220">
+    </picture>
+  </a>
+</p>
+
+<p align="center"><sub>Ruoyu 做的 · <a href="https://www.threads.com/@realtimyry">Threads 上的 @realtimyry</a> · <a href="LICENSE">MIT 许可</a></sub></p>

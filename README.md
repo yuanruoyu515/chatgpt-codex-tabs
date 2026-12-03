@@ -4,77 +4,72 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?label=release&color=4285F4"></a>
-  <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-EA4335?logo=apple&logoColor=white">
-  <a href="#install-as-a-codexhost-plugin"><img alt="CodexHost plugin" src="https://img.shields.io/badge/CodexHost-plugin-34A853"></a>
-  <img alt="Python 3, standard library only" src="https://img.shields.io/badge/Python_3-stdlib_only-F9AB00?logo=python&logoColor=white">
-  <img alt="20 languages" src="https://img.shields.io/badge/languages-20-A142F4">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12B5CB"></a>
-  <a href="https://linux.do/"><img alt="LINUX DO community" src="https://img.shields.io/badge/community-LINUX%20DO-FA7B17"></a>
-  <a href="https://www.threads.com/@realtimyry"><img alt="Threads @realtimyry" src="https://img.shields.io/badge/Threads-@realtimyry-18181B?logo=threads&logoColor=white"></a>
+  <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yuanruoyu515/chatgpt-codex-tabs?style=flat-square&label=release&labelColor=24292F&color=1F6FEB"></a>
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-only-1F6FEB?style=flat-square&logo=apple&logoColor=white&labelColor=24292F">
+  <a href="#as-a-codexhost-plugin"><img alt="CodexHost plugin" src="https://img.shields.io/badge/CodexHost-plugin-1F6FEB?style=flat-square&labelColor=24292F"></a>
+  <img alt="Python 3, standard library only" src="https://img.shields.io/badge/Python_3-stdlib_only-1F6FEB?style=flat-square&logo=python&logoColor=white&labelColor=24292F">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1F6FEB?style=flat-square&labelColor=24292F"></a>
+  <a href="https://linux.do/"><img alt="LINUX DO community" src="https://img.shields.io/badge/community-LINUX_DO-1F6FEB?style=flat-square&labelColor=24292F"></a>
 </p>
-
-<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="AGENTS.md">Setup guide for AI agents</a></p>
 
 <p align="center">
-  <a href="https://github.com/BytePioneer-AI/codex-host">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
-      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="300">
-    </picture>
-  </a>
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#what-you-get">Features</a> &nbsp;·&nbsp;
+  <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp;
+  <a href="AGENTS.md">Guide for AI agents</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-  <img alt="The Codex Tabs duck holding a blue tabbed window" src="assets/brand/logo.svg" width="120" align="right">
+  <img alt="The Codex Tabs duck holding a blue tabbed window" src="assets/brand/logo.svg" width="104" align="right">
 </picture>
 
 Codex keeps every thread in the sidebar. With four or five going at once, I kept scrolling that sidebar to find the one I had open a minute ago. So this adds a row of tabs above the chat, like a browser, with each thread's agent logo on its tab: Codex, Claude Code, DeepSeek, WorkBuddy and the rest.
 
 It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser, and the CodexHost desktop app. Nothing in `/Applications` is modified.
 
-## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> New in 1.1 and 1.2
+> [!NOTE]
+> **New in 1.2:** in CodexHost, drag a tab off the bar and it becomes its own window; **Move back to main window** turns it back into a tab. Since 1.1 the bar also runs in CodexHost's Web UI and desktop app, and every [release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) carries a ready-made plugin zip and standalone package.
+
+<p align="center">
+  <img alt="CodexHost's app with the tab bar under the conversation header; a thread popped out into its own window sits beside it, showing only that conversation" src="assets/web-windows-cutout.png" width="860">
+</p>
+
+<a id="what-you-get"></a>
+
+## <img src="assets/icons/cursor-click.svg" width="22" height="22" align="top"> What you get
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/icons/globe.svg" width="20" height="20" align="top"> <b>CodexHost's own app and Web UI</b><br>The plugin now runs in CodexHost's Web UI and in the CodexHost desktop app too, not only in Codex. The bar sits under the conversation header and follows the app's colors.</td>
-    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>Pop a tab out into its own window</b><br>Drag a tab off the bar, or right-click it and pick <b>Open in new window</b>. The window shows just that thread, with no sidebar. <b>Move back to main window</b> at its top right puts it back as a tab.</td>
+    <td width="50%" valign="top"><img src="assets/icons/tabs.svg" width="18" height="18" align="top">&nbsp; <b>A tab per thread</b><br><sub>Open a thread and it gets a tab. <kbd>+</kbd> starts a new chat.</sub></td>
+    <td width="50%" valign="top"><img src="assets/icons/keyboard.svg" width="18" height="18" align="top">&nbsp; <b>Keyboard switching</b><br><sub>Click a tab, or press <kbd>⌘1</kbd> to <kbd>⌘8</kbd>. <kbd>⌘9</kbd> jumps to the last tab.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/pulse.svg" width="20" height="20" align="top"> <b>Waiting dot</b><br>Blue means the thread is running. Orange means it's waiting for you.</td>
-    <td valign="top"><img src="assets/icons/package.svg" width="20" height="20" align="top"> <b>Ready-made downloads</b><br>Every <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest">release</a> carries the plugin zip and a standalone package. No clone needed.</td>
+    <td valign="top"><img src="assets/icons/hand-grabbing.svg" width="18" height="18" align="top">&nbsp; <b>Drag to reorder</b><br><sub>The other tabs slide out of the way; <kbd>Esc</kbd> cancels.</sub></td>
+    <td valign="top"><img src="assets/icons/list-bullets.svg" width="18" height="18" align="top">&nbsp; <b>Right-click menu</b><br><sub>Close a tab, the others, or the ones to its right. <kbd>Shift</kbd><kbd>F10</kbd> opens it from the keyboard.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/arrow-square-out.svg" width="18" height="18" align="top">&nbsp; <b>Pop a tab out</b><br><sub>In CodexHost, drag a tab off the bar or pick <b>Open in new window</b>. The window shows just that thread, with no sidebar.</sub></td>
+    <td valign="top"><img src="assets/icons/pulse.svg" width="18" height="18" align="top">&nbsp; <b>Status dot</b><br><sub>Blue means the thread is running. Orange means it's waiting for you.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/robot.svg" width="18" height="18" align="top">&nbsp; <b>Agent logos</b><br><sub>With CodexHost, each tab shows its agent's logo. Hover for the name.</sub></td>
+    <td valign="top"><img src="assets/icons/x-circle.svg" width="18" height="18" align="top">&nbsp; <b>Closing is safe</b><br><sub><kbd>×</kbd> or a middle click closes the tab only. The thread is not deleted or archived.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="18" height="18" align="top">&nbsp; <b>Thread options</b><br><sub>In the Codex desktop app, hover <b>Thread options…</b> in the tab menu and the sidebar's own menu opens beside it: rename, pin, archive and the rest.</sub></td>
+    <td valign="top"><img src="assets/icons/translate.svg" width="18" height="18" align="top">&nbsp; <b>Speaks your language</b><br><sub>Follows the app's language. 20 languages built in; anything else falls back to English.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="18" height="18" align="top">&nbsp; <b>Remembers your order</b><br><sub>Tab order survives restarts.</sub></td>
+    <td valign="top"><img src="assets/icons/shield-warning.svg" width="18" height="18" align="top">&nbsp; <b>App left untouched</b><br><sub>The official signature stays intact and app updates keep working.</sub></td>
   </tr>
 </table>
 
-<img alt="CodexHost's app with the tab bar under the conversation header; a thread popped out into its own window sits beside it, showing only that conversation" src="assets/web-windows.png" width="800">
-
-<img alt="The tab bar in CodexHost's app, with a tab's right-click menu: close tab, close other tabs, close tabs to the right, open in new window" src="assets/web-menu.png" width="800">
-
-## <img src="assets/icons/cursor-click.svg" width="20" height="20" align="top"> What you get
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="assets/icons/tabs.svg" width="20" height="20" align="top"> <b>A tab per thread</b><br>Open a thread and it gets a tab. <kbd>+</kbd> starts a new chat.</td>
-    <td width="50%" valign="top"><img src="assets/icons/keyboard.svg" width="20" height="20" align="top"> <b>Keyboard switching</b><br>Click a tab, or press <kbd>⌘1</kbd> to <kbd>⌘8</kbd>. <kbd>⌘9</kbd> jumps to the last tab.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/hand-grabbing.svg" width="20" height="20" align="top"> <b>Drag to reorder</b><br>The other tabs slide out of the way; <kbd>Esc</kbd> cancels.</td>
-    <td valign="top"><img src="assets/icons/list-bullets.svg" width="20" height="20" align="top"> <b>Right-click menu</b><br>Close a tab, the others, or the ones to its right. <kbd>Shift</kbd><kbd>F10</kbd> opens it from the keyboard.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/robot.svg" width="20" height="20" align="top"> <b>Agent logos</b><br>With CodexHost, each tab shows its agent's logo. Hover for the name.</td>
-    <td valign="top"><img src="assets/icons/x-circle.svg" width="20" height="20" align="top"> <b>Closing is safe</b><br><kbd>×</kbd> or a middle click closes the tab only. The thread is not deleted or archived.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/dots-three-outline.svg" width="20" height="20" align="top"> <b>Thread options</b><br>In the Codex desktop app, hover <b>Thread options…</b> in the tab menu and the sidebar's own menu opens beside it: rename, pin, archive and the rest.</td>
-    <td valign="top"><img src="assets/icons/translate.svg" width="20" height="20" align="top"> <b>Speaks your language</b><br>Follows the app's language. 20 languages built in; anything else falls back to English.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="20" height="20" align="top"> <b>Remembers your order</b><br>Tab order survives restarts.</td>
-    <td valign="top"><img src="assets/icons/shield-warning.svg" width="20" height="20" align="top"> <b>App left untouched</b><br>The official signature stays intact and app updates keep working.</td>
-  </tr>
-</table>
+### In the Codex desktop app
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tabs-dark.png">
@@ -83,29 +78,48 @@ It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser,
 
 Drag a tab and the others slide out of the way. Right-click a tab to close the rest in one go.
 
-<img alt="A tab dragged to a new position while the other tabs move aside, then its right-click menu used to close the other tabs" src="assets/drag-reorder.gif" width="800">
+<p align="center">
+  <img alt="A tab dragged to a new position while the other tabs move aside, then its right-click menu used to close the other tabs" src="assets/drag-reorder.gif" width="820">
+</p>
 
-Right-click a tab for the tab actions. Hover **Thread options…** and the sidebar's own menu opens next to it, while the tab menu stays open.
+Hover **Thread options…** and the sidebar's own menu opens next to it, while the tab menu stays open.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tab-menu-en-dark.png">
-  <img alt="A tab's right-click menu with close tab, close other tabs, close tabs to the right and Thread options…, and the app's thread menu open beside it with rename, pin, archive and delete" src="assets/tab-menu-en-light.png" width="800">
+  <img alt="A tab's right-click menu with close tab, close other tabs, close tabs to the right and Thread options…, and the app's thread menu open beside it with rename, pin, archive and delete" src="assets/tab-menu-en-light.png" width="820">
 </picture>
 
-## <img src="assets/icons/download-simple.svg" width="20" height="20" align="top"> Pick your install
+### In CodexHost
+
+The bar sits under the conversation header and follows the app's colors. Its tab menu swaps **Thread options…** for **Open in new window**.
+
+<p align="center">
+  <img alt="The tab bar in CodexHost's app, with a tab's right-click menu: close tab, close other tabs, close tabs to the right, open in new window" src="assets/web-menu-cutout.png" width="760">
+</p>
+
+<a id="install"></a>
+
+## <img src="assets/icons/download-simple.svg" width="22" height="22" align="top"> Install
 
 <table>
   <tr>
-    <th width="33%"><img src="assets/icons/plug.svg" width="20" height="20" align="top"><br>I use CodexHost</th>
-    <th width="33%"><img src="assets/icons/package.svg" width="20" height="20" align="top"><br>I want the zip</th>
-    <th width="33%"><img src="assets/icons/lightning.svg" width="20" height="20" align="top"><br>I don't use CodexHost</th>
+    <th width="33%"><img src="assets/icons/plug.svg" width="22" height="22"><br>I use CodexHost</th>
+    <th width="33%"><img src="assets/icons/package.svg" width="22" height="22"><br>I want the zip</th>
+    <th width="33%"><img src="assets/icons/lightning.svg" width="22" height="22"><br>I don't use CodexHost</th>
   </tr>
   <tr>
-    <td valign="top">Install <b>Codex Tabs</b> from CodexHost's plugin market. Works in Codex, CodexHost's Web UI and the CodexHost desktop app.<br><br><a href="#install-as-a-codexhost-plugin">Plugin market ↓</a></td>
-    <td valign="top">Download <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip"><code>chatgpt-codex-tabs.zip</code></a> and import it in CodexHost.<br><br><a href="#install-as-a-codexhost-plugin">Import the zip ↓</a></td>
-    <td valign="top">A background script adds the bar to the Codex desktop app on its own.<br><br><a href="#install-without-codexhost">Standalone install ↓</a></td>
+    <td valign="top"><sub>Install <b>Codex Tabs</b> from CodexHost's plugin market. Works in Codex, CodexHost's Web UI and the CodexHost desktop app.</sub><br><br><a href="#as-a-codexhost-plugin">Plugin market ↓</a></td>
+    <td valign="top"><sub>Download <a href="https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip"><code>chatgpt-codex-tabs.zip</code></a> and import it in CodexHost.</sub><br><br><a href="#as-a-codexhost-plugin">Import the zip ↓</a></td>
+    <td valign="top"><sub>A background script adds the bar to the Codex desktop app on its own.</sub><br><br><a href="#install-without-codexhost">Standalone install ↓</a></td>
   </tr>
 </table>
+
+> [!TIP]
+> **Let your AI agent do it.** [AGENTS.md](AGENTS.md) is written for coding agents: preconditions, exact commands, how to verify, and what not to touch. Paste this into Claude Code, Codex or any agent that can run shell commands:
+>
+> ```text
+> Set up https://github.com/yuanruoyu515/chatgpt-codex-tabs on this Mac. Follow AGENTS.md in that repo and stop to ask me before restarting my desktop app.
+> ```
 
 ### Before you start
 
@@ -116,7 +130,7 @@ Right-click a tab for the tab actions. Hover **Thread options…** and the sideb
 | [CodexHost](https://github.com/BytePioneer-AI/codex-host), for the plugin | Tested on 0.17 to 0.32. Not needed for the standalone install |
 | `/usr/bin/python3`, for the standalone install | Run `python3 --version` in Terminal. If macOS offers to install the tools, click Install |
 
-<a id="install-as-a-codexhost-plugin"></a>
+<a id="as-a-codexhost-plugin"></a>
 
 ### <img src="assets/icons/number-circle-one.svg" width="20" height="20" align="top"> As a CodexHost plugin
 
@@ -200,16 +214,9 @@ If you installed the older helper from [codex-host#702](https://github.com/ByteP
 
 </details>
 
-> [!TIP]
-> **Let your AI agent do it.** [AGENTS.md](AGENTS.md) is written for coding agents: preconditions, exact commands, how to verify, and what not to touch. Paste this into Claude Code, Codex or any agent that can run shell commands:
->
-> ```text
-> Set up https://github.com/yuanruoyu515/chatgpt-codex-tabs on this Mac. Follow AGENTS.md in that repo and stop to ask me before restarting my desktop app.
-> ```
-
 <a id="troubleshooting"></a>
 
-## <img src="assets/icons/stethoscope.svg" width="20" height="20" align="top"> Troubleshooting
+## <img src="assets/icons/stethoscope.svg" width="22" height="22" align="top"> Troubleshooting
 
 **Plugin:** no bar in CodexHost? Check that **Codex Tabs** is switched on in the plugin center. In the Codex desktop app, the app must have been started by CodexHost.
 
@@ -223,7 +230,7 @@ If you installed the older helper from [codex-host#702](https://github.com/ByteP
 | `App started with a debug port` | The app is closed, or was opened without the port | CodexHost: quit and start it through CodexHost, or install [codexhost-auto-launch](https://github.com/yuanruoyu515/codexhost-auto-launch). Standalone: quit and open it again |
 | `Tab bar injected` | The port is there but the bar isn't yet | Wait 5 seconds and run `doctor.py` again. Still failing? The app may have changed; [open an issue](https://github.com/yuanruoyu515/chatgpt-codex-tabs/issues) with the `inject.log` lines `doctor.py` prints |
 
-## <img src="assets/icons/trash.svg" width="20" height="20" align="top"> Uninstall
+## <img src="assets/icons/trash.svg" width="22" height="22" align="top"> Uninstall
 
 **Plugin:** remove **Codex Tabs** in CodexHost's plugin center.
 
@@ -236,7 +243,7 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 A tab bar that is already on screen goes away on the next reload or app restart.
 
-## <img src="assets/icons/warning-circle.svg" width="20" height="20" align="top"> Limits
+## <img src="assets/icons/warning-circle.svg" width="22" height="22" align="top"> Limits
 
 - In the Codex desktop app, only local Codex threads get tabs. Remote hosts, cloud tasks and plain ChatGPT chats don't yet.
 - **Thread options…** needs the thread's row in the sidebar. If the thread sits in a collapsed project, the tab menu can only close tabs. CodexHost's Web UI has no such menu, so it offers **Open in new window** instead.
@@ -248,7 +255,7 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 > [!WARNING]
 > The standalone script and CodexHost both open the Codex app's debug port on `127.0.0.1`. Only this Mac can reach it, but any program running on it can connect and run code inside the app.
 
-## <img src="assets/icons/tree-structure.svg" width="20" height="20" align="top"> How it works
+## <img src="assets/icons/tree-structure.svg" width="22" height="22" align="top"> How it works
 
 <details>
 <summary><b>The technical part</b></summary>
@@ -282,6 +289,15 @@ I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS 
 - Agent logos come from [CodexHost](https://github.com/BytePioneer-AI/codex-host) at runtime. The otter in the "works with CodexHost" badge is CodexHost's logo, used to point to that project. This repo is not affiliated with it.
 - Section icons: [Phosphor Icons](https://phosphoricons.com) (MIT).
 
-Made by Ruoyu. Find me on Threads: [@realtimyry](https://www.threads.com/@realtimyry).
+<br>
 
-[MIT License](LICENSE)
+<p align="center">
+  <a href="https://github.com/BytePioneer-AI/codex-host">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
+      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="220">
+    </picture>
+  </a>
+</p>
+
+<p align="center"><sub>Made by Ruoyu · <a href="https://www.threads.com/@realtimyry">@realtimyry on Threads</a> · <a href="LICENSE">MIT License</a></sub></p>

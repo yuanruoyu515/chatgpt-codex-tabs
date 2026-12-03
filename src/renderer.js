@@ -654,13 +654,20 @@
     nativeClosed();
   }
   function nativeClosed() {
-    nativeAt = 0; sub = null; clearInterval(subWatch);
+    nativeAt = 0; sub = null; clearInterval(subWatch); clearTimeout(subLeave); subLeave = 0;
     menu.querySelector('.rt-expanded')?.classList.remove('rt-expanded');
     menu.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
   }
+  // Web: only resting on another item closes the thread menu. The menu's padding, its separators
+  // and a quick pass over a neighbouring item on the way across do not.
+  let subLeave = 0, overOther = false;
   document.addEventListener('pointermove', e => {
     if (web) {
-      if (sub && menu.contains(e.target) && !e.target.closest('.rt-expanded')) closeSub();
+      if (!sub) return;
+      const item = menu.contains(e.target) ? e.target.closest('button') : null;
+      overOther = !!item && !item.classList.contains('rt-expanded');
+      if (!overOther) { clearTimeout(subLeave); subLeave = 0; }
+      else if (!subLeave) subLeave = setTimeout(() => { subLeave = 0; if (overOther && sub) closeSub(); }, 250);
       return;
     }
     // Ignore moves that arrive before the app has had time to show its menu.

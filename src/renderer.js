@@ -425,11 +425,13 @@
       const status = r.querySelector('[data-session-status]')?.getAttribute('data-session-status') || '';
       const info = { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
         agent: r.querySelector('[data-harness-id]')?.getAttribute('data-harness-id') || '',
-        running: status === 'ongoing', waiting: /wait|approv|question|input|attention/.test(status) };
+        // The row's status dot: ongoing (running), warning (waiting for approval, an answer or a
+        // plan review), done (finished, unread) or no attribute (idle).
+        running: status === 'ongoing', waiting: status === 'warning' };
       // The same thread can be listed twice (its project and Recent): fill in what the first row lacked.
       const seen = rows.get(id);
       if (!seen) rows.set(id, info);
-      else for (const k of ['title', 'agent']) if (!seen[k]) seen[k] = info[k];
+      else { for (const k of ['title', 'agent']) if (!seen[k]) seen[k] = info[k]; seen.running ||= info.running; seen.waiting ||= info.waiting; }
     }
     return rows;
   }
@@ -438,7 +440,9 @@
     if (row) return row;
     if (node) return { title: node.title || '', agent: node.harnessId, running: node.status === 'running', waiting: node.status === 'waiting' };
     if (session?.id === id) return { title: session.title || '', agent: '', running: session.running, waiting: false };
-    return null;
+    // Nothing reports this thread right now (its row is in a collapsed project or scrolled out of
+    // Recent): keep its title and logo, but do not leave an old running dot on it.
+    return { title: '', agent: '', running: false, waiting: false };
   }
   // A new chat is a draft until its first message: it gets a "New chat" tab right away, as a new
   // browser tab does. When the message is sent the app replaces the draft with a new thread, and
@@ -550,8 +554,19 @@
   // Right-click opens a tab menu: tab actions first, then the app's own thread menu (rename, pin,
   // archive, ...). That menu is native, so it cannot take extra items; "对话选项…" opens it by
   // replaying the event on the thread's sidebar row, and the app shows it at the given coordinates.
+  // CodexHost Web: the thread's row in the sidebar, under its project or in Recent; a visible one first.
+  function webRow(id) {
+    let fallback = null;
+    for (const r of document.querySelectorAll('[data-cx-region="sidebar"] [data-row-key]')) {
+      const key = r.getAttribute('data-row-key');
+      if (!ROW_KEY.test(key) || key.replace(ROW_KEY, '') !== id) continue;
+      if (r.getBoundingClientRect().width > 0) return r;
+      fallback ??= r;
+    }
+    return fallback;
+  }
   function threadMenu(id, x, y) {
-    const row = rowFor(id, true); if (!row) return;
+    const row = web ? webRow(id) : rowFor(id, true); if (!row) return;
     row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true, view: window,
       clientX: x, clientY: y, screenX: window.screenX + x, screenY: window.screenY + y, button: 2, buttons: 2 }));
   }
@@ -562,7 +577,7 @@
     if (!tabs.some(t => t.id === id)) return;
     const from = menu.hidden ? document.activeElement : menuFrom?.el;
     menuFrom = { id, el: from };
-    const at = tabs.findIndex(t => t.id === id), hasRow = !web && !!rowFor(id, true);
+    const at = tabs.findIndex(t => t.id === id), draft = !!tabs[at].draft, hasRow = !draft && !!(web ? webRow(id) : rowFor(id, true));
     // Positions are looked up again when an item runs: the tab list may change while the menu is open.
     const closeRight = () => { const i = tabs.findIndex(t => t.id === id); if (i >= 0) closeOthers(id, tabs.slice(i + 1)); };
     const closeOther = () => { if (tabs.some(t => t.id === id)) closeOthers(id, tabs.filter(t => t.id !== id)); };
@@ -570,9 +585,10 @@
       [str.close, () => close(id), true],
       [str.closeOthers, closeOther, tabs.length > 1],
       [str.closeRight, closeRight, at < tabs.length - 1],
-      // The Web UI has no native thread menu to open; it gets "Open in new window" instead.
-      ...web ? (popper ? [null, [str.newWindow, () => popout(id), !tabs[at].draft]] : [])
-        : [null, hasRow ? [str.options, b => openThreadMenu(id, b), true, 'sub'] : [str.noRow, null, false]],
+      null,
+      ...web && popper ? [[str.newWindow, () => popout(id), !draft]] : [],
+      // A new chat has no thread yet, so no thread menu either.
+      ...draft ? [] : [hasRow ? [str.options, b => openThreadMenu(id, b), true, 'sub'] : [str.noRow, null, false]],
     ];
     menu.replaceChildren(...entries.map(entry => {
       if (!entry) { const hr = document.createElement('hr'); hr.setAttribute('role', 'separator'); return hr; }
@@ -588,7 +604,8 @@
         b.addEventListener('pointerleave', () => { clearTimeout(hover); hover = 0; });
         b.addEventListener('pointerdown', () => { clearTimeout(hover); hover = 0; });
         // Mouse clicks do nothing here; Enter or Space (a click with detail 0) still opens it.
-        b.addEventListener('click', e => { if (e.detail === 0 && !nativeAt) run(b); });
+        // The Web UI's menu is part of the page, so there a click opens it too.
+        b.addEventListener('click', e => { if ((web || e.detail === 0) && !nativeAt) run(b); });
         b.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); if (!nativeAt) run(b); } });
       }
       else if (run) b.addEventListener('click', () => {
@@ -607,18 +624,45 @@
   // A native menu takes all input while it is open, so the first pointer move the page sees
   // again means it has closed: then the tab menu closes too, unless the pointer is back on it.
   let nativeAt = 0;
+  // CodexHost Web draws its thread menu in the page: `sub` is that menu while it is open. It closes
+  // itself when an item is chosen, on Escape or on a click outside; the tab menu then closes too,
+  // unless the pointer is on it. Moving to another item of the tab menu closes the thread menu.
+  let sub = null, subWatch = 0;
   function openThreadMenu(id, b) {
     const m = menu.getBoundingClientRect(), r = b.getBoundingClientRect();
     b.setAttribute('aria-expanded', 'true'); b.classList.add('rt-expanded');
     nativeAt = performance.now();
+    if (!web) return threadMenu(id, m.right + 2, r.top - 5);
+    const before = new Set(document.querySelectorAll('[role="menu"]'));
     threadMenu(id, m.right + 2, r.top - 5);
+    requestAnimationFrame(() => {
+      sub = [...document.querySelectorAll('[role="menu"]')].find(el => el !== menu && !before.has(el)) || null;
+      if (!sub) return nativeClosed();
+      clearInterval(subWatch);
+      subWatch = setInterval(() => {
+        if (sub?.isConnected) return;
+        // The thread menu had focus: give it back to the item that opened it, so keys work again.
+        const opener = menu.querySelector('.rt-expanded');
+        nativeClosed();
+        if (!menu.matches(':hover')) hideMenu(true);
+        else if (!menu.contains(document.activeElement)) opener?.focus({ preventScroll: true });
+      }, 100);
+    });
+  }
+  function closeSub() {
+    if (sub?.isConnected) sub.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+    nativeClosed();
   }
   function nativeClosed() {
-    nativeAt = 0;
+    nativeAt = 0; sub = null; clearInterval(subWatch);
     menu.querySelector('.rt-expanded')?.classList.remove('rt-expanded');
     menu.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
   }
   document.addEventListener('pointermove', e => {
+    if (web) {
+      if (sub && menu.contains(e.target) && !e.target.closest('.rt-expanded')) closeSub();
+      return;
+    }
     // Ignore moves that arrive before the app has had time to show its menu.
     if (!nativeAt || performance.now() - nativeAt < 200) return;
     nativeClosed();
@@ -633,10 +677,12 @@
   function hideMenu(refocus = false) {
     if (menu.hidden) return;
     const back = refocus && menu.contains(document.activeElement);
+    if (sub) closeSub();
     menu.hidden = true; menu.replaceChildren(); nativeAt = 0;
     if (back) restoreFocus(); else menuFrom = null;
   }
-  document.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) hideMenu(); }, { capture: true, signal: abort.signal });
+  // A press in the thread menu is left to it: it runs the item and closes, and the tab menu follows.
+  document.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !sub?.contains(e.target)) hideMenu(); }, { capture: true, signal: abort.signal });
   // The app's native menu may take focus from the window: that blur must not close the tab menu.
   window.addEventListener('blur', () => { if (!nativeAt) hideMenu(); }, opts);
   window.addEventListener('resize', () => hideMenu(), opts);
@@ -786,7 +832,7 @@
     if (disposed) return;
     disposed = true;
     if (drag) cancelAnimationFrame(drag.raf); drag = null;
-    clearInterval(interval); clearTimeout(timer);
+    clearInterval(interval); clearInterval(subWatch); clearTimeout(timer);
     observer.disconnect(); langWatch.disconnect(); resized.disconnect(); abort.abort();
     for (const stop of unsubscribe) try { stop(); } catch {}
     unmark(document.documentElement, 'dragging'); unmark(spaced, 'space');

@@ -507,6 +507,16 @@
     unsubscribe.push(web.session.onChange(schedule));
     if (web.threads) unsubscribe.push(web.threads.watchTree(next => { tree = next; schedule(); }));
     unsubscribe.push(web.storage.onChange(takeBack));
+    // Switching threads rebuilds the conversation column and drops the bar with it. Put it back in
+    // the same task, before the next paint, so the conversation never jumps up and down.
+    const placed = new MutationObserver(() => {
+      if (!tabs.length) return;
+      const conv = document.querySelector('[data-cx-region="conversation"]');
+      const c = slot?.container;
+      if (conv && (!c?.isConnected || c.parentElement !== conv || !c.previousElementSibling?.querySelector?.('[data-cx-region="topbar"]') && !c.previousElementSibling?.matches('[data-cx-region="topbar"]'))) webLayout();
+    });
+    placed.observe(document.body, { childList: true, subtree: true });
+    unsubscribe.push(() => placed.disconnect());
   } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page']});
   window.addEventListener('resize',layout,opts);
   window.addEventListener('popstate',schedule,opts);

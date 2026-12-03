@@ -185,7 +185,8 @@
     }
     return iconParsed.get(kind).cloneNode(true);
   }
-  function persist() { try { const value = JSON.stringify(tabs.map(stored)); if (value !== saved) { store.setItem(key, value); saved = value; } } catch {} }
+  // A draft (CodexHost Web's new chat before its first message) has a tab but is never saved.
+  function persist() { try { const value = JSON.stringify(tabs.filter(t => !t.draft).map(stored)); if (value !== saved) { store.setItem(key, value); saved = value; } } catch {} }
   const icon = {
     close: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     plus: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
@@ -241,7 +242,7 @@
   }
   // `at`: the screen point where a dragged tab was dropped. The window opens under it.
   function popout(id, at) {
-    const tab = tabs.find(t => t.id === id); if (!tab || !popper) return;
+    const tab = tabs.find(t => t.id === id); if (!tab || tab.draft || !popper) return;
     const w = Math.round(Math.min(Math.max(innerWidth * 0.7, 560), 1000));
     const h = Math.round(Math.min(Math.max(innerHeight * 0.85, 480), 900));
     const x = Math.round(at ? at.x - Math.min(160, w / 4) : window.screenX + 48);
@@ -337,7 +338,7 @@
     const ids = new Set(tabs.map(t => t.id));
     for (const [id, n] of nodes) if (!ids.has(id)) { n.item.remove(); nodes.delete(id); }
     tabs.forEach((tab, i) => {
-      const n = node(tab.id), title = tab.title || str.untitled, on = tab.id === active;
+      const n = node(tab.id), title = tab.draft ? str.add : tab.title || str.untitled, on = tab.id === active;
       if (n.title !== title || n.lang !== lang) {
         n.title = title; n.lang = lang; n.label.textContent = title; n.x.title = str.closeTip;
         n.open.setAttribute('aria-label', title); n.x.setAttribute('aria-label', str.closeLabel + title);
@@ -414,16 +415,21 @@
   // running state come from the sidebar row while it is rendered, else from the thread tree (which
   // only holds threads with delegations or handoffs), else from the active session. A tab whose
   // row is in a collapsed folder keeps what it last knew. Rows are only read, never changed.
+  // Threads in a project have "session:<id>" rows; the sidebar's Recent list uses "recent:<id>".
   let tree = null;
+  const ROW_KEY = /^(?:session|recent):/;
   function webRows() {
     const rows = new Map();
-    for (const r of document.querySelectorAll('[data-cx-region="sidebar"] [data-row-key^="session:"]')) {
-      const id = r.getAttribute('data-row-key').slice(8);
-      if (rows.has(id)) continue;
+    for (const r of document.querySelectorAll('[data-cx-region="sidebar"] :is([data-row-key^="session:"], [data-row-key^="recent:"])')) {
+      const id = r.getAttribute('data-row-key').replace(ROW_KEY, '');
       const status = r.querySelector('[data-session-status]')?.getAttribute('data-session-status') || '';
-      rows.set(id, { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
+      const info = { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
         agent: r.querySelector('[data-harness-id]')?.getAttribute('data-harness-id') || '',
-        running: status === 'ongoing', waiting: /wait|approv|question|input|attention/.test(status) });
+        running: status === 'ongoing', waiting: /wait|approv|question|input|attention/.test(status) };
+      // The same thread can be listed twice (its project and Recent): fill in what the first row lacked.
+      const seen = rows.get(id);
+      if (!seen) rows.set(id, info);
+      else for (const k of ['title', 'agent']) if (!seen[k]) seen[k] = info[k];
     }
     return rows;
   }
@@ -434,18 +440,31 @@
     if (session?.id === id) return { title: session.title || '', agent: '', running: session.running, waiting: false };
     return null;
   }
+  // A new chat is a draft until its first message: it gets a "New chat" tab right away, as a new
+  // browser tab does. When the message is sent the app replaces the draft with a new thread, and
+  // that thread takes over the draft's tab. Leaving the draft unsent drops its tab.
+  let lastActive = '';
   function webRefresh() {
     const session = web.session.getActive(), rows = webRows();
-    appActive = session && !session.isBlank && ID.test(session.id) ? session.id : '';
+    const current = session && ID.test(session.id) ? session.id : '', blank = !!session?.isBlank;
+    appActive = current;
     if (pending && (pending.id === appActive || performance.now() - pending.at > 1500)) pending = null;
     const id = pending ? pending.id : appActive;
     active = id; if (appActive !== suppressed) suppressed = '';
+    const draft = tabs.find(t => t.draft);
+    if (draft && draft.id !== current) {
+      if (current && blank && current !== suppressed) draft.id = current;
+      else if (current && !blank && lastActive === draft.id && !tabs.some(t => t.id === current)) { delete draft.draft; draft.id = current; draft.title = ''; }
+      else tabs.splice(tabs.indexOf(draft), 1);
+    } else if (!draft && current && blank && current !== suppressed && !pending) tabs.push({ id: current, title: '', draft: true });
+    lastActive = current;
     for (const t of tabs) {
+      if (t.draft) { t.running = t.waiting = false; continue; }
       const info = webInfo(t.id, rows, session); if (!info) continue;
       t.title = info.title || t.title; if (AGENT.test(info.agent)) t.agent = info.agent;
       t.running = info.running; t.waiting = info.waiting;
     }
-    if (id && id === appActive && id !== suppressed && !tabs.some(t => t.id === id)) {
+    if (id && id === appActive && !blank && id !== suppressed && !tabs.some(t => t.id === id)) {
       const info = webInfo(id, rows, session), agent = AGENT.test(info?.agent) ? info.agent : '';
       const title = info?.title || '';
       tabs.push(agent ? { id, title, agent } : { id, title });
@@ -552,7 +571,7 @@
       [str.closeOthers, closeOther, tabs.length > 1],
       [str.closeRight, closeRight, at < tabs.length - 1],
       // The Web UI has no native thread menu to open; it gets "Open in new window" instead.
-      ...web ? (popper ? [null, [str.newWindow, () => popout(id), true]] : [])
+      ...web ? (popper ? [null, [str.newWindow, () => popout(id), !tabs[at].draft]] : [])
         : [null, hasRow ? [str.options, b => openThreadMenu(id, b), true, 'sub'] : [str.noRow, null, false]],
     ];
     menu.replaceChildren(...entries.map(entry => {

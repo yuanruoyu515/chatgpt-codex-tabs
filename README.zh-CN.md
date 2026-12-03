@@ -282,6 +282,6 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 - 标签样式参考了 [Horizontal Tabs](https://github.com/b-nnett/codexplusplus-horizontal-tabs)，这里的代码是另外实现的。
 - Agent logo 都是运行时从 [CodexHost](https://github.com/BytePioneer-AI/codex-host) 读来的。「works with CodexHost」徽章里的水獭是 CodexHost 的 logo，用来指向那个项目；本仓库和它没有隶属关系。
-- 小节图标：[Phosphor Icons](https://phosphoricons.com)（MIT）。
+- 小节图标：[Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)（MIT）。
 
 <p align="center"><sub>Ruoyu 做的 · <a href="https://www.threads.com/@realtimyry">Threads 上的 @realtimyry</a> · <a href="LICENSE">MIT 许可</a></sub></p>

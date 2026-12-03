@@ -18,3 +18,7 @@
 /* A popped-out window shows one thread: no sidebar, no sidebar rail. */
 [data-cx-ext-chatgpt-codex-tabs-window] [data-cx-region="app"]>:has([data-cx-region="sidebar"]){display:none!important}
 [data-cx-ext-chatgpt-codex-tabs-window] [data-cx-region="app"]>:has([data-cx-region="conversation"]){grid-column:1/span 2!important}
+#ruoyu-chat-tabs-back{position:fixed;top:9px;right:52px;z-index:46;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;border:0;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover,#2631480f);color:var(--dsw-alias-label-secondary,#61666b);font:500 12.5px/1 var(--dsw-font-family,-apple-system,sans-serif);cursor:default;transition:background-color .15s,color .15s}
+#ruoyu-chat-tabs-back:hover{background:var(--dsw-alias-interactive-bg-hover-accent,#26314824);color:var(--dsw-alias-label-primary,#0f1115)}
+#ruoyu-chat-tabs-back:focus-visible{outline:2px solid var(--dsw-alias-link,#4176e6);outline-offset:1px}
+#ruoyu-chat-tabs-back:disabled{opacity:.6}

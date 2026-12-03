@@ -34,12 +34,12 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 
 三个地方都能用：Codex 桌面版、浏览器里的 CodexHost 网页版，以及 CodexHost 桌面版。`/Applications` 里的东西一样都不改。
 
-## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> 1.1 版新功能
+## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> 1.1 和 1.2 版新功能
 
 <table>
   <tr>
     <td width="50%" valign="top"><img src="assets/icons/globe.svg" width="20" height="20" align="top"> <b>CodexHost 自己的桌面版和网页版</b><br>插件不只在 Codex 里能用了，CodexHost 网页版和 CodexHost 桌面版里也能用。标签栏在对话标题下面，颜色跟着 App 走。</td>
-    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>标签拆成独立窗口</b><br>把标签拖出标签栏，或者右键选「在新窗口中打开」。新窗口只显示这一个对话，没有侧栏。</td>
+    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>标签拆成独立窗口</b><br>把标签拖出标签栏，或者右键选「在新窗口中打开」。新窗口只显示这一个对话，没有侧栏。点窗口右上角的「放回主窗口」，它就回到标签栏里。</td>
   </tr>
   <tr>
     <td valign="top"><img src="assets/icons/pulse.svg" width="20" height="20" align="top"> <b>等你处理的橙点</b><br>蓝点表示对话还在运行，橙点表示它在等你。</td>
@@ -259,7 +259,8 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 3. **读 Codex 的界面。**标签来自侧栏每一行的 `data-app-action-sidebar-thread-*`。有 CodexHost 时，Agent logo 从它的 `data-codexhost-sidebar-agent-icon` 复制，按 Agent 缓存。切换时点侧栏那一行，找不到就发 App 自己的 `open-in-main-window` 消息。「对话选项…」把右键转给侧栏那一行，由 App 弹出原生菜单。之所以悬停打开，是因为刚点过鼠标就弹出的原生菜单，macOS 会放在光标底下。
 4. **CodexHost 自己的界面。**`codexhost/web.mjs` 把渲染代码包成插件的 `web` 入口。当前对话来自 `api.session`；标题、Agent 和运行状态从侧栏行的 data 属性只读取得，或者查 `api.threads.watchTree`。标签栏用 `api.dom.mount` 挂进对话那一栏。
 5. **拆出窗口。**拆出来的窗口打开 `?session=<id>&cxTabsWindow=1`，插件在那里隐藏侧栏。浏览器里用 `window.open` 打开。CodexHost 桌面版里，本地构建版的后端（`codexhost/backend/`）用系统自带的 `osascript` 运行 `window-helper.js`，由它画原生 WebKit 窗口，所有窗口共用一份只在内存里的 cookie。它用 CodexHost 写在 `web-service-ready.json` 里的本机登录链接登录，链接走 stdin 传，不出现在命令行里。
-6. **干净退出。**插件改 App 自己的元素时只用 CodexHost 的 data 属性标记；关掉插件时，CodexHost 会把标签栏、样式和标记一起收走。
+6. **放回主窗口。**「放回主窗口」把这个对话写进插件的共享设置（`api.storage`），所有 CodexHost 页面都收得到，另一个进程里的窗口也一样。主窗口收到后加回标签并打开它。浏览器弹窗随后自己关掉；桌面版里由后端关窗口，并把 CodexHost 主窗口带到前面，因为 WebKit 只允许网页关闭由脚本打开的窗口。
+7. **干净退出。**插件改 App 自己的元素时只用 CodexHost 的 data 属性标记；关掉插件时，CodexHost 会把标签栏、样式和标记一起收走。
 
 我一开始走的是改包的路：复制一份 App，改 `app.asar`，再 ad-hoc 重签名。macOS 直接拒绝启动（先是受限 entitlement 导致 spawn error 163，后来 Team ID 不一致，库校验又过不去），而且每次官方更新都得从头再来。运行时注入没有这些麻烦。
 

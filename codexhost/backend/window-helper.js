@@ -129,6 +129,11 @@ function bringToFront(win) {
 
 function handle(cmd) {
   if (cmd.op === 'close') { windows[cmd.key]?.window.performClose(null); return; }
+  if (cmd.op === 'activate' && /^[\w.-]{1,200}$/.test(cmd.bundle)) {
+    const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(cmd.bundle);
+    if (apps.count) apps.objectAtIndex(0).activateWithOptions($.NSApplicationActivateAllWindows);
+    return;
+  }
   if (cmd.op !== 'open') return;
   const url = $.NSURL.URLWithString(cmd.url);
   if (!url || ObjC.unwrap(url.host) !== '127.0.0.1') return;

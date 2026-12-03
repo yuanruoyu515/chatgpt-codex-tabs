@@ -17,7 +17,10 @@
   // A tab popped out into its own window (CodexHost Web only) shows just that thread: no tab bar
   // and no sidebar. The flag survives reloads of that window through sessionStorage.
   const WINDOW_FLAG = 'cxTabsWindow';
-  if (web && isPoppedOut()) return windowMode();
+  // "Move back to main window" goes through the extension's shared settings, which reach every
+  // CodexHost page, including a popped-out window in another process: the window writes the thread
+  // here, the main window takes it back as a tab.
+  const RETURN_KEY = 'returnTab';
   function isPoppedOut() {
     let flag = new URL(location.href).searchParams.get(WINDOW_FLAG) === '1';
     try { if (flag) sessionStorage.setItem(WINDOW_FLAG, '1'); else flag = sessionStorage.getItem(WINDOW_FLAG) === '1'; } catch {}
@@ -25,7 +28,29 @@
   }
   function windowMode() {
     try { web.dom.mark(document.documentElement, 'window'); } catch {}
-    const dispose = () => { try { web.dom.unmark(document.documentElement, 'window'); } catch {} };
+    const slot = web.dom.mount(document.body);
+    const back = document.createElement('button'); back.id = 'ruoyu-chat-tabs-back'; back.type = 'button';
+    back.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4 3 7.5 6.5 11M3.5 7.5H10a3 3 0 0 1 0 6H8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const label = document.createElement('span'); back.append(label);
+    const setLabel = () => { label.textContent = str.moveBack; back.title = str.moveBack; };
+    setLabel();
+    const langWatch = new MutationObserver(() => { if (localize()) setLabel(); });
+    langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    back.addEventListener('click', async () => {
+      const session = web.session.getActive(); if (!session || session.isBlank) return;
+      back.disabled = true;
+      try { await web.storage.set({ [RETURN_KEY]: { id: session.id, title: session.title || '', at: Date.now() } }); }
+      catch { back.disabled = false; return; }
+      // A window from CodexHost's desktop app is closed by the extension's backend, which also brings
+      // the main window forward. A browser popup closes itself.
+      const r = await web.backend.invoke('windows/return', { threadId: session.id }).catch(() => null);
+      if (!r?.ok) window.close();
+    });
+    slot?.container.append(back);
+    const dispose = () => {
+      langWatch.disconnect(); slot?.dispose();
+      try { web.dom.unmark(document.documentElement, 'window'); } catch {}
+    };
     web.signal.addEventListener('abort', dispose, { once: true });
     return dispose;
   }
@@ -44,29 +69,29 @@
   const MAX_TABS = 30;
   // UI strings follow the app's own language: it sets <html lang> from the language chosen in
   // its settings. Languages without a table here fall back to English.
-  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow.
+  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack.
   const STRINGS = {
-    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window'],
-    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开'],
-    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟'],
-    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く'],
-    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기'],
-    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva'],
-    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre'],
-    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen'],
-    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra'],
-    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela'],
-    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela'],
-    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster'],
-    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie'],
-    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне'],
-    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні'],
-    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç'],
-    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới'],
-    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru'],
-    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่'],
+    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window'],
+    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口'],
+    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗'],
+    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す'],
+    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기'],
+    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal'],
+    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale'],
+    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster'],
+    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale'],
+    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal'],
+    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal'],
+    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster'],
+    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna'],
+    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно'],
+    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно'],
+    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı'],
+    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính'],
+    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama'],
+    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก'],
   };
-  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow'];
+  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack'];
   // Titles stored by older versions for threads without a name; shown in the current language now.
   const OLD_UNTITLED = new Set(['未命名对话']);
   let str = {}, lang = '';
@@ -81,6 +106,7 @@
     return true;
   }
   localize();
+  if (web && isPoppedOut()) return windowMode();
   // A thread started in this session keeps a client-side id ("client-new-thread:<uuid>") on its row.
   // CodexHost Web ids can also carry a prefix such as "web-remote:".
   const ID = web ? /^[\w.:-]{1,256}$/ : /^(?:client-new-thread:)?[\w-]{1,100}$/, CLIENT = 'client-new-thread:';
@@ -427,6 +453,22 @@
     }
     render(); persist(); layout();
   }
+  // A popped-out window asked to move its thread back: it becomes a tab here again and opens.
+  // Only fresh requests count, so an old one left in the settings is never replayed.
+  const taken = new Set();
+  function takeBack(values) {
+    const r = values?.[RETURN_KEY];
+    if (!r || typeof r.id !== 'string' || !ID.test(r.id) || !(Math.abs(Date.now() - r.at) < 20000)) return;
+    const key = r.id + '@' + r.at; if (taken.has(key)) return; taken.add(key);
+    if (!tabs.some(t => t.id === r.id)) {
+      tabs.push({ id: r.id, title: typeof r.title === 'string' ? r.title.slice(0, 300) : '' });
+      if (tabs.length > MAX_TABS) tabs.shift();
+      persist();
+    }
+    if (suppressed === r.id) suppressed = '';
+    render(); layout(); go(r.id);
+    try { window.focus(); } catch {}
+  }
   // Throttle rather than debounce: a steady stream of mutations must not postpone the refresh forever.
   function schedule() { if (!timer) timer = setTimeout(refresh, 80); }
   const observer = new MutationObserver(ms => {
@@ -441,6 +483,7 @@
   if (web) {
     unsubscribe.push(web.session.onChange(schedule));
     if (web.threads) unsubscribe.push(web.threads.watchTree(next => { tree = next; schedule(); }));
+    unsubscribe.push(web.storage.onChange(takeBack));
   } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page']});
   window.addEventListener('resize',layout,opts);
   window.addEventListener('popstate',schedule,opts);

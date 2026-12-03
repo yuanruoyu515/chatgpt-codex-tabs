@@ -59,5 +59,15 @@ export function activate(ctx) {
     return { ok: true };
   });
 
+  // "Move back to main window": bring CodexHost's main window forward, then close the popped-out
+  // window. The page can't close it itself: WebKit only lets script close windows script opened.
+  ctx.handle('windows/return', (params) => {
+    const threadId = params?.threadId;
+    if (!helper || typeof threadId !== 'string' || !THREAD.test(threadId)) return { ok: false };
+    helper.stdin.write(JSON.stringify({ op: 'activate', bundle: 'com.codexhost.shell' }) + '\n');
+    helper.stdin.write(JSON.stringify({ op: 'close', key: threadId }) + '\n');
+    return { ok: true };
+  });
+
   return () => { helper?.kill(); helper = null; };
 }

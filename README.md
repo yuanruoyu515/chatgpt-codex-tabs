@@ -34,12 +34,12 @@ Codex keeps every thread in the sidebar. With four or five going at once, I kept
 
 It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser, and the CodexHost desktop app. Nothing in `/Applications` is modified.
 
-## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> New in 1.1
+## <img src="assets/icons/sparkle.svg" width="20" height="20" align="top"> New in 1.1 and 1.2
 
 <table>
   <tr>
     <td width="50%" valign="top"><img src="assets/icons/globe.svg" width="20" height="20" align="top"> <b>CodexHost's own app and Web UI</b><br>The plugin now runs in CodexHost's Web UI and in the CodexHost desktop app too, not only in Codex. The bar sits under the conversation header and follows the app's colors.</td>
-    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>Pop a tab out into its own window</b><br>Drag a tab off the bar, or right-click it and pick <b>Open in new window</b>. The window shows just that thread, with no sidebar.</td>
+    <td width="50%" valign="top"><img src="assets/icons/arrow-square-out.svg" width="20" height="20" align="top"> <b>Pop a tab out into its own window</b><br>Drag a tab off the bar, or right-click it and pick <b>Open in new window</b>. The window shows just that thread, with no sidebar. <b>Move back to main window</b> at its top right puts it back as a tab.</td>
   </tr>
   <tr>
     <td valign="top"><img src="assets/icons/pulse.svg" width="20" height="20" align="top"> <b>Waiting dot</b><br>Blue means the thread is running. Orange means it's waiting for you.</td>
@@ -259,7 +259,8 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 3. **Reading Codex.** Tabs come from the sidebar rows (`data-app-action-sidebar-thread-*`). With CodexHost, the agent logo is copied from its `data-codexhost-sidebar-agent-icon` span and cached per agent. Switching clicks the sidebar row, or falls back to the app's `open-in-main-window` message. **Thread options…** replays a right-click on that row so the app opens its native menu. It opens on hover because macOS puts a native menu under the pointer when it opens right after a click.
 4. **CodexHost's own UI.** `codexhost/web.mjs` wraps the renderer into the plugin's `web` entry. The selected thread comes from `api.session`; titles, agents and running state come from the sidebar rows' data attributes (read only) or `api.threads.watchTree`. The bar mounts into the conversation column with `api.dom.mount`.
 5. **Pop-out windows.** A popped-out window loads `?session=<id>&cxTabsWindow=1`, where the plugin hides the sidebar. Browsers open it with `window.open`. In the CodexHost desktop app the local build's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`, which draws native WebKit windows sharing one in-memory cookie store. It signs in with the local link CodexHost writes to `web-service-ready.json`, passed over stdin, never on a command line.
-6. **Clean exits.** The plugin changes the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the styles and the marks when the plugin is turned off.
+6. **Moving back.** **Move back to main window** writes the thread to the plugin's shared settings (`api.storage`), which reach every CodexHost page, even a window in another process. The main window picks it up, adds the tab and opens it. A browser popup then closes itself; in the desktop app the backend closes the window and brings CodexHost forward, because WebKit only lets a page close windows that script opened.
+7. **Clean exits.** The plugin changes the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the styles and the marks when the plugin is turned off.
 
 I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS refused to launch it (spawn error 163 from restricted entitlements, then library validation failing on mixed Team IDs), and every official update would have meant doing it all again. Runtime injection skips all of that.
 

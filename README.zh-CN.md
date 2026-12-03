@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img alt="ChatGPT Codex Tabs：对话区上方的一排标签，每个标签带 Agent logo" src="assets/banner-light.png">
+  <img alt="ChatGPT Codex Tabs：对话区上方的一排标签，每个标签带 Agent logo；旁边是 works with CodexHost 徽章和 Codex Tabs 小鸭子" src="assets/banner-light.png">
 </picture>
 
 <p align="center">
@@ -21,11 +21,6 @@
 </p>
 
 <br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-  <img alt="Codex Tabs 的小鸭子，抱着一个蓝色的标签窗口" src="assets/brand/logo.svg" width="104" align="right">
-</picture>
 
 Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候，我老是在侧栏里上下翻，找一分钟前还开着的那个。所以我在对话上方加了一排浏览器那样的标签，每个标签上带着这个对话的 Agent logo：Codex、Claude Code、DeepSeek、WorkBuddy 等等。
 
@@ -288,16 +283,5 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 - 标签样式参考了 [Horizontal Tabs](https://github.com/b-nnett/codexplusplus-horizontal-tabs)，这里的代码是另外实现的。
 - Agent logo 都是运行时从 [CodexHost](https://github.com/BytePioneer-AI/codex-host) 读来的。「works with CodexHost」徽章里的水獭是 CodexHost 的 logo，用来指向那个项目；本仓库和它没有隶属关系。
 - 小节图标：[Phosphor Icons](https://phosphoricons.com)（MIT）。
-
-<br>
-
-<p align="center">
-  <a href="https://github.com/BytePioneer-AI/codex-host">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
-      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="220">
-    </picture>
-  </a>
-</p>
 
 <p align="center"><sub>Ruoyu 做的 · <a href="https://www.threads.com/@realtimyry">Threads 上的 @realtimyry</a> · <a href="LICENSE">MIT 许可</a></sub></p>

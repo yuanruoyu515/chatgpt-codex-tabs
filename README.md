@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img alt="ChatGPT Codex Tabs: a row of tabs above the chat, each with its agent's logo" src="assets/banner-light.png">
+  <img alt="ChatGPT Codex Tabs: a row of tabs above the chat, each with its agent's logo, next to a works-with-CodexHost badge and the Codex Tabs duck" src="assets/banner-light.png">
 </picture>
 
 <p align="center">
@@ -21,11 +21,6 @@
 </p>
 
 <br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-  <img alt="The Codex Tabs duck holding a blue tabbed window" src="assets/brand/logo.svg" width="104" align="right">
-</picture>
 
 Codex keeps every thread in the sidebar. With four or five going at once, I kept scrolling that sidebar to find the one I had open a minute ago. So this adds a row of tabs above the chat, like a browser, with each thread's agent logo on its tab: Codex, Claude Code, DeepSeek, WorkBuddy and the rest.
 
@@ -288,16 +283,5 @@ I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS 
 - Tab design follows [Horizontal Tabs](https://github.com/b-nnett/codexplusplus-horizontal-tabs). The code here is a separate implementation.
 - Agent logos come from [CodexHost](https://github.com/BytePioneer-AI/codex-host) at runtime. The otter in the "works with CodexHost" badge is CodexHost's logo, used to point to that project. This repo is not affiliated with it.
 - Section icons: [Phosphor Icons](https://phosphoricons.com) (MIT).
-
-<br>
-
-<p align="center">
-  <a href="https://github.com/BytePioneer-AI/codex-host">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/brand/works-with-codexhost-dark.svg">
-      <img alt="works with CodexHost" src="assets/brand/works-with-codexhost.svg" width="220">
-    </picture>
-  </a>
-</p>
 
 <p align="center"><sub>Made by Ruoyu · <a href="https://www.threads.com/@realtimyry">@realtimyry on Threads</a> · <a href="LICENSE">MIT License</a></sub></p>

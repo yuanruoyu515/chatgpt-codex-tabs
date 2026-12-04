@@ -11,7 +11,7 @@ There are two install modes. They share files and the LaunchAgent label, so re-r
 
 A third way skips the LaunchAgent: the **CodexHost extension** (`codexhost/`, built by `build_extension.py`). CodexHost loads the same `src/renderer.js` and `src/tabs.css` through its desktop extension API. The user installs it from CodexHost's plugin market (Settings → Plugins, **Codex Tabs**) or imports `chatgpt-codex-tabs.zip` from the latest GitHub Release (or `dist/release/` after a build). If the LaunchAgent is also installed, the injector sees `window.__ruoyuTabs.host === 'codexhost'` and leaves the bar alone.
 
-The same extension has a `web` entry for CodexHost's own UI (CH Web in a browser, and the CodexHost desktop app that wraps it). There tabs can be popped out into their own window. Browsers need nothing extra. The CodexHost desktop app only allows it with the local build that adds a backend (`python3 build_extension.py --windows`, zip in `dist/local/`); the backend supports macOS and Windows. That build is for the user's own machine: never publish it or submit it to the registry, which rejects packages that start processes.
+The same extension has a `web` entry for CodexHost's own UI (CH Web in a browser, and the CodexHost desktop app that wraps it). There tabs can be popped out into their own window. Browsers need nothing extra. The CodexHost desktop app needs the extension's backend (`codexhost/backend/`) for that; it supports macOS and Windows. The backend starts processes, so the registry lists each release only after a maintainer's manual review.
 
 Pick the mode by what the user has: CodexHost installed and in use → with CodexHost (LaunchAgent or extension; ask which); otherwise → standalone. Ask if unsure.
 
@@ -137,10 +137,10 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 Only for the repository owner, and only when asked. Publishing a release is public: confirm with the user first.
 
-1. Bump `version` in `codexhost/manifest.json`. `build_extension.py` passes it to the web entry: in the CodexHost desktop app a package without a backend (the market build) shows a one-time note per version that tabs can't pop out there, linking to `README.md#local-build`. Bump it whenever the package changes (`src/renderer.js`, `src/tabs.css`, `src/tabs-web.css`, `codexhost/*`, the screenshots). The registry rejects changed bytes under an old version.
-2. `python3 build_extension.py`. It checks the registry's limits and blocked patterns and writes `dist/chatgpt-codex-tabs/` (unpacked) and `dist/release/`: `chatgpt-codex-tabs.zip`, the PNGs, and `chatgpt-codex-tabs-standalone.tar.gz` (the LaunchAgent install). Asset names carry no version so `releases/latest/download/<name>` links in the READMEs keep working. Release only this build, never the `--windows` one.
+1. Bump `version` in `codexhost/manifest.json` whenever the package changes (`src/renderer.js`, `src/tabs.css`, `src/tabs-web.css`, `codexhost/*`, the screenshots). The registry rejects changed bytes under an old version.
+2. `python3 build_extension.py`. It checks the registry's limits and blocked patterns and writes `dist/chatgpt-codex-tabs/` (unpacked) and `dist/release/`: `chatgpt-codex-tabs.zip`, the PNGs, and `chatgpt-codex-tabs-standalone.tar.gz` (the LaunchAgent install). Asset names carry no version so `releases/latest/download/<name>` links in the READMEs keep working.
 3. Publish a GitHub Release (not a draft or prerelease) and upload **every** file in `dist/release/` with its name unchanged. Keep exactly one `.zip` on the Release: the registry refuses a Release with two. It compares each PNG with the copy inside the zip.
-4. First listing only: the owner submits the repository URL through https://github.com/BytePioneer-AI/codexhost-extensions-registry/issues/new?template=submit-extension.yml . The extension has no backend, so a submission by the repository owner that passes the checks is merged automatically. Later releases are picked up within about 5 minutes without another submission.
+4. The package has a `backend` that uses `child_process` (osascript on macOS, Edge or Chrome on Windows), so the registry does not merge it automatically. The owner asks for a manual review through https://github.com/BytePioneer-AI/codexhost-extensions-registry/issues/new?template=manual-review.yml ; a maintainer sets `allowChildProcess` in `sources/chatgpt-codex-tabs.json`. Until then the market keeps the last approved release.
 
 ## Reference
 
@@ -152,7 +152,7 @@ Only for the repository owner, and only when asked. Publishing a release is publ
 | Runtime files and logs | `~/Library/Application Support/chatgpt-tabs-inject/` (`inject.log`, `service.log`) |
 | Page globals | `window.__ruoyuTabs` (`dispose()`, and `host`: `injector` or `codexhost`), `window.__ruoyuTabsVersion` (injector only) |
 | App element marks | `data-cx-chatgpt-codex-tabs-space` (content area pushed down 40 px), `data-cx-chatgpt-codex-tabs-dragging` (on `<html>` while a tab is dragged) |
-| CodexHost extension | id `chatgpt-codex-tabs`, manifest `codexhost/manifest.json`, built by `build_extension.py`; entries `desktop` (Codex desktop app) and `web` (CodexHost's UI); `--windows` adds `backend` |
+| CodexHost extension | id `chatgpt-codex-tabs`, manifest `codexhost/manifest.json`, built by `build_extension.py`; entries `desktop` (Codex desktop app) and `web` (CodexHost's UI); and `backend` (pop-out windows in CodexHost's desktop app) |
 | Popped-out windows | Codex desktop app: its own `open-in-new-window` message. CodexHost: URL flag `cxTabsWindow=1`; desktop app on macOS: helper `codexhost/backend/window-helper.js` (osascript, one process for all windows, quits with the last one); on Windows: `codexhost/backend/browser-windows.mjs` (Edge, else Chrome, `--app` windows, profile `<dataDir>/window-browser`, found again and closed through the DevTools port's `/json/*` HTTP endpoints) |
 | Storage keys | `localStorage['ruoyu-horizontal-tabs:v1']`, `localStorage['ruoyu-horizontal-tabs:v1:agent-icons']` |
 | Target page | URL exactly `app://-/index.html`; windows with an `initialRoute` query get no bar |

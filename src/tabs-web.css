@@ -21,13 +21,3 @@
 #ruoyu-chat-tabs-back:hover{background:var(--dsw-alias-interactive-bg-hover-accent,#26314824);color:var(--dsw-alias-label-primary,#0f1115)}
 #ruoyu-chat-tabs-back:focus-visible{outline:2px solid var(--dsw-alias-link,#4176e6);outline-offset:1px}
 #ruoyu-chat-tabs-back:disabled{opacity:.6}
-/* One-time note in CodexHost's desktop app when the installed package has no backend. */
-#ruoyu-chat-tabs-note{position:fixed;right:16px;bottom:16px;z-index:1000;width:min(340px,calc(100vw - 32px));padding:12px 14px;box-sizing:border-box;border-radius:var(--dsw-radius-md,12px);background:var(--dsw-menu-surface-fill,var(--dsw-alias-bg-base,Canvas));-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter,none);backdrop-filter:var(--dsw-menu-backdrop-filter,none);box-shadow:var(--dsw-elevation-prominent,0 8px 28px rgb(0 0 0/.16));color:var(--dsw-alias-label-primary,#0f1115);font:430 13px/19px var(--dsw-font-family,-apple-system,sans-serif)}
-#ruoyu-chat-tabs-note strong{display:block;font-weight:600}
-#ruoyu-chat-tabs-note p{margin:4px 0 10px;color:var(--dsw-alias-label-secondary,#61666b)}
-#ruoyu-chat-tabs-note div{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#ruoyu-chat-tabs-note a{color:var(--dsw-alias-link,#4176e6);text-decoration:none}
-#ruoyu-chat-tabs-note a:hover{text-decoration:underline}
-#ruoyu-chat-tabs-note button{height:28px;padding:0 12px;border:0;border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-interactive-bg-hover,#2631480f);color:inherit;font:inherit;font-weight:500;cursor:default}
-#ruoyu-chat-tabs-note button:hover{background:var(--dsw-alias-interactive-bg-hover-accent,#26314824)}
-#ruoyu-chat-tabs-note :focus-visible{outline:2px solid var(--dsw-alias-link,#4176e6);outline-offset:1px}

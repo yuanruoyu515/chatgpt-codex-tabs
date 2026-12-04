@@ -140,15 +140,7 @@ That's it. Turning the plugin off removes the bar straight away. In the Codex de
 <summary><b>Popping tabs out in the CodexHost desktop app</b></summary>
 <br>
 
-In a browser, a popped-out tab opens as a popup window, and nothing else is needed. The CodexHost desktop app doesn't let pages open windows, so there the plugin needs a small backend that draws the windows itself. The plugin market won't accept a package that starts processes, so the market version hides **Open in new window** in the desktop app. To get it, build the local package:
-
-```bash
-git clone https://github.com/yuanruoyu515/chatgpt-codex-tabs.git
-cd chatgpt-codex-tabs
-python3 build_extension.py --windows
-```
-
-Import `dist/local/chatgpt-codex-tabs-<version>-windows.zip`. The backend is a Node process that CodexHost keeps running while the plugin is on, about 40 MB. On macOS the windows come from a helper that starts with the first popped-out tab and quits when you close the last one. On Windows each popped-out tab opens as a Microsoft Edge app window (Chrome's, if Edge is missing). That browser uses its own profile in the plugin's data folder and leaves yours alone. A later market update replaces this build; import it again after one.
+In a browser, a popped-out tab opens as a popup window, and nothing else is needed. The CodexHost desktop app doesn't let pages open windows, so the plugin carries a small backend that draws them itself. It runs as a Node process that CodexHost keeps alive while the plugin is on, about 40 MB. On macOS the windows come from a helper that starts with the first popped-out tab and quits when you close the last one. On Windows each popped-out tab opens as a Microsoft Edge app window (Chrome's, if Edge is missing). That browser uses its own profile in the plugin's data folder and leaves yours alone.
 
 </details>
 
@@ -262,7 +254,7 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 2. **Codex desktop app.** The app runs with `--remote-debugging-port` bound to `127.0.0.1`; CodexHost passes the flag, or in standalone mode `inject.py` quits a fresh launch without it and reopens the app with it. `src/inject.py` (a LaunchAgent) finds the main window (`app://-/index.html`) and sends `renderer.js` and `tabs.css` over the DevTools protocol, versioned by their hash. As a CodexHost plugin, the same file runs through CodexHost's desktop extension API instead.
 3. **Reading Codex.** Tabs come from the sidebar rows (`data-app-action-sidebar-thread-*`). With CodexHost, the agent logo is copied from its `data-codexhost-sidebar-agent-icon` span and cached per agent. Switching clicks the sidebar row, or falls back to the app's `open-in-main-window` message. **Thread options…** replays a right-click on that row so the app opens its native menu. It opens on hover because macOS puts a native menu under the pointer when it opens right after a click.
 4. **CodexHost's own UI.** `codexhost/web.mjs` wraps the renderer into the plugin's `web` entry. The selected thread comes from `api.session`; titles, agents and thread state come from the sidebar rows' data attributes (read only) or `api.threads.watchTree`. The bar mounts into the conversation column with `api.dom.mount`.
-5. **Pop-out windows.** A popped-out window loads `?session=<id>&cxTabsWindow=1`, where the plugin hides the sidebar. Browsers open it with `window.open`. In the CodexHost desktop app the local build's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`, which draws native WebKit windows sharing one in-memory cookie store. It signs in with the local link CodexHost writes to `web-service-ready.json`, passed over stdin, never on a command line. On Windows the backend starts Edge or Chrome with `--app=<url>`, its own profile and a DevTools port on 127.0.0.1, and uses that port's HTTP endpoints to focus and close each thread's window. In the Codex desktop app the bar sends the app's own `open-in-new-window` message.
+5. **Pop-out windows.** A popped-out window loads `?session=<id>&cxTabsWindow=1`, where the plugin hides the sidebar. Browsers open it with `window.open`. In the CodexHost desktop app the plugin's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`, which draws native WebKit windows sharing one in-memory cookie store. It signs in with the local link CodexHost writes to `web-service-ready.json`, passed over stdin, never on a command line. On Windows the backend starts Edge or Chrome with `--app=<url>`, its own profile and a DevTools port on 127.0.0.1, and uses that port's HTTP endpoints to focus and close each thread's window. In the Codex desktop app the bar sends the app's own `open-in-new-window` message.
 6. **Moving back.** **Move back to main window** writes the thread to the plugin's shared settings (`api.storage`), which reach every CodexHost page, even a window in another process. The main window picks it up, adds the tab and opens it. A browser popup then closes itself; in the desktop app the backend closes the window (and on macOS brings CodexHost forward), because browsers only let a page close windows that script opened.
 7. **Clean exits.** The plugin changes the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the styles and the marks when the plugin is turned off.
 
@@ -273,7 +265,7 @@ I tried patching first: copy the app, edit `app.asar`, re-sign it ad hoc. macOS 
 | `src/renderer.js` | The tab bar |
 | `src/tabs.css` / `src/tabs-web.css` | Its styles; the second one only for CodexHost's own UI |
 | `src/inject.py` | The standalone injector, a minimal DevTools client using only the standard library |
-| `codexhost/` | The CodexHost plugin: manifest, entry wrappers, icon, and the local build's window backend |
+| `codexhost/` | The CodexHost plugin: manifest, entry wrappers, icon, and the window backend |
 | `build_extension.py` | Builds the plugin zip and the standalone package into `dist/` |
 | `install.py` / `uninstall.py` / `doctor.py` | Register, remove and check the LaunchAgent |
 | `AGENTS.md` | Setup instructions for AI agents |

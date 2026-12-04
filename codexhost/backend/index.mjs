@@ -1,5 +1,5 @@
-// Backend of the Codex Tabs extension. Only the local build has it (python3 build_extension.py --windows):
-// the extension registry rejects packages that start processes, and this one starts window-helper.js.
+// Backend of the Codex Tabs extension. It starts processes (osascript, or Edge / Chrome on Windows), so
+// the extension registry lists the package only after a maintainer's manual review.
 //
 // CodexHost's desktop shell does not let a page open a second window, so a tab popped out there is
 // shown in a window this backend opens.

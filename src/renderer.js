@@ -204,7 +204,7 @@
   // CodexHost Web mounts the bar into the conversation column (see webLayout); menus go in a body container.
   let slot = null, overlay = null;
   if (web) { overlay = web.dom.mount(document.body); overlay?.container.append(menu, ghost); }
-  else { dom.mount(bar, document.body); dom.mount(menu, document.body); }
+  else { dom.mount(bar, document.body); dom.mount(menu, document.body); dom.mount(ghost, document.body); }
   function newChat() {
     if (!web) return navigate('/');
     // The Web UI's own "new chat" button; it sits in the conversation header at every width.
@@ -217,13 +217,21 @@
     if (!web) return navigate('/local/' + id);
     web.navigate?.openThread(id).catch(() => {});
   }
-  // Popping a tab out into its own window (CodexHost Web only): from the tab menu, or by dragging
-  // the tab off the bar. In a browser the page opens a popup window itself. CodexHost's desktop
-  // shell refuses new windows, so there the extension's backend opens a native one, if the
-  // installed package has a backend (codexhost/backend/). Otherwise the feature stays hidden.
+  // Popping a tab out into its own window: from the tab menu, or by dragging the tab off the bar.
+  // The Codex desktop app opens the thread in a new window of its own (macOS and Windows alike).
+  // In a browser the page opens a popup window itself. CodexHost's desktop shell refuses new
+  // windows, so there the extension's backend opens one, if the installed package has a backend
+  // (codexhost/backend/): a native window on macOS, an Edge or Chrome app window on Windows.
+  // Otherwise the feature stays hidden.
   let popper = null;
-  if (web && window.__CODEXHOST_DESKTOP_SHELL__ !== true) popper = browserPopout;
-  else if (web) web.backend.invoke('windows/status').then(r => { if (!disposed && r?.available) popper = shellPopout; }, () => {});
+  if (!web) popper = window.electronBridge?.sendMessageFromView ? appPopout : null;
+  else if (window.__CODEXHOST_DESKTOP_SHELL__ !== true) popper = browserPopout;
+  else web.backend.invoke('windows/status').then(r => { if (!disposed && r?.available) popper = shellPopout; }, () => {});
+  // The app's own "open in new window" message; it takes the same thread paths as navigation.
+  async function appPopout(tab) {
+    window.electronBridge.sendMessageFromView({ type: 'open-in-new-window', path: '/local/' + tab.id });
+    return true;
+  }
   function popupUrl(id) {
     const url = new URL('./', document.baseURI); url.search = ''; url.hash = '';
     url.searchParams.set('session', id); url.searchParams.set(WINDOW_FLAG, '1');
@@ -242,7 +250,7 @@
   }
   // `at`: the screen point where a dragged tab was dropped. The window opens under it.
   function popout(id, at) {
-    const tab = tabs.find(t => t.id === id); if (!tab || tab.draft || !popper) return;
+    const tab = tabs.find(t => t.id === id); if (!tab || !popper || !canPop(tab)) return;
     const w = Math.round(Math.min(Math.max(innerWidth * 0.7, 560), 1000));
     const h = Math.round(Math.min(Math.max(innerHeight * 0.85, 480), 900));
     const x = Math.round(at ? at.x - Math.min(160, w / 4) : window.screenX + 48);
@@ -250,6 +258,9 @@
     // The thread moves to the new window, as a browser tab dragged out of its window does.
     popper(tab, { x, y, w, h }).then(ok => { if (ok && !disposed) close(id); });
   }
+  // A new chat has no thread yet; in the Codex app, neither has one started in this session
+  // until it gets its real id.
+  function canPop(tab) { return !tab.draft && !(!web && tab.id.startsWith(CLIENT)); }
   function labels() {
     bar.setAttribute('aria-label', str.bar); add.title = str.add; add.setAttribute('aria-label', str.add);
   }
@@ -596,7 +607,7 @@
       [str.closeOthers, closeOther, tabs.length > 1],
       [str.closeRight, closeRight, at < tabs.length - 1],
       null,
-      ...web && popper ? [[str.newWindow, () => popout(id), !draft]] : [],
+      ...popper ? [[str.newWindow, () => popout(id), canPop(tabs[at])]] : [],
       // A new chat has no thread yet, so no thread menu either.
       ...draft ? [] : [hasRow ? [str.options, b => openThreadMenu(id, b), true, 'sub'] : [str.noRow, null, false]],
     ];

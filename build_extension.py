@@ -70,7 +70,7 @@ files = {'manifest.json': (json.dumps(manifest, ensure_ascii=False, indent=2) + 
          'desktop.js': script.encode(), 'desktop.css': style.encode(),
          'web/index.mjs': web_script.encode(), 'web/style.css': web_style.encode()}
 if WINDOWS:
-    for name in ['index.mjs', 'window-helper.js']:
+    for name in ['index.mjs', 'window-helper.js', 'browser-windows.mjs']:
         files[f'backend/{name}'] = (EXT / 'backend' / name).read_bytes()
 # Images: the icon lives in codexhost/, screenshots are the README images in assets/.
 images = [(manifest['icon'], EXT / pathlib.Path(manifest['icon']).name, 'icon')]

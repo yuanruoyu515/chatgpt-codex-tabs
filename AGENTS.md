@@ -11,7 +11,7 @@ There are two install modes. They share files and the LaunchAgent label, so re-r
 
 A third way skips the LaunchAgent: the **CodexHost extension** (`codexhost/`, built by `build_extension.py`). CodexHost loads the same `src/renderer.js` and `src/tabs.css` through its desktop extension API. The user installs it from CodexHost's plugin market (Settings → Plugins, **Codex Tabs**) or imports `chatgpt-codex-tabs.zip` from the latest GitHub Release (or `dist/release/` after a build). If the LaunchAgent is also installed, the injector sees `window.__ruoyuTabs.host === 'codexhost'` and leaves the bar alone.
 
-The same extension has a `web` entry for CodexHost's own UI (CH Web in a browser, and the CodexHost desktop app that wraps it). There tabs can be popped out into their own window. Browsers need nothing extra. The CodexHost desktop app only allows it with the local build that adds a backend (`python3 build_extension.py --windows`, zip in `dist/local/`). That build is for the user's own machine: never publish it or submit it to the registry, which rejects packages that start processes.
+The same extension has a `web` entry for CodexHost's own UI (CH Web in a browser, and the CodexHost desktop app that wraps it). There tabs can be popped out into their own window. Browsers need nothing extra. The CodexHost desktop app only allows it with the local build that adds a backend (`python3 build_extension.py --windows`, zip in `dist/local/`); the backend supports macOS and Windows. That build is for the user's own machine: never publish it or submit it to the registry, which rejects packages that start processes.
 
 Pick the mode by what the user has: CodexHost installed and in use → with CodexHost (LaunchAgent or extension; ask which); otherwise → standalone. Ask if unsure.
 
@@ -103,7 +103,7 @@ python3 doctor.py; echo "exit=$?"
 
 - Sidebar rows: `[data-app-action-sidebar-thread-row]`, with `-id` (`local:<uuid>`), `-title`, `-active`, `-host-id`
 - Layout: `[data-app-shell-main-surface]`, `[data-app-shell-main-titlebar]`, `[data-app-shell-main-content-layout]`
-- Navigation: `window.electronBridge.sendMessageFromView({type: 'open-in-main-window', path})`
+- Navigation: `window.electronBridge.sendMessageFromView({type: 'open-in-main-window', path})`; **Open in new window** sends `{type: 'open-in-new-window', path: '/local/<id>'}` (not for `client-new-thread:` ids)
 - Context menu: right-clicking a tab opens the tab bar's own menu (`#ruoyu-chat-tabs-menu`). Hovering its Thread options… item (对话选项… in Chinese) dispatches a `contextmenu` event on the sidebar row, which opens the app's native thread menu at the event's coordinates. It opens on hover, not click: right after a real mouse click, macOS places the native menu under the pointer and ignores the coordinates
 - Running state: `[data-loading-indicator]` inside a row
 - Thread ids: `local:<uuid>`, or `local:client-new-thread:<uuid>` for threads started in this session
@@ -153,6 +153,6 @@ Only for the repository owner, and only when asked. Publishing a release is publ
 | Page globals | `window.__ruoyuTabs` (`dispose()`, and `host`: `injector` or `codexhost`), `window.__ruoyuTabsVersion` (injector only) |
 | App element marks | `data-cx-chatgpt-codex-tabs-space` (content area pushed down 40 px), `data-cx-chatgpt-codex-tabs-dragging` (on `<html>` while a tab is dragged) |
 | CodexHost extension | id `chatgpt-codex-tabs`, manifest `codexhost/manifest.json`, built by `build_extension.py`; entries `desktop` (Codex desktop app) and `web` (CodexHost's UI); `--windows` adds `backend` |
-| Popped-out windows | URL flag `cxTabsWindow=1`; CodexHost desktop app: helper `codexhost/backend/window-helper.js` (osascript, one process for all windows, quits with the last one) |
+| Popped-out windows | Codex desktop app: its own `open-in-new-window` message. CodexHost: URL flag `cxTabsWindow=1`; desktop app on macOS: helper `codexhost/backend/window-helper.js` (osascript, one process for all windows, quits with the last one); on Windows: `codexhost/backend/browser-windows.mjs` (Edge, else Chrome, `--app` windows, profile `<dataDir>/window-browser`, found again and closed through the DevTools port's `/json/*` HTTP endpoints) |
 | Storage keys | `localStorage['ruoyu-horizontal-tabs:v1']`, `localStorage['ruoyu-horizontal-tabs:v1:agent-icons']` |
 | Target page | URL exactly `app://-/index.html`; windows with an `initialRoute` query get no bar |

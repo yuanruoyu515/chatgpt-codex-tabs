@@ -56,6 +56,7 @@ script = (f'/* Codex Tabs {version} for CodexHost. Built by build_extension.py f
 style = (ROOT / 'src/tabs.css').read_text()
 web_script = (f'/* Codex Tabs {version} for CodexHost Web. Built by build_extension.py from src/renderer.js '
               f'and codexhost/web.mjs; edit those instead. */\n'
+              f'const EXT_VERSION = {json.dumps(version)};\n'
               f'const installTabs = {renderer};\n'
               + (EXT / 'web.mjs').read_text())
 web_style = style + (ROOT / 'src/tabs-web.css').read_text()

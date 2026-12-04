@@ -7,7 +7,7 @@
 // extension API (active session, thread tree) and does not touch the sidebar at all.
 (function installTabs(navigate, options) {
   'use strict';
-  const { css, ext, web } = options || {};
+  const { css, ext, web, version = '' } = options || {};
   // When the CodexHost extension runs the bar, the standalone injector leaves it alone.
   if (!ext && !web && window.__ruoyuTabs?.host === 'codexhost') return;
   window.__ruoyuTabs?.dispose();
@@ -69,29 +69,30 @@
   const MAX_TABS = 30;
   // UI strings follow the app's own language: it sets <html lang> from the language chosen in
   // its settings. Languages without a table here fall back to English.
-  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack.
+  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack,
+  // marketNote, marketLink, gotIt.
   const STRINGS = {
-    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window'],
-    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口'],
-    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗'],
-    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す'],
-    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기'],
-    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal'],
-    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale'],
-    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster'],
-    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale'],
-    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal'],
-    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal'],
-    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster'],
-    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna'],
-    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно'],
-    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно'],
-    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı'],
-    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính'],
-    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama'],
-    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก'],
+    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window', 'The plugin market version has no backend, so in the CodexHost desktop app tabs can’t open in their own windows. The local build from the repository can (macOS and Windows).', 'How to install it', 'Got it'],
+    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口', '插件市场版没有后端，在 CodexHost 桌面版里不能把标签拆成独立窗口。要用这个功能，请装仓库里带后端的本地构建版（支持 macOS 和 Windows）。', '安装说明', '知道了'],
+    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗', '外掛市集版沒有後端，在 CodexHost 桌面版裡不能把分頁拆成獨立視窗。要用這個功能，請安裝儲存庫裡附後端的本機建置版（支援 macOS 和 Windows）。', '安裝說明', '知道了'],
+    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す', 'プラグインマーケット版にはバックエンドがないため、CodexHost デスクトップアプリではタブを別ウインドウで開けません。リポジトリのバックエンド付きローカルビルド（macOS・Windows 対応）なら開けます。', 'インストール方法', 'OK'],
+    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기', '플러그인 마켓 버전에는 백엔드가 없어 CodexHost 데스크톱 앱에서는 탭을 별도 창으로 열 수 없습니다. 저장소의 백엔드 포함 로컬 빌드(macOS, Windows 지원)에서는 열 수 있습니다.', '설치 방법', '확인'],
+    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal', 'La versión del mercado de plugins no tiene backend, así que en la app de escritorio de CodexHost las pestañas no pueden abrirse en su propia ventana. La compilación local del repositorio sí puede (macOS y Windows).', 'Cómo instalarla', 'Entendido'],
+    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale', 'La version du marché des plugins n’a pas de backend : dans l’app de bureau CodexHost, les onglets ne peuvent pas s’ouvrir dans leur propre fenêtre. La version locale du dépôt le permet (macOS et Windows).', 'Comment l’installer', 'Compris'],
+    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster', 'Die Version aus dem Plugin-Markt hat kein Backend, daher lassen sich Tabs in der CodexHost-Desktop-App nicht in eigenen Fenstern öffnen. Der lokale Build aus dem Repository kann das (macOS und Windows).', 'Installationsanleitung', 'Verstanden'],
+    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale', 'La versione del marketplace non ha un backend, quindi nell’app desktop di CodexHost le schede non si aprono in finestre separate. La build locale del repository lo permette (macOS e Windows).', 'Come installarla', 'Ok'],
+    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal', 'A versão do mercado de plugins não tem backend, então no app para desktop do CodexHost as abas não abrem em janelas próprias. A build local do repositório abre (macOS e Windows).', 'Como instalar', 'Entendi'],
+    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal', 'A versão do mercado de plugins não tem backend, por isso na aplicação de ambiente de trabalho do CodexHost os separadores não abrem em janelas próprias. A build local do repositório abre (macOS e Windows).', 'Como instalar', 'Percebi'],
+    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster', 'De versie uit de pluginmarkt heeft geen backend, dus in de CodexHost-desktopapp kunnen tabbladen niet in een eigen venster openen. De lokale build uit de repository kan dat wel (macOS en Windows).', 'Installatie-instructies', 'Begrepen'],
+    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna', 'Wersja z rynku wtyczek nie ma backendu, więc w aplikacji desktopowej CodexHost karty nie otworzą się w osobnych oknach. Lokalna kompilacja z repozytorium to potrafi (macOS i Windows).', 'Jak ją zainstalować', 'Rozumiem'],
+    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно', 'В версии из маркета плагинов нет бэкенда, поэтому в настольном приложении CodexHost вкладки нельзя открыть в отдельных окнах. Локальная сборка из репозитория это умеет (macOS и Windows).', 'Как установить', 'Понятно'],
+    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно', 'У версії з маркету плагінів немає бекенду, тож у настільному застосунку CodexHost вкладки не відкриваються в окремих вікнах. Локальна збірка з репозиторію це вміє (macOS і Windows).', 'Як встановити', 'Зрозуміло'],
+    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı', 'Eklenti pazarındaki sürümde arka uç yok; bu yüzden CodexHost masaüstü uygulamasında sekmeler ayrı pencerede açılamaz. Depodaki yerel derleme bunu yapabilir (macOS ve Windows).', 'Nasıl kurulur', 'Anladım'],
+    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính', 'Bản trên chợ plugin không có backend nên trong ứng dụng máy tính CodexHost không thể mở thẻ ra cửa sổ riêng. Bản dựng cục bộ trong kho mã làm được việc này (macOS và Windows).', 'Cách cài đặt', 'Đã hiểu'],
+    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama', 'Versi dari pasar plugin tidak punya backend, jadi di aplikasi desktop CodexHost tab tidak bisa dibuka di jendela sendiri. Build lokal dari repositori bisa (macOS dan Windows).', 'Cara memasangnya', 'Mengerti'],
+    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก', 'เวอร์ชันจากตลาดปลั๊กอินไม่มีแบ็กเอนด์ จึงเปิดแท็บเป็นหน้าต่างแยกในแอปเดสก์ท็อป CodexHost ไม่ได้ บิลด์ภายในเครื่องจากที่เก็บโค้ดทำได้ (macOS และ Windows)', 'วิธีติดตั้ง', 'รับทราบ'],
   };
-  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack'];
+  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack', 'marketNote', 'marketLink', 'gotIt'];
   // Titles stored by older versions for threads without a name; shown in the current language now.
   const OLD_UNTITLED = new Set(['未命名对话']);
   let str = {}, lang = '';
@@ -226,7 +227,23 @@
   let popper = null;
   if (!web) popper = window.electronBridge?.sendMessageFromView ? appPopout : null;
   else if (window.__CODEXHOST_DESKTOP_SHELL__ !== true) popper = browserPopout;
-  else web.backend.invoke('windows/status').then(r => { if (!disposed && r?.available) popper = shellPopout; }, () => {});
+  else web.backend.invoke('windows/status').then(r => { if (!disposed && r?.available) popper = shellPopout; }, () => { if (!disposed) marketNote(); });
+  // The plugin market only takes packages without a backend, so its version cannot pop tabs out in
+  // CodexHost's desktop app. Say so once for each installed version, until the user dismisses it.
+  function marketNote() {
+    const noteKey = key + ':market-note', seen = version || 'unknown';
+    try { if (store.getItem(noteKey) === seen) return; } catch {}
+    const note = document.createElement('div'); note.id = 'ruoyu-chat-tabs-note'; note.setAttribute('role', 'status');
+    const head = document.createElement('strong'); head.textContent = 'Codex Tabs' + (version ? ' ' + version : '');
+    const text = document.createElement('p'); text.textContent = str.marketNote;
+    const link = document.createElement('a'); link.textContent = str.marketLink; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.href = 'https://github.com/yuanruoyu515/chatgpt-codex-tabs/blob/main/' + (lang.startsWith('zh') ? 'README.zh-CN.md' : 'README.md') + '#local-build';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = str.gotIt;
+    ok.addEventListener('click', () => { try { store.setItem(noteKey, seen); } catch {} note.remove(); });
+    const row = document.createElement('div'); row.append(link, ok);
+    note.append(head, text, row);
+    overlay?.container.append(note);
+  }
   // The app's own "open in new window" message; it takes the same thread paths as navigation.
   async function appPopout(tab) {
     window.electronBridge.sendMessageFromView({ type: 'open-in-new-window', path: '/local/' + tab.id });
@@ -362,9 +379,10 @@
         n.kind = logo || !kind ? kind : null;
         n.agentName = logo?.getAttribute('aria-label') || logo?.dataset.name || '';
       }
-      const busy = !!(tab.running || tab.waiting);
-      if (n.dot.hidden === busy) n.dot.hidden = !busy;
-      if (n.dot.classList.contains('rt-waiting') !== !!tab.waiting) n.dot.classList.toggle('rt-waiting', !!tab.waiting);
+      // running: spinner; waiting: needs the user; error; done: finished and not read yet.
+      const status = tab.status || '';
+      if (n.dot.hidden === !!status) n.dot.hidden = !status;
+      if ((n.dot.dataset.state || '') !== status) { if (status) n.dot.dataset.state = status; else delete n.dot.dataset.state; }
       if (n.item.classList.contains('rt-active') !== on) {
         n.item.classList.toggle('rt-active', on);
         n.open.setAttribute('aria-selected', String(on));
@@ -413,7 +431,7 @@
         if (row) t.id = rowId(row);
       }
       if (row) { t.title = row.getAttribute(attr+'title') || t.title; t.agent = agentOf(row) || t.agent; }
-      t.running = !!row?.querySelector('[data-loading-indicator]');
+      t.status = deskStatus(row);
     }
     if (id && id !== suppressed && ID.test(id) && !tabs.some(t => t.id === id)) {
       const agent = agentOf(selected), title = selected?.getAttribute(attr+'title') || '';
@@ -422,13 +440,27 @@
     }
     render(); persist(); layout();
   }
+  // Codex desktop app: the row carries the indicator it shows, by priority, in data-sidebar-indicator:
+  // input / approval (a pill), error, working (spinner), unread (blue dot); none when idle. Older
+  // versions only have the spinner, marked [data-loading-indicator].
+  const DESK_STATUS = { input: 'waiting', approval: 'waiting', suspended: 'error', error: 'error', working: 'running', unread: 'done' };
+  function deskStatus(row) {
+    if (!row) return '';
+    const kind = (row.matches('[data-sidebar-indicator]') ? row : row.querySelector('[data-sidebar-indicator]'))?.getAttribute('data-sidebar-indicator');
+    if (kind != null) return DESK_STATUS[kind] || '';
+    return row.querySelector('[data-loading-indicator]') ? 'running' : '';
+  }
+  // When a thread is listed twice, the more urgent state wins.
+  const RANK = { '': 0, done: 1, running: 2, error: 3, waiting: 4 };
+  const urgent = (a, b) => RANK[b] > RANK[a] ? b : a;
   // CodexHost Web: the selection comes from the active session (extension API). Title, harness and
-  // running state come from the sidebar row while it is rendered, else from the thread tree (which
+  // status come from the sidebar row while it is rendered, else from the thread tree (which
   // only holds threads with delegations or handoffs), else from the active session. A tab whose
   // row is in a collapsed folder keeps what it last knew. Rows are only read, never changed.
   // Threads in a project have "session:<id>" rows; the sidebar's Recent list uses "recent:<id>".
   let tree = null;
   const ROW_KEY = /^(?:session|recent):/;
+  const WEB_STATUS = { ongoing: 'running', warning: 'waiting', done: 'done' };
   function webRows() {
     const rows = new Map();
     for (const r of document.querySelectorAll('[data-cx-region="sidebar"] :is([data-row-key^="session:"], [data-row-key^="recent:"])')) {
@@ -436,24 +468,24 @@
       const status = r.querySelector('[data-session-status]')?.getAttribute('data-session-status') || '';
       const info = { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
         agent: r.querySelector('[data-harness-id]')?.getAttribute('data-harness-id') || '',
-        // The row's status dot: ongoing (running), warning (waiting for approval, an answer or a
-        // plan review), done (finished, unread) or no attribute (idle).
-        running: status === 'ongoing', waiting: status === 'warning' };
+        // The row's state: ongoing (a spinner), warning (orange: approval, an answer or a plan
+        // review), done (green: finished) or no attribute (idle, the row shows its time).
+        status: WEB_STATUS[status] || '' };
       // The same thread can be listed twice (its project and Recent): fill in what the first row lacked.
       const seen = rows.get(id);
       if (!seen) rows.set(id, info);
-      else { for (const k of ['title', 'agent']) if (!seen[k]) seen[k] = info[k]; seen.running ||= info.running; seen.waiting ||= info.waiting; }
+      else { for (const k of ['title', 'agent']) if (!seen[k]) seen[k] = info[k]; seen.status = urgent(seen.status, info.status); }
     }
     return rows;
   }
   function webInfo(id, rows, session) {
     const row = rows.get(id), node = tree?.nodes[id];
     if (row) return row;
-    if (node) return { title: node.title || '', agent: node.harnessId, running: node.status === 'running', waiting: node.status === 'waiting' };
-    if (session?.id === id) return { title: session.title || '', agent: '', running: session.running, waiting: false };
+    if (node) return { title: node.title || '', agent: node.harnessId, status: node.status === 'running' || node.status === 'waiting' ? node.status : '' };
+    if (session?.id === id) return { title: session.title || '', agent: '', status: session.running ? 'running' : '' };
     // Nothing reports this thread right now (its row is in a collapsed project or scrolled out of
-    // Recent): keep its title and logo, but do not leave an old running dot on it.
-    return { title: '', agent: '', running: false, waiting: false };
+    // Recent): keep its title and logo, but do not leave an old status on it.
+    return { title: '', agent: '', status: '' };
   }
   // A new chat is a draft until its first message: it gets a "New chat" tab right away, as a new
   // browser tab does. When the message is sent the app replaces the draft with a new thread, and
@@ -474,10 +506,10 @@
     } else if (!draft && current && blank && current !== suppressed && !pending) tabs.push({ id: current, title: '', draft: true });
     lastActive = current;
     for (const t of tabs) {
-      if (t.draft) { t.running = t.waiting = false; continue; }
+      if (t.draft) { t.status = ''; continue; }
       const info = webInfo(t.id, rows, session); if (!info) continue;
       t.title = info.title || t.title; if (AGENT.test(info.agent)) t.agent = info.agent;
-      t.running = info.running; t.waiting = info.waiting;
+      t.status = info.status;
     }
     if (id && id === appActive && !blank && id !== suppressed && !tabs.some(t => t.id === id)) {
       const info = webInfo(id, rows, session), agent = AGENT.test(info?.agent) ? info.agent : '';
@@ -528,7 +560,7 @@
     });
     placed.observe(document.body, { childList: true, subtree: true });
     unsubscribe.push(() => placed.disconnect());
-  } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page']});
+  } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page','data-sidebar-indicator']});
   window.addEventListener('resize',layout,opts);
   window.addEventListener('popstate',schedule,opts);
   list.addEventListener('click', e => {

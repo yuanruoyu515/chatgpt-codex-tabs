@@ -48,7 +48,7 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
   </tr>
   <tr>
     <td valign="top"><img src="assets/icons/arrow-square-out.svg" width="18" height="18" align="top">&nbsp; <b>拆成独立窗口</b><br><sub>把标签拖出标签栏，或者右键选「在新窗口中打开」。Codex 桌面版会在一个新的 App 窗口里打开这个对话；CodexHost 里的新窗口只显示这一个对话，没有侧栏。</sub></td>
-    <td valign="top"><img src="assets/icons/pulse.svg" width="18" height="18" align="top">&nbsp; <b>状态点</b><br><sub>蓝点表示对话还在运行，橙点表示它在等你。</sub></td>
+    <td valign="top"><img src="assets/icons/pulse.svg" width="18" height="18" align="top">&nbsp; <b>状态</b><br><sub>和侧栏一样：运行中转圈，等你处理是橙点，出错是红点。跑完还没看的对话，Codex 里是蓝点，CodexHost 里是绿点。</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="assets/icons/robot.svg" width="18" height="18" align="top">&nbsp; <b>Agent logo</b><br><sub>装了 CodexHost，每个标签都带 Agent 的 logo，鼠标停上去能看到名字。</sub></td>
@@ -133,6 +133,8 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 2. **或者用 Release 里的包：**下载 [`chatgpt-codex-tabs.zip`](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip)，在插件中心点「导入插件」，选这个 zip。
 
 装好就能用。在插件中心关掉它，标签栏马上消失。在 Codex 桌面版里，App 要由 CodexHost 启动才会有标签栏；想从 Dock 直接打开也有，再装 [codexhost-auto-launch](#从-dock-打开-codex-app)。
+
+<a id="local-build"></a>
 
 <details>
 <summary><b>在 CodexHost 桌面版里拆出窗口</b></summary>

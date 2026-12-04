@@ -19,7 +19,12 @@
 #ruoyu-chat-tabs .rt-agent{flex:none;display:inline-flex!important;width:14px!important;height:14px!important}
 #ruoyu-chat-tabs .rt-item:not(.rt-active):not(:hover) .rt-agent{opacity:.85}
 #ruoyu-chat-tabs .rt-label{overflow:hidden;text-overflow:ellipsis}
+/* Thread state, as the Codex sidebar shows it: done is its blue unread dot, running its spinner. */
 #ruoyu-chat-tabs .rt-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--color-text-info-ghost-hover,#0169cc)}
+#ruoyu-chat-tabs .rt-dot[data-state=waiting]{background:var(--color-text-warning,#e8a317)}
+#ruoyu-chat-tabs .rt-dot[data-state=error]{background:var(--color-text-danger,#e5484d)}
+#ruoyu-chat-tabs .rt-dot[data-state=running]{width:11px;height:11px;box-sizing:border-box;background:none;border:1.5px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;animation:rt-spin .9s linear infinite}
+@keyframes rt-spin{to{transform:rotate(360deg)}}
 #ruoyu-chat-tabs .rt-dot[hidden]{display:none}
 #ruoyu-chat-tabs .rt-close{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;color:var(--rt-muted);opacity:0;transition:opacity .15s,background-color .15s}
 #ruoyu-chat-tabs .rt-item:hover .rt-close,#ruoyu-chat-tabs .rt-active .rt-close,#ruoyu-chat-tabs .rt-close:focus-visible{opacity:1}
@@ -41,5 +46,5 @@
 #ruoyu-chat-tabs-ghost .rt-agent{flex:none;width:14px;height:14px}
 [data-cx-chatgpt-codex-tabs-dragging],[data-cx-chatgpt-codex-tabs-dragging] *{-webkit-app-region:no-drag!important}
 [data-cx-chatgpt-codex-tabs-space]{padding-top:40px!important;box-sizing:border-box!important}
-@media(prefers-reduced-motion:reduce){#ruoyu-chat-tabs *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#ruoyu-chat-tabs *{transition:none!important}#ruoyu-chat-tabs .rt-dot[data-state=running]{animation:none;border-right-color:currentColor}}
 @media(forced-colors:active){#ruoyu-chat-tabs .rt-active{outline:1px solid Highlight}}

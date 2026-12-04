@@ -48,7 +48,7 @@ It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser,
   </tr>
   <tr>
     <td valign="top"><img src="assets/icons/arrow-square-out.svg" width="18" height="18" align="top">&nbsp; <b>Pop a tab out</b><br><sub>Drag a tab off the bar or pick <b>Open in new window</b>. The Codex desktop app opens the thread in a new app window. In CodexHost the window shows just that thread, with no sidebar.</sub></td>
-    <td valign="top"><img src="assets/icons/pulse.svg" width="18" height="18" align="top">&nbsp; <b>Status dot</b><br><sub>Blue means the thread is running. Orange means it's waiting for you.</sub></td>
+    <td valign="top"><img src="assets/icons/pulse.svg" width="18" height="18" align="top">&nbsp; <b>Status</b><br><sub>Same marks as the sidebar: a spinner while the thread runs, orange when it needs you, red on an error. A finished thread you haven't read gets a blue dot in Codex, a green one in CodexHost.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="assets/icons/robot.svg" width="18" height="18" align="top">&nbsp; <b>Agent logos</b><br><sub>With CodexHost, each tab shows its agent's logo. Hover for the name.</sub></td>
@@ -133,6 +133,8 @@ The bar sits under the conversation header and follows the app's colors. Its tab
 2. **Or from a release:** download [`chatgpt-codex-tabs.zip`](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest/download/chatgpt-codex-tabs.zip), then in the plugin center choose **Import plugin** and pick the zip.
 
 That's it. Turning the plugin off removes the bar straight away. In the Codex desktop app, CodexHost has to start the app for the bar to appear; to make opening from the Dock work too, add [codexhost-auto-launch](#opening-from-the-dock-with-codexhost).
+
+<a id="local-build"></a>
 
 <details>
 <summary><b>Popping tabs out in the CodexHost desktop app</b></summary>
@@ -259,7 +261,7 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 1. **One renderer, three hosts.** `src/renderer.js` is a single function. The standalone injector calls it with `{css}`, the CodexHost plugin with `{ext}` in the Codex desktop app and `{web}` in CodexHost's own UI.
 2. **Codex desktop app.** The app runs with `--remote-debugging-port` bound to `127.0.0.1`; CodexHost passes the flag, or in standalone mode `inject.py` quits a fresh launch without it and reopens the app with it. `src/inject.py` (a LaunchAgent) finds the main window (`app://-/index.html`) and sends `renderer.js` and `tabs.css` over the DevTools protocol, versioned by their hash. As a CodexHost plugin, the same file runs through CodexHost's desktop extension API instead.
 3. **Reading Codex.** Tabs come from the sidebar rows (`data-app-action-sidebar-thread-*`). With CodexHost, the agent logo is copied from its `data-codexhost-sidebar-agent-icon` span and cached per agent. Switching clicks the sidebar row, or falls back to the app's `open-in-main-window` message. **Thread options…** replays a right-click on that row so the app opens its native menu. It opens on hover because macOS puts a native menu under the pointer when it opens right after a click.
-4. **CodexHost's own UI.** `codexhost/web.mjs` wraps the renderer into the plugin's `web` entry. The selected thread comes from `api.session`; titles, agents and running state come from the sidebar rows' data attributes (read only) or `api.threads.watchTree`. The bar mounts into the conversation column with `api.dom.mount`.
+4. **CodexHost's own UI.** `codexhost/web.mjs` wraps the renderer into the plugin's `web` entry. The selected thread comes from `api.session`; titles, agents and thread state come from the sidebar rows' data attributes (read only) or `api.threads.watchTree`. The bar mounts into the conversation column with `api.dom.mount`.
 5. **Pop-out windows.** A popped-out window loads `?session=<id>&cxTabsWindow=1`, where the plugin hides the sidebar. Browsers open it with `window.open`. In the CodexHost desktop app the local build's backend (`codexhost/backend/`) runs `window-helper.js` with the system's `osascript`, which draws native WebKit windows sharing one in-memory cookie store. It signs in with the local link CodexHost writes to `web-service-ready.json`, passed over stdin, never on a command line. On Windows the backend starts Edge or Chrome with `--app=<url>`, its own profile and a DevTools port on 127.0.0.1, and uses that port's HTTP endpoints to focus and close each thread's window. In the Codex desktop app the bar sends the app's own `open-in-new-window` message.
 6. **Moving back.** **Move back to main window** writes the thread to the plugin's shared settings (`api.storage`), which reach every CodexHost page, even a window in another process. The main window picks it up, adds the tab and opens it. A browser popup then closes itself; in the desktop app the backend closes the window (and on macOS brings CodexHost forward), because browsers only let a page close windows that script opened.
 7. **Clean exits.** The plugin changes the app's own elements only through CodexHost's data-attribute marks, and CodexHost removes the bar, the styles and the marks when the plugin is turned off.

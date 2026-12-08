@@ -198,7 +198,9 @@
   const list = document.createElement('div'); list.className = 'rt-list'; list.setAttribute('role','tablist'); bar.append(list);
   const add = document.createElement('button'); add.className = 'rt-add'; add.innerHTML = icon.plus;
   add.addEventListener('click', () => newChat(), opts); bar.append(add);
-  const menu = document.createElement('div'); menu.id = 'ruoyu-chat-tabs-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
+  const menu = document.createElement('div'); menu.id = 'ruoyu-chat-tabs-menu'; menu.hidden = true;
+  // role="menu" only while it is open: CodexHost treats any [role="menu"] in the page as an open
+  // menu and blocks its keyboard shortcuts and menu bar commands, even when the element is hidden.
   // Shown under the pointer while a tab is dragged out of the bar to open it in its own window.
   const ghost = document.createElement('div'); ghost.id = 'ruoyu-chat-tabs-ghost'; ghost.hidden = true;
   if (style) document.head.append(style);
@@ -770,7 +772,7 @@
       });
       return b;
     }));
-    menu.hidden = false;
+    menu.setAttribute('role', 'menu'); menu.hidden = false;
     const r = menu.getBoundingClientRect();
     menu.style.left = `${Math.max(4, Math.min(x, innerWidth - r.width - 4))}px`;
     menu.style.top = `${Math.max(4, Math.min(y, innerHeight - r.height - 4))}px`;
@@ -841,7 +843,7 @@
     if (menu.hidden) return;
     const back = refocus && menu.contains(document.activeElement);
     if (sub) closeSub();
-    menu.hidden = true; menu.replaceChildren(); nativeAt = 0;
+    menu.hidden = true; menu.removeAttribute('role'); menu.replaceChildren(); nativeAt = 0;
     if (back) restoreFocus(); else menuFrom = null;
   }
   // A press in the thread menu is left to it: it runs the item and closes, and the tab menu follows.

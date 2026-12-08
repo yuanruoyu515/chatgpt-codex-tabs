@@ -69,29 +69,30 @@
   const MAX_TABS = 30;
   // UI strings follow the app's own language: it sets <html lang> from the language chosen in
   // its settings. Languages without a table here fall back to English.
-  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack.
+  // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack,
+  // archivedTitle, deletedTitle, archivedNote, deletedNote, unarchive, unarchiveFailed.
   const STRINGS = {
-    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window'],
-    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口'],
-    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗'],
-    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す'],
-    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기'],
-    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal'],
-    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale'],
-    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster'],
-    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale'],
-    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal'],
-    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal'],
-    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster'],
-    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna'],
-    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно'],
-    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно'],
-    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı'],
-    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính'],
-    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama'],
-    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก'],
+    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window', 'This thread was archived', 'This thread was deleted', 'Archived threads stay out of the sidebar. Unarchive it to pick up where you left off.', 'It can’t be opened anymore. You can close this tab.', 'Unarchive and open', 'Couldn’t unarchive it. Try again.'],
+    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口', '这个对话已归档', '这个对话已被删除', '归档的对话不会出现在侧栏里。取消归档就能接着聊。', '它已经打不开了，可以关掉这个标签。', '取消归档并打开', '取消归档没成功，再试一次。'],
+    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗', '這個對話已歸檔', '這個對話已被刪除', '歸檔的對話不會出現在側邊欄。取消歸檔就能接著聊。', '它已經打不開了，可以關掉這個分頁。', '取消歸檔並開啟', '取消歸檔沒有成功，請再試一次。'],
+    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す', 'このスレッドはアーカイブされています', 'このスレッドは削除されました', 'アーカイブしたスレッドはサイドバーに表示されません。アーカイブを解除すると続きから再開できます。', 'もう開けません。このタブは閉じてかまいません。', 'アーカイブを解除して開く', 'アーカイブを解除できませんでした。もう一度お試しください。'],
+    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기', '보관된 스레드입니다', '삭제된 스레드입니다', '보관된 스레드는 사이드바에 표시되지 않습니다. 보관을 해제하면 이어서 대화할 수 있습니다.', '더 이상 열 수 없습니다. 이 탭은 닫아도 됩니다.', '보관 해제 후 열기', '보관을 해제하지 못했습니다. 다시 시도해 주세요.'],
+    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal', 'Esta conversación está archivada', 'Esta conversación se eliminó', 'Las conversaciones archivadas no aparecen en la barra lateral. Desarchívala para seguir donde la dejaste.', 'Ya no se puede abrir. Puedes cerrar esta pestaña.', 'Desarchivar y abrir', 'No se pudo desarchivar. Inténtalo de nuevo.'],
+    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale', 'Cette conversation est archivée', 'Cette conversation a été supprimée', 'Les conversations archivées n’apparaissent plus dans la barre latérale. Désarchivez-la pour reprendre là où vous en étiez.', 'Elle ne peut plus être ouverte. Vous pouvez fermer cet onglet.', 'Désarchiver et ouvrir', 'Impossible de la désarchiver. Réessayez.'],
+    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster', 'Dieser Thread ist archiviert', 'Dieser Thread wurde gelöscht', 'Archivierte Threads erscheinen nicht in der Seitenleiste. Hol ihn aus dem Archiv, um weiterzumachen.', 'Er lässt sich nicht mehr öffnen. Du kannst diesen Tab schließen.', 'Aus dem Archiv holen und öffnen', 'Das hat nicht geklappt. Versuch es noch einmal.'],
+    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale', 'Questa conversazione è archiviata', 'Questa conversazione è stata eliminata', 'Le conversazioni archiviate non compaiono nella barra laterale. Ripristinala per riprendere da dove eri rimasto.', 'Non si può più aprire. Puoi chiudere questa scheda.', 'Ripristina e apri', 'Ripristino non riuscito. Riprova.'],
+    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal', 'Esta conversa está arquivada', 'Esta conversa foi excluída', 'Conversas arquivadas não aparecem na barra lateral. Desarquive para continuar de onde parou.', 'Ela não pode mais ser aberta. Você pode fechar esta aba.', 'Desarquivar e abrir', 'Não foi possível desarquivar. Tente de novo.'],
+    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal', 'Esta conversa está arquivada', 'Esta conversa foi eliminada', 'As conversas arquivadas não aparecem na barra lateral. Desarquive-a para continuar onde parou.', 'Já não pode ser aberta. Pode fechar este separador.', 'Desarquivar e abrir', 'Não foi possível desarquivar. Tente novamente.'],
+    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster', 'Dit gesprek is gearchiveerd', 'Dit gesprek is verwijderd', 'Gearchiveerde gesprekken staan niet in de zijbalk. Haal het uit het archief om verder te gaan.', 'Het kan niet meer worden geopend. Je kunt dit tabblad sluiten.', 'Uit archief halen en openen', 'Dat lukte niet. Probeer het opnieuw.'],
+    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna', 'Ten wątek jest zarchiwizowany', 'Ten wątek został usunięty', 'Zarchiwizowane wątki nie pojawiają się na pasku bocznym. Przywróć go z archiwum, aby kontynuować.', 'Nie można go już otworzyć. Możesz zamknąć tę kartę.', 'Przywróć i otwórz', 'Nie udało się przywrócić. Spróbuj ponownie.'],
+    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно', 'Этот чат в архиве', 'Этот чат удалён', 'Архивные чаты не показываются на боковой панели. Верните его из архива, чтобы продолжить.', 'Его больше нельзя открыть. Эту вкладку можно закрыть.', 'Вернуть из архива и открыть', 'Не получилось вернуть из архива. Попробуйте ещё раз.'],
+    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно', 'Цей чат в архіві', 'Цей чат видалено', 'Архівні чати не показуються на бічній панелі. Поверніть його з архіву, щоб продовжити.', 'Його більше не можна відкрити. Цю вкладку можна закрити.', 'Повернути з архіву й відкрити', 'Не вдалося повернути з архіву. Спробуйте ще раз.'],
+    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı', 'Bu sohbet arşivlendi', 'Bu sohbet silindi', 'Arşivlenen sohbetler kenar çubuğunda görünmez. Kaldığın yerden devam etmek için arşivden çıkar.', 'Artık açılamıyor. Bu sekmeyi kapatabilirsin.', 'Arşivden çıkar ve aç', 'Arşivden çıkarılamadı. Tekrar dene.'],
+    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính', 'Cuộc trò chuyện này đã được lưu trữ', 'Cuộc trò chuyện này đã bị xóa', 'Cuộc trò chuyện đã lưu trữ không hiện trong thanh bên. Bỏ lưu trữ để tiếp tục.', 'Không thể mở nữa. Bạn có thể đóng thẻ này.', 'Bỏ lưu trữ và mở', 'Không bỏ lưu trữ được. Hãy thử lại.'],
+    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama', 'Percakapan ini diarsipkan', 'Percakapan ini sudah dihapus', 'Percakapan yang diarsipkan tidak muncul di bilah samping. Batalkan arsip untuk melanjutkan.', 'Percakapan ini tidak bisa dibuka lagi. Anda bisa menutup tab ini.', 'Batalkan arsip dan buka', 'Gagal membatalkan arsip. Coba lagi.'],
+    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก', 'แชทนี้ถูกเก็บถาวรแล้ว', 'แชทนี้ถูกลบแล้ว', 'แชทที่เก็บถาวรจะไม่แสดงในแถบด้านข้าง เลิกเก็บถาวรเพื่อคุยต่อ', 'เปิดแชทนี้ไม่ได้แล้ว ปิดแท็บนี้ได้เลย', 'เลิกเก็บถาวรและเปิด', 'เลิกเก็บถาวรไม่สำเร็จ ลองอีกครั้ง'],
   };
-  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack'];
+  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack', 'archivedTitle', 'deletedTitle', 'archivedNote', 'deletedNote', 'unarchive', 'unarchiveFailed'];
   // Titles stored by older versions for threads without a name; shown in the current language now.
   const OLD_UNTITLED = new Set(['未命名对话']);
   let str = {}, lang = '';
@@ -266,9 +267,9 @@
   }
   labels();
   // Follow a language change in the app's settings without a reload.
-  const langWatch = new MutationObserver(() => { if (localize()) { labels(); hideMenu(); render(); } });
+  const langWatch = new MutationObserver(() => { if (localize()) { labels(); hideMenu(); render(); if (web) fillGone(); } });
   langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  let spaced, background = '';
+  let spaced, background = '', observed = null;
   // Follows the main surface when the sidebar is dragged or toggled, without waiting for the next poll.
   const resized = new ResizeObserver(() => layout());
   function layout() {
@@ -308,18 +309,127 @@
     let header = conv.querySelector('[data-cx-region="topbar"]');
     while (header && header.parentElement !== conv) header = header.parentElement;
     if (header && slot.container.previousSibling !== header) conv.insertBefore(slot.container, header.nextSibling);
+    if (goneId) { if (observed !== conv) { observed = conv; resized.disconnect(); resized.observe(conv); } placeGone(); }
   }
   function go(id) {
     if (!id) return;
-    if (id === appActive && !pending) return;
+    if (id === goneId) return;
+    // Leaving a gone thread's page for the thread the app still shows underneath it.
+    if (id === appActive && !pending) { if (goneId) { hideGone(); active = id; render(); } return; }
     // Select the tab right away; the app's own navigation finishes a moment later.
     if (id !== active) { pending = { id, at: performance.now() }; active = id; render(); }
-    const row = web ? null : rowFor(id);
+    if (web) return webGo(id);
+    const row = rowFor(id);
     if (row) row.click(); else openThread(id);
+  }
+  // CodexHost Web: a tab can outlive its thread. An archived thread cannot be opened (CodexHost only
+  // shows a toast) and a deleted one opens an error bar, so the tab shows its own page instead: the
+  // duck, a 404, what happened, and for an archived thread a button that brings it back.
+  // The extension API has no archive state, so this asks the Web UI's own API, as the page does.
+  const gone = new Map();  // thread id -> 'archived' | 'deleted', learned when its tab was picked
+  let goneId = '', goneFrom = '', panel = null, sessionsAt = 0, sessionsReq = null;
+  // randomUUID needs a secure context; CodexHost reached over plain http on the LAN is not one.
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
+  async function rpc(method, args) {
+    const r = await fetch('api/' + method, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'client-request', rpcId: uuid(), method, payload: { args } }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const body = await r.json();
+    if (!body?.result?.ok) throw new Error(body?.result?.error?.message || 'failed');
+    return body.result.value;
+  }
+  // Two lists, with and without archived threads; a thread in neither is gone. Shared for a moment
+  // so that clicking through several tabs asks once.
+  function sessionLists() {
+    if (sessionsReq && performance.now() - sessionsAt < 3000) return sessionsReq;
+    sessionsAt = performance.now();
+    const ids = includeArchived => rpc('session/list', { _request: { includeArchived } })
+      .then(v => new Set((v?.items || []).map(i => i.sessionId)));
+    sessionsReq = Promise.all([ids(true), ids(false)]);
+    sessionsReq.catch(() => { sessionsReq = null; });
+    return sessionsReq;
+  }
+  async function threadState(id) {
+    try {
+      const [all, live] = await sessionLists();
+      // A remote thread ("web-remote:…") is not in this host's lists; leave it to the app.
+      if (live.has(id) || !all.size || id.includes(':')) return '';
+      return all.has(id) ? 'archived' : 'deleted';
+    } catch { return ''; }
+  }
+  async function webGo(id) {
+    if (goneId) hideGone();
+    // A thread with a sidebar row is alive; others (collapsed project, archived, deleted) are checked.
+    if (!webRows().has(id)) {
+      const state = await threadState(id);
+      if (disposed || (pending ? pending.id : active) !== id) return;
+      if (state) { gone.set(id, state); return showGone(id); }
+    }
+    gone.delete(id);
+    openThread(id);
+  }
+  const duck = '<svg class="rt-gone-duck" viewBox="70 120 884 800" aria-hidden="true"><g transform="translate(150 40) scale(.72)"><g stroke="#30363B" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path d="M590 200C585 182 572 170 556 160M596 200C596 182 604 168 616 158" fill="none"/><path d="M160 525C200 530 220 560 258 578C330 575 410 560 425 505C435 460 405 420 410 340C420 250 495 205 595 205C690 205 760 275 768 380L752 470C745 500 735 525 745 555C790 650 790 760 640 815C520 855 330 850 230 805C130 760 120 660 192 607C165 590 140 560 150 535Z" fill="#FCFCFC"/><path d="M764 380C812 385 860 402 885 430C852 458 805 470 756 465Z" fill="#FFB547"/><ellipse cx="667" cy="348" rx="13" ry="17" fill="#30363B" stroke="none"/><ellipse cx="640" cy="418" rx="25" ry="13" fill="#FFD5C2" stroke="none"/></g></g><g stroke="#30363B" stroke-width="22" stroke-linejoin="round"><path d="M90 690H934" stroke-linecap="round"/><path d="M110 690L140 610Q148 590 170 590H330Q352 590 360 610L390 690" fill="#E8F1FF"/><path d="M370 690L400 600Q408 578 432 578H640Q664 578 672 600L702 690" fill="#007AFF"/><path d="M682 690L712 610Q720 590 742 590H880Q902 590 910 610L934 690" fill="#E8F1FF"/><rect x="90" y="690" width="844" height="210" rx="34" fill="#fff"/></g><g fill="#E5E8ED"><rect x="150" y="750" width="420" height="26" rx="13"/><rect x="150" y="806" width="300" height="26" rx="13"/></g></svg>';
+  function showGone(id) {
+    goneId = id; goneFrom = appActive; active = id; pending = null;
+    if (!panel) {
+      panel = document.createElement('section'); panel.id = 'ruoyu-chat-tabs-gone';
+      panel.innerHTML = '<div class="rt-gone-card">' + duck + '<div class="rt-gone-code">404</div><h2></h2><p class="rt-gone-name"></p><p class="rt-gone-note"></p><div class="rt-gone-actions"></div></div>';
+      overlay?.container.append(panel);
+    }
+    fillGone(); render(); placeGone();
+  }
+  function fillGone() {
+    if (!panel || !goneId) return;
+    const state = gone.get(goneId), tab = tabs.find(t => t.id === goneId), archived = state === 'archived';
+    panel.dataset.state = state;
+    panel.querySelector('h2').textContent = archived ? str.archivedTitle : str.deletedTitle;
+    const name = panel.querySelector('.rt-gone-name'); name.textContent = tab?.title || ''; name.hidden = !tab?.title;
+    panel.querySelector('.rt-gone-note').textContent = archived ? str.archivedNote : str.deletedNote;
+    const actions = panel.querySelector('.rt-gone-actions'); actions.textContent = '';
+    const button = (label, cls, run) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
+      b.addEventListener('click', () => run(b)); actions.append(b); return b;
+    };
+    const id = goneId;
+    if (archived) button(str.unarchive, 'rt-gone-primary', b => unarchive(id, b));
+    button(str.close, archived ? 'rt-gone-secondary' : 'rt-gone-primary', () => close(id));
+  }
+  function hideGone() {
+    goneId = ''; goneFrom = '';
+    if (panel) { panel.remove(); panel = null; }
+  }
+  // The page covers the conversation column under the tab bar. It lives in our own overlay, so it
+  // follows the column's box instead of changing the app's elements.
+  function placeGone() {
+    if (!panel || !goneId) return;
+    const conv = document.querySelector('[data-cx-region="conversation"]');
+    if (!conv || bar.hidden) { panel.hidden = true; return; }
+    panel.hidden = false;
+    const r = conv.getBoundingClientRect(), top = Math.max(r.top, bar.getBoundingClientRect().bottom);
+    Object.assign(panel.style, { left: r.left + 'px', top: top + 'px', width: r.width + 'px', height: Math.max(0, r.bottom - top) + 'px' });
+  }
+  async function unarchive(id, b) {
+    b.disabled = true;
+    const note = panel?.querySelector('.rt-gone-note');
+    try { await rpc('workspace/unarchiveSession', { request: { sessionId: id, scope: 'single' } }); }
+    catch { b.disabled = false; if (note) note.textContent = str.unarchiveFailed; return; }
+    gone.delete(id); sessionsReq = null;
+    // The Web UI learns of the change from its workspace feed a moment later and refuses to open
+    // the thread until then: wait for its sidebar row, then open it.
+    const until = performance.now() + 4000;
+    while (!disposed && goneId === id && !webRows().has(id) && performance.now() < until) await new Promise(r => setTimeout(r, 150));
+    if (disposed || goneId !== id) return;
+    hideGone(); pending = { id, at: performance.now() }; openThread(id); render();
   }
   function close(id) {
     const at = tabs.findIndex(t => t.id === id); if (at < 0) return;
     suppressed = id; tabs.splice(at, 1); persist();
+    if (id === goneId) hideGone();
     if (id === active) { active = ''; pending = null; if (tabs.length) go(tabs[Math.min(at, tabs.length - 1)].id); else newChat(); }
     render(); layout();
   }
@@ -327,6 +437,7 @@
   function closeOthers(keep, gone) {
     const ids = new Set(gone.map(t => t.id)); if (!ids.size) return;
     tabs = tabs.filter(t => !ids.has(t.id)); persist();
+    if (ids.has(goneId)) hideGone();
     if (ids.has(active)) { suppressed = active; active = ''; pending = null; go(keep); }
     render(); layout();
   }
@@ -366,6 +477,8 @@
       const status = tab.status || '';
       if (n.dot.hidden === !!status) n.dot.hidden = !status;
       if ((n.dot.dataset.state || '') !== status) { if (status) n.dot.dataset.state = status; else delete n.dot.dataset.state; }
+      const isGone = gone.has(tab.id);
+      if (n.item.classList.contains('rt-gone') !== isGone) n.item.classList.toggle('rt-gone', isGone);
       if (n.item.classList.contains('rt-active') !== on) {
         n.item.classList.toggle('rt-active', on);
         n.open.setAttribute('aria-selected', String(on));
@@ -479,7 +592,9 @@
     const current = session && ID.test(session.id) ? session.id : '', blank = !!session?.isBlank;
     appActive = current;
     if (pending && (pending.id === appActive || performance.now() - pending.at > 1500)) pending = null;
-    const id = pending ? pending.id : appActive;
+    let id = pending ? pending.id : appActive;
+    // The page of a gone thread stays up until the app itself moves (the sidebar, a new chat).
+    if (goneId) { if (appActive !== goneFrom || !tabs.some(t => t.id === goneId)) hideGone(); else id = goneId; }
     active = id; if (appActive !== suppressed) suppressed = '';
     const draft = tabs.find(t => t.draft);
     if (draft && draft.id !== current) {
@@ -490,6 +605,7 @@
     lastActive = current;
     for (const t of tabs) {
       if (t.draft) { t.status = ''; continue; }
+      if (rows.has(t.id) && gone.delete(t.id) && t.id === goneId) { hideGone(); id = active = appActive; }
       const info = webInfo(t.id, rows, session); if (!info) continue;
       t.title = info.title || t.title; if (AGENT.test(info.agent)) t.agent = info.agent;
       t.status = info.status;
@@ -545,6 +661,10 @@
     unsubscribe.push(() => placed.disconnect());
   } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page','data-sidebar-indicator']});
   window.addEventListener('resize',layout,opts);
+  // Picking a thread in the sidebar leaves a gone thread's page, even the thread already shown under it.
+  if (web) document.addEventListener('click', e => {
+    if (goneId && e.target.closest?.('[data-cx-region="sidebar"] [data-row-key]')) { hideGone(); active = appActive; render(); schedule(); }
+  }, { capture: true, signal: abort.signal });
   window.addEventListener('popstate',schedule,opts);
   list.addEventListener('click', e => {
     const item = e.target.closest('.rt-item'); if (!item) return;
@@ -851,11 +971,29 @@
   }, { passive: false, signal: abort.signal });
   // Avoid rebinding the app's default Cmd+W: closing a tab has an explicit control.
   // Cmd+1-8 pick a position, Cmd+9 the last tab, as in browsers.
-  document.addEventListener('keydown', e => {
-    if (bar.hidden || e.isComposing || e.altKey || e.ctrlKey || !e.metaKey || e.shiftKey || !/^[1-9]$/.test(e.key)) return;
-    const tab = e.key === '9' ? tabs[tabs.length - 1] : tabs[Number(e.key) - 1];
-    if (tab) { e.preventDefault(); e.stopImmediatePropagation(); go(tab.id); }
-  },{capture:true,signal:abort.signal});
+  // The app's own dialogs and menus get the keys first: CodexHost's settings, where shortcuts are
+  // recorded, and any modal or open menu. The tab menu is ours and does not count.
+  const MODAL = '[role="dialog"][aria-modal="true"], [role="menu"], [data-menu-popup], [data-shortcut-modal]';
+  function appModalOpen() {
+    for (const el of document.querySelectorAll(MODAL)) {
+      if (el === menu || menu.contains(el) || bar.contains(el)) continue;
+      if (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length) return true;
+    }
+    return false;
+  }
+  function tabKey(e) {
+    if (bar.hidden || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || !e.metaKey || e.shiftKey) return;
+    // e.code, not e.key: keyboard layouts that put symbols on the digit row still switch tabs.
+    const digit = /^Digit([1-9])$/.exec(e.code)?.[1] || (/^[1-9]$/.test(e.key) ? e.key : ''); if (!digit) return;
+    if (appModalOpen()) return;
+    const tab = digit === '9' ? tabs[tabs.length - 1] : tabs[Number(digit) - 1];
+    if (tab) { e.preventDefault(); if (!web) e.stopImmediatePropagation(); go(tab.id); }
+  }
+  // CodexHost (Web UI and its desktop app) has a configurable shortcut registry and a native menu
+  // bar. Listen after it, in the bubble phase on window, and leave every key it took (or a shortcut
+  // being recorded) alone. The Codex desktop app binds nothing to ⌘1–⌘9 that we must yield to.
+  if (web) window.addEventListener('keydown', tabKey, opts);
+  else document.addEventListener('keydown', tabKey, { capture: true, signal: abort.signal });
   list.addEventListener('keydown', e => {
     const buttons = Array.from(list.querySelectorAll('.rt-open'));
     const i = buttons.indexOf(document.activeElement); if (i < 0) return;
@@ -879,7 +1017,7 @@
     observer.disconnect(); langWatch.disconnect(); resized.disconnect(); abort.abort();
     for (const stop of unsubscribe) try { stop(); } catch {}
     unmark(document.documentElement, 'dragging'); unmark(spaced, 'space');
-    bar.remove(); menu.remove(); ghost.remove(); style?.remove(); slot?.dispose(); overlay?.dispose();
+    hideGone(); bar.remove(); menu.remove(); ghost.remove(); style?.remove(); slot?.dispose(); overlay?.dispose();
     if (window.__ruoyuTabs === instance) delete window.__ruoyuTabs;
   }
   const instance = { host: ext ? 'codexhost' : web ? 'codexhost-web' : 'injector', dispose };

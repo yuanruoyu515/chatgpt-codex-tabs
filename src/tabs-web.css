@@ -45,3 +45,5 @@
 #ruoyu-chat-tabs-gone .rt-gone-secondary:hover{background:var(--dsw-alias-interactive-bg-hover-accent,#26314824)}
 @keyframes rt-gone-in{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){#ruoyu-chat-tabs-gone .rt-gone-card{animation:none}#ruoyu-chat-tabs-gone button{transition:none}}
+/* CodexHost's floating summary island (changes, subagents) sits at the top of the conversation column: move it below the tab bar. */
+[data-cx-region="conversation"]:has(>.rt-web-slot>#ruoyu-chat-tabs:not([hidden])) [data-floating-summary-island]{margin-top:38px!important}

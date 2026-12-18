@@ -101,9 +101,10 @@ python3 doctor.py; echo "exit=$?"
 
 `src/renderer.js` relies on these selectors. Check them in the running app before editing anything:
 
-- Sidebar rows: `[data-app-action-sidebar-thread-row]`, with `-id` (`local:<uuid>`), `-title`, `-active`, `-host-id`
+- Sidebar rows: `[data-app-action-sidebar-thread-row]`, with `-id` (`local:<uuid>` or `local:client-new-thread:<uuid>`), `-title`, `-active`, `-host-id`, and `data-sidebar-archive-thread-id` (the real `<uuid>` once created)
 - Layout: `[data-app-shell-main-surface]`, `[data-app-shell-main-titlebar]`, `[data-app-shell-main-content-layout]`
-- Navigation: `window.electronBridge.sendMessageFromView({type: 'open-in-main-window', path})`; **Open in new window** sends `{type: 'open-in-new-window', path: '/local/<id>'}` (not for `client-new-thread:` ids)
+- Navigation: `window.postMessage({type: 'navigate-to-route', path}, location.origin)` (CodexHost extension tries `api.navigate.openThread(id)` first); **Open in new window** sends `{type: 'open-in-new-window', path: '/local/<id>'}` (not for `client-new-thread:` ids)
+- Active route (when sidebar is hidden): Desktop's tab router keeps `location.pathname` at `/index.html`, so `pagePath()` walks `__reactFiber$` on the visible `[data-app-shell-active-page="true"]` or main surface to read React Router's `LocationContext` (`navigationType` + `location.pathname`) for active-tab tracking and hiding on `/settings`
 - Context menu: right-clicking a tab opens the tab bar's own menu (`#ruoyu-chat-tabs-menu`). Hovering its Thread options… item (对话选项… in Chinese) dispatches a `contextmenu` event on the sidebar row, which opens the app's native thread menu at the event's coordinates. It opens on hover, not click: right after a real mouse click, macOS places the native menu under the pointer and ignores the coordinates
 - Thread state: the row's `data-sidebar-indicator` (`working`, `input`, `approval`, `error`, `unread`, absent when idle); the tab shows a spinner, orange, red or blue dot. Older app versions without it: `[data-loading-indicator]` inside a row means running
 - Thread ids: `local:<uuid>`, or `local:client-new-thread:<uuid>` for threads started in this session

@@ -125,22 +125,55 @@
   function stored({ id, title, agent }) { return agent ? { id, title, agent } : { id, title }; }
   function visible(el) { return el && !el.closest('[data-app-shell-active-page="false"], [inert]') && el.getBoundingClientRect().width > 0; }
   function isLocal(r) { return ['', 'local'].includes(r.getAttribute(attr + 'host-id') || ''); }
-  function rowId(r) { return (r.getAttribute(attr + 'id') || '').replace(/^local:/, ''); }
+  // Threads created in this session keep "local:client-new-thread:<uuid>" on data-app-action-sidebar-thread-id,
+  // while data-sidebar-archive-thread-id (and CodexHost's observeRows) already carry the real conversation id.
+  const REAL_ID = /^[\w-]{1,100}$/;
+  const archiveAttr = 'data-sidebar-archive-thread-id', extRowIds = new WeakMap(), clientToReal = new Map();
+  function rawRowId(r) { return (r.getAttribute(attr + 'id') || '').replace(/^local:/, ''); }
+  function rowId(r) {
+    const archive = r.getAttribute(archiveAttr) || '';
+    if (REAL_ID.test(archive)) return archive;
+    const extId = extRowIds.get(r) || '';
+    if (REAL_ID.test(extId)) return extId;
+    return rawRowId(r);
+  }
   function sidebarRows() { return document.querySelectorAll(`[${attr}row]`); }
   // A visible local row for this thread, or (with anyRow) a hidden one, e.g. in a collapsed sidebar.
   function rowFor(id, anyRow = false) {
     let fallback = null;
     for (const r of sidebarRows()) {
-      if (rowId(r) !== id || !isLocal(r)) continue;
+      if (!isLocal(r) || (rowId(r) !== id && rawRowId(r) !== id)) continue;
       if (visible(r)) return r;
       fallback ??= r;
     }
     return anyRow ? fallback : null;
   }
-  function routeId() {
+  // Desktop's tab router keeps window.location at /index.html; when the sidebar is hidden
+  // or unmounted, read the active page's LocationContext so the selected tab stays in sync.
+  function pagePath() {
+    const roots = [
+      ...document.querySelectorAll('[data-app-shell-active-page="true"]'),
+      ...document.querySelectorAll('[data-app-shell-main-surface], main'),
+    ];
+    for (const el of roots) {
+      if (!visible(el)) continue;
+      const fiberKey = Object.keys(el).find(k => k.startsWith('__reactFiber$'));
+      let f = fiberKey ? el[fiberKey] : null;
+      for (let i = 0; f && i < 200; i++, f = f.return) {
+        const v = f.memoizedProps?.value;
+        if ((v?.navigationType === 'POP' || v?.navigationType === 'PUSH' || v?.navigationType === 'REPLACE')
+          && typeof v.location?.pathname === 'string') return v.location.pathname;
+      }
+    }
+    return '';
+  }
+  function routeId(page = pagePath()) {
     const url = new URL(location.href);
     const path = url.searchParams.get('initialRoute') || url.pathname;
-    return /^\/local\/([\w-]+)(?:[/?#]|$)/.exec(path)?.[1] || '';
+    const match = /^\/local\/((?:client-new-thread:)?[\w-]+)(?:[/?#]|$)/.exec(path)
+      || /^\/local\/((?:client-new-thread:)?[\w-]+)(?:[/?#]|$)/.exec(page);
+    const id = match?.[1] || '';
+    return id ? clientToReal.get(id) || id : '';
   }
   // Agent logos come from codexhost: each sidebar row carries a span[data-codexhost-sidebar-agent-icon].
   // Logos are cached per agent so a tab keeps its logo while its sidebar row is hidden or collapsed.
@@ -258,7 +291,12 @@
   if (web) { overlay = web.dom.mount(document.body); overlay?.container.append(menu, ghost); }
   else { dom.mount(bar, document.body); dom.mount(menu, document.body); dom.mount(ghost, document.body); }
   function newChat() {
-    if (!web) return navigate('/');
+    if (!web) {
+      pending = null; active = ''; appActive = ''; render();
+      navigate('/');
+      setTimeout(() => { if (!disposed) schedule(); }, 120);
+      return;
+    }
     // The Web UI's own "new chat" button; it sits in the conversation header at every width.
     const button = document.querySelector('[data-cx-region="topbar"] [data-phone-new-session]')
       || document.querySelector('[data-phone-new-session]');
@@ -334,7 +372,7 @@
     const surface = groupSurface();
     const target = surface || body || main, rect = target?.getBoundingClientRect();
     // If the app layout cannot be identified, fail closed instead of covering the composer.
-    const hide = !rect || /(?:\/|^)settings(?:\/|$)/.test(location.href) || !tabs.length;
+    const hide = !rect || /(?:\/|^)settings(?:\/|$)/.test(location.href) || /(?:\/|^)settings(?:\/|$)/.test(pagePath()) || !tabs.length;
     if (bar.hidden !== hide) bar.hidden = hide;
     if (hide) { unmark(spaced, 'space'); spaced = null; resized.disconnect(); return; }
     if (spaced !== target) { unmark(spaced, 'space'); spaced = target; resized.disconnect(); resized.observe(target); }
@@ -388,7 +426,7 @@
     // clicked, so a thread whose row is hidden (a collapsed project) is opened by that row too.
     if (isGroup(id)) return groupRow(id)?.click();
     const row = rowFor(id) || (groupSurface() && rowFor(id, true));
-    if (row) row.click(); else openThread(id);
+    if (row) row.click(); else { openThread(id); setTimeout(() => { if (!disposed) schedule(); }, 120); }
   }
   // CodexHost Web: a tab can outlive its thread. An archived thread cannot be opened (CodexHost only
   // shows a toast) and a deleted one opens an error bar, so the tab shows its own page instead: the
@@ -590,16 +628,45 @@
     clearTimeout(timer); timer = 0;
     if (drag?.moved) return;  // endDrag() refreshes once the tab is dropped
     if (web) return webRefresh();
-    const byId = new Map(); let selected = null;
+    const byId = new Map(), byRaw = new Map(); let selected = null, hiddenSelected = null;
     for (const r of sidebarRows()) {
       if (!isLocal(r)) continue;
-      const id = rowId(r);
-      if (!selected && r.getAttribute(attr + 'active') === 'true' && visible(r)) { selected = r; byId.set(id, r); }
-      else if (!byId.has(id)) byId.set(id, r);
+      const id = rowId(r), raw = rawRowId(r);
+      if (r.getAttribute(attr + 'active') === 'true') {
+        if (!selected && visible(r)) { selected = r; byId.set(id, r); }
+        else if (!hiddenSelected && !r.closest('[data-app-shell-active-page="false"]')) hiddenSelected = r;
+      }
+      if (!byId.has(id)) byId.set(id, r);
+      if (raw && raw !== id) {
+        if (!byRaw.has(raw)) byRaw.set(raw, r);
+        if (raw.startsWith(CLIENT) && REAL_ID.test(id)) clientToReal.set(raw, id);
+      }
+    }
+    // Upgrade client-new-thread: tabs as soon as their row exposes the real conversation id.
+    for (let i = 0; i < tabs.length; i++) {
+      const t = tabs[i];
+      if (!t.id.startsWith(CLIENT)) continue;
+      const row = byRaw.get(t.id);
+      const real = row ? rowId(row) : clientToReal.get(t.id) || '';
+      const old = t.id;
+      if (!real || real === old || !REAL_ID.test(real)) continue;
+      const existing = tabs.find(x => x.id === real);
+      if (existing) {
+        if (!existing.title) existing.title = t.title;
+        if (!existing.agent) existing.agent = t.agent;
+        tabs.splice(i--, 1);
+      } else t.id = real;
+      if (pending?.id === old) pending.id = real;
+      if (active === old) active = real;
+      if (scrolledTo === old) scrolledTo = real;
+      if (suppressed === old) suppressed = real;
     }
     watchGroups();
     // An open group chat covers the thread the app still has selected underneath.
-    appActive = openGroup() || (selected && rowId(selected)) || routeId();
+    // Without a visible selected row, prefer the active page's route over a collapsed row's possibly stale active mark.
+    const page = pagePath(), fromRoute = routeId(page);
+    const activeRow = selected || (!page && !fromRoute ? hiddenSelected : null);
+    appActive = openGroup() || (selected && rowId(selected)) || fromRoute || (!page && hiddenSelected ? rowId(hiddenSelected) : '');
     if (pending && (pending.id === appActive || performance.now() - pending.at > 1500)) pending = null;
     const id = pending ? pending.id : appActive;
     // Keep a just-closed tab suppressed until the app itself has left it: the optimistic
@@ -618,8 +685,9 @@
       t.status = deskStatus(row);
     }
     if (id && id !== suppressed && ID.test(id) && !tabs.some(t => t.id === id)) {
-      const agent = isGroup(id) ? '' : agentOf(selected);
-      const title = isGroup(id) ? groups.get(id)?.title || '' : selected?.getAttribute(attr+'title') || '';
+      const row = activeRow || byId.get(id);
+      const agent = isGroup(id) ? '' : agentOf(row);
+      const title = isGroup(id) ? groups.get(id)?.title || '' : row?.getAttribute(attr+'title') || '';
       tabs.push(agent ? { id, title, agent } : { id, title });
       if (tabs.length > MAX_TABS) tabs.shift();
     }
@@ -767,7 +835,20 @@
     });
     placed.observe(document.body, { childList: true, subtree: true });
     unsubscribe.push(() => placed.disconnect());
-  } else observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title','data-app-shell-active-page','data-sidebar-indicator']});
+  } else {
+    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title',archiveAttr,'data-app-shell-active-page','data-sidebar-indicator']});
+    if (ext?.sidebar?.observeRows) {
+      unsubscribe.push(ext.sidebar.observeRows(rows => {
+        if (disposed) return;
+        for (const r of rows) {
+          if (!r.isLocal || !r.threadId || !REAL_ID.test(r.threadId)) continue;
+          extRowIds.set(r.element, r.threadId);
+          if (r.draftId) clientToReal.set(r.draftId, r.threadId);
+        }
+        schedule();
+      }));
+    }
+  }
   window.addEventListener('resize',layout,opts);
   // Picking a thread in the sidebar leaves a gone thread's page, even the thread already shown under it.
   if (web) document.addEventListener('click', e => {

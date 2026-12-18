@@ -13,8 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 LOG = ROOT / 'inject.log'
 APP_EXE = re.compile(r'^/Applications/(?:ChatGPT|Codex)[^/]*\.app/Contents/MacOS/\S+')
 PORT = re.compile(r'--remote-debugging-port=(\d+)')
-# The page navigates through the app's own "open in main window" message; no main-process patch needed.
-BRIDGE = "(p)=>window.electronBridge?.sendMessageFromView?.({type:'open-in-main-window',path:p})"
+# The page navigates through the app's own route message; no main-process patch needed.
+BRIDGE = "(p)=>window.postMessage({type:'navigate-to-route',path:p},location.origin&&location.origin!=='null'?location.origin:'*')"
 
 def log(msg):
     try:

@@ -88,6 +88,8 @@ Hover **Thread options…** and the sidebar's own menu opens next to it, while t
 
 The bar sits under the conversation header and follows the app's colors. Its tab menu adds **Open in new window**, and **Thread options…** opens CodexHost's own thread menu: pin, move to a section, rename, fork, copy the link, archive, delete.
 
+Subthreads (delegations and context handoffs) group under their main thread. Their tabs show only while you're in that thread or one of its subthreads, and the group starts collapsed: the main thread's tab shows how many there are, with a dot when one is running, waiting or done. Click the count to expand them; expanding or collapsing the parent in the sidebar does the same. Closing the main thread's tab closes its subthread tabs, and dragging it moves the whole group.
+
 <p align="center">
   <img alt="The tab bar in CodexHost's app, with a tab's right-click menu: close tab, close other tabs, close tabs to the right, open in new window" src="assets/web-menu-cutout.png" width="760">
 </p>

@@ -29,6 +29,23 @@
 #ruoyu-chat-tabs .rt-close{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;color:var(--rt-muted);opacity:0;transition:opacity .15s,background-color .15s}
 #ruoyu-chat-tabs .rt-item:hover .rt-close,#ruoyu-chat-tabs .rt-active .rt-close,#ruoyu-chat-tabs .rt-close:focus-visible{opacity:1}
 #ruoyu-chat-tabs .rt-close:hover{background:var(--rt-hover);color:var(--rt-fg)}
+/* Subthread groups. A main thread's tab carries a count of its subthread tabs; while its group is on screen and expanded they follow it, drawn as one band. */
+#ruoyu-chat-tabs{--rt-band:color-mix(in srgb,var(--rt-fg) 5%,transparent)}
+#ruoyu-chat-tabs .rt-item.rt-band:not(.rt-lifted){background:var(--rt-band)}
+#ruoyu-chat-tabs .rt-item.rt-band:not(.rt-child){border-start-end-radius:0;border-end-end-radius:0}
+#ruoyu-chat-tabs .rt-item.rt-child{flex-basis:170px;min-width:72px;margin-inline-start:-2px;border-radius:0}
+#ruoyu-chat-tabs .rt-item.rt-child.rt-band-end{border-start-end-radius:var(--radius-md,10px);border-end-end-radius:var(--radius-md,10px)}
+#ruoyu-chat-tabs .rt-item.rt-band:is(:hover,.rt-active):not(.rt-lifted){background:linear-gradient(var(--rt-hover),var(--rt-hover)),var(--rt-band)}
+#ruoyu-chat-tabs .rt-child .rt-open::before{content:'';flex:none;align-self:center;width:7px;height:9px;transform:translateY(-4px);border:solid currentColor;border-width:0 0 2px 2px;border-end-start-radius:2px;opacity:.4}
+#ruoyu-chat-tabs .rt-item:has(>.rt-kids:not([hidden])){min-width:108px}
+#ruoyu-chat-tabs .rt-kids{flex:none;display:inline-flex;align-items:center;gap:3px;height:18px;margin-inline-start:4px;padding:0 4px 0 6px;border-radius:9px;background:color-mix(in srgb,var(--rt-fg) 8%,transparent);color:var(--rt-muted);font-size:11px;line-height:18px;font-variant-numeric:tabular-nums;transition:background-color .15s,color .15s}
+#ruoyu-chat-tabs .rt-kids[hidden]{display:none}
+#ruoyu-chat-tabs .rt-kids:hover{background:color-mix(in srgb,var(--rt-fg) 14%,transparent);color:var(--rt-fg)}
+#ruoyu-chat-tabs .rt-kids .rt-chev{transition:transform .15s var(--rt-ease)}
+#ruoyu-chat-tabs .rt-kids[aria-expanded=true] .rt-chev{transform:rotate(180deg)}
+#ruoyu-chat-tabs .rt-kids .rt-dot{width:5px;height:5px}
+#ruoyu-chat-tabs .rt-kids .rt-dot[data-state=running]{width:9px;height:9px;border-width:1.3px}
+#ruoyu-chat-tabs.rt-reordering .rt-item.rt-band:not(.rt-lifted):not(.rt-active){background:var(--rt-band)}
 #ruoyu-chat-tabs .rt-add{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-md,10px);color:var(--rt-muted);transition:background-color .15s,color .15s}
 #ruoyu-chat-tabs .rt-add:hover{background:var(--rt-hover);color:var(--rt-fg)}
 #ruoyu-chat-tabs-menu{position:fixed;z-index:1000;min-width:180px;padding:5px;box-sizing:border-box;border-radius:12px;border:1px solid var(--rt-line);background:var(--rt-bg,Canvas);color:var(--rt-fg);box-shadow:0 8px 28px rgb(0 0 0/.16);font:430 13px/18px var(--font-sans,-apple-system,BlinkMacSystemFont,sans-serif);user-select:none;-webkit-app-region:no-drag}
@@ -47,4 +64,4 @@
 [data-cx-chatgpt-codex-tabs-dragging],[data-cx-chatgpt-codex-tabs-dragging] *{-webkit-app-region:no-drag!important}
 [data-cx-chatgpt-codex-tabs-space]{padding-top:40px!important;box-sizing:border-box!important}
 @media(prefers-reduced-motion:reduce){#ruoyu-chat-tabs *{transition:none!important}#ruoyu-chat-tabs .rt-dot[data-state=running]{animation:none;border-right-color:currentColor}}
-@media(forced-colors:active){#ruoyu-chat-tabs .rt-active{outline:1px solid Highlight}}
+@media(forced-colors:active){#ruoyu-chat-tabs .rt-active{outline:1px solid Highlight}#ruoyu-chat-tabs .rt-kids{border:1px solid ButtonText}#ruoyu-chat-tabs .rt-item.rt-band{outline:1px dashed GrayText;outline-offset:-1px}}

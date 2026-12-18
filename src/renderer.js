@@ -70,29 +70,246 @@
   // UI strings follow the app's own language: it sets <html lang> from the language chosen in
   // its settings. Languages without a table here fall back to English.
   // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack,
-  // archivedTitle, deletedTitle, archivedNote, deletedNote, unarchive, unarchiveFailed, groupOptions, groupDeleted.
+  // archivedTitle, deletedTitle, archivedNote, deletedNote, unarchive, unarchiveFailed, groupOptions, groupDeleted,
+  // closeAll, closeGroup, subsShow, subsHide, subOf. {n} and {t} are filled in by fmt().
   const STRINGS = {
-    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window', 'This thread was archived', 'This thread was deleted', 'Archived threads stay out of the sidebar. Unarchive it to pick up where you left off.', 'It can’t be opened anymore. You can close this tab.', 'Unarchive and open', 'Couldn’t unarchive it. Try again.', 'Group chat options…', 'This group chat was deleted'],
-    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口', '这个对话已归档', '这个对话已被删除', '归档的对话不会出现在侧栏里。取消归档就能接着聊。', '它已经打不开了，可以关掉这个标签。', '取消归档并打开', '取消归档没成功，再试一次。', '群聊选项…', '这个群聊已被删除'],
-    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗', '這個對話已歸檔', '這個對話已被刪除', '歸檔的對話不會出現在側邊欄。取消歸檔就能接著聊。', '它已經打不開了，可以關掉這個分頁。', '取消歸檔並開啟', '取消歸檔沒有成功，請再試一次。', '群聊選項…', '這個群聊已被刪除'],
-    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す', 'このスレッドはアーカイブされています', 'このスレッドは削除されました', 'アーカイブしたスレッドはサイドバーに表示されません。アーカイブを解除すると続きから再開できます。', 'もう開けません。このタブは閉じてかまいません。', 'アーカイブを解除して開く', 'アーカイブを解除できませんでした。もう一度お試しください。', 'グループチャットのオプション…', 'このグループチャットは削除されました'],
-    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기', '보관된 스레드입니다', '삭제된 스레드입니다', '보관된 스레드는 사이드바에 표시되지 않습니다. 보관을 해제하면 이어서 대화할 수 있습니다.', '더 이상 열 수 없습니다. 이 탭은 닫아도 됩니다.', '보관 해제 후 열기', '보관을 해제하지 못했습니다. 다시 시도해 주세요.', '그룹 채팅 옵션…', '삭제된 그룹 채팅입니다'],
-    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal', 'Esta conversación está archivada', 'Esta conversación se eliminó', 'Las conversaciones archivadas no aparecen en la barra lateral. Desarchívala para seguir donde la dejaste.', 'Ya no se puede abrir. Puedes cerrar esta pestaña.', 'Desarchivar y abrir', 'No se pudo desarchivar. Inténtalo de nuevo.', 'Opciones del chat grupal…', 'Este chat grupal se eliminó'],
-    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale', 'Cette conversation est archivée', 'Cette conversation a été supprimée', 'Les conversations archivées n’apparaissent plus dans la barre latérale. Désarchivez-la pour reprendre là où vous en étiez.', 'Elle ne peut plus être ouverte. Vous pouvez fermer cet onglet.', 'Désarchiver et ouvrir', 'Impossible de la désarchiver. Réessayez.', 'Options du chat de groupe…', 'Ce chat de groupe a été supprimé'],
-    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster', 'Dieser Thread ist archiviert', 'Dieser Thread wurde gelöscht', 'Archivierte Threads erscheinen nicht in der Seitenleiste. Hol ihn aus dem Archiv, um weiterzumachen.', 'Er lässt sich nicht mehr öffnen. Du kannst diesen Tab schließen.', 'Aus dem Archiv holen und öffnen', 'Das hat nicht geklappt. Versuch es noch einmal.', 'Gruppenchat-Optionen…', 'Dieser Gruppenchat wurde gelöscht'],
-    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale', 'Questa conversazione è archiviata', 'Questa conversazione è stata eliminata', 'Le conversazioni archiviate non compaiono nella barra laterale. Ripristinala per riprendere da dove eri rimasto.', 'Non si può più aprire. Puoi chiudere questa scheda.', 'Ripristina e apri', 'Ripristino non riuscito. Riprova.', 'Opzioni chat di gruppo…', 'Questa chat di gruppo è stata eliminata'],
-    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal', 'Esta conversa está arquivada', 'Esta conversa foi excluída', 'Conversas arquivadas não aparecem na barra lateral. Desarquive para continuar de onde parou.', 'Ela não pode mais ser aberta. Você pode fechar esta aba.', 'Desarquivar e abrir', 'Não foi possível desarquivar. Tente de novo.', 'Opções do chat em grupo…', 'Este chat em grupo foi excluído'],
-    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal', 'Esta conversa está arquivada', 'Esta conversa foi eliminada', 'As conversas arquivadas não aparecem na barra lateral. Desarquive-a para continuar onde parou.', 'Já não pode ser aberta. Pode fechar este separador.', 'Desarquivar e abrir', 'Não foi possível desarquivar. Tente novamente.', 'Opções do chat de grupo…', 'Este chat de grupo foi eliminado'],
-    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster', 'Dit gesprek is gearchiveerd', 'Dit gesprek is verwijderd', 'Gearchiveerde gesprekken staan niet in de zijbalk. Haal het uit het archief om verder te gaan.', 'Het kan niet meer worden geopend. Je kunt dit tabblad sluiten.', 'Uit archief halen en openen', 'Dat lukte niet. Probeer het opnieuw.', 'Groepschatopties…', 'Deze groepschat is verwijderd'],
-    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna', 'Ten wątek jest zarchiwizowany', 'Ten wątek został usunięty', 'Zarchiwizowane wątki nie pojawiają się na pasku bocznym. Przywróć go z archiwum, aby kontynuować.', 'Nie można go już otworzyć. Możesz zamknąć tę kartę.', 'Przywróć i otwórz', 'Nie udało się przywrócić. Spróbuj ponownie.', 'Opcje czatu grupowego…', 'Ten czat grupowy został usunięty'],
-    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно', 'Этот чат в архиве', 'Этот чат удалён', 'Архивные чаты не показываются на боковой панели. Верните его из архива, чтобы продолжить.', 'Его больше нельзя открыть. Эту вкладку можно закрыть.', 'Вернуть из архива и открыть', 'Не получилось вернуть из архива. Попробуйте ещё раз.', 'Параметры группового чата…', 'Этот групповой чат удалён'],
-    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно', 'Цей чат в архіві', 'Цей чат видалено', 'Архівні чати не показуються на бічній панелі. Поверніть його з архіву, щоб продовжити.', 'Його більше не можна відкрити. Цю вкладку можна закрити.', 'Повернути з архіву й відкрити', 'Не вдалося повернути з архіву. Спробуйте ще раз.', 'Параметри групового чату…', 'Цей груповий чат видалено'],
-    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı', 'Bu sohbet arşivlendi', 'Bu sohbet silindi', 'Arşivlenen sohbetler kenar çubuğunda görünmez. Kaldığın yerden devam etmek için arşivden çıkar.', 'Artık açılamıyor. Bu sekmeyi kapatabilirsin.', 'Arşivden çıkar ve aç', 'Arşivden çıkarılamadı. Tekrar dene.', 'Grup sohbeti seçenekleri…', 'Bu grup sohbeti silindi'],
-    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính', 'Cuộc trò chuyện này đã được lưu trữ', 'Cuộc trò chuyện này đã bị xóa', 'Cuộc trò chuyện đã lưu trữ không hiện trong thanh bên. Bỏ lưu trữ để tiếp tục.', 'Không thể mở nữa. Bạn có thể đóng thẻ này.', 'Bỏ lưu trữ và mở', 'Không bỏ lưu trữ được. Hãy thử lại.', 'Tùy chọn trò chuyện nhóm…', 'Cuộc trò chuyện nhóm này đã bị xóa'],
-    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama', 'Percakapan ini diarsipkan', 'Percakapan ini sudah dihapus', 'Percakapan yang diarsipkan tidak muncul di bilah samping. Batalkan arsip untuk melanjutkan.', 'Percakapan ini tidak bisa dibuka lagi. Anda bisa menutup tab ini.', 'Batalkan arsip dan buka', 'Gagal membatalkan arsip. Coba lagi.', 'Opsi obrolan grup…', 'Obrolan grup ini sudah dihapus'],
-    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก', 'แชทนี้ถูกเก็บถาวรแล้ว', 'แชทนี้ถูกลบแล้ว', 'แชทที่เก็บถาวรจะไม่แสดงในแถบด้านข้าง เลิกเก็บถาวรเพื่อคุยต่อ', 'เปิดแชทนี้ไม่ได้แล้ว ปิดแท็บนี้ได้เลย', 'เลิกเก็บถาวรและเปิด', 'เลิกเก็บถาวรไม่สำเร็จ ลองอีกครั้ง', 'ตัวเลือกแชทกลุ่ม…', 'แชทกลุ่มนี้ถูกลบแล้ว'],
+    en: ['Open threads', 'New chat', 'Close tab (the thread is kept)', 'Close tab: ', 'Untitled thread', 'Close tab', 'Close other tabs', 'Close tabs to the right', 'Thread options…', 'Not in the sidebar', 'Open in new window', 'Move back to main window', 'This thread was archived', 'This thread was deleted', 'Archived threads stay out of the sidebar. Unarchive it to pick up where you left off.', 'It can’t be opened anymore. You can close this tab.', 'Unarchive and open', 'Couldn’t unarchive it. Try again.', 'Group chat options…', 'This group chat was deleted', 'Close all tabs', 'Close tab and its subthreads', 'Show subthreads ({n})', 'Hide subthreads ({n})', 'Subthread of {t}'],
+    'zh-CN': ['打开的对话', '新建对话', '关闭标签（不会删除对话）', '关闭标签：', '未命名对话', '关闭标签', '关闭其他标签', '关闭右侧标签', '对话选项…', '侧栏里没有这个对话', '在新窗口中打开', '放回主窗口', '这个对话已归档', '这个对话已被删除', '归档的对话不会出现在侧栏里。取消归档就能接着聊。', '它已经打不开了，可以关掉这个标签。', '取消归档并打开', '取消归档没成功，再试一次。', '群聊选项…', '这个群聊已被删除', '关闭所有标签', '关闭标签及其子对话', '展开子对话（{n}）', '收起子对话（{n}）', '{t} 的子对话'],
+    'zh-TW': ['已開啟的對話', '新增對話', '關閉分頁（不會刪除對話）', '關閉分頁：', '未命名對話', '關閉分頁', '關閉其他分頁', '關閉右側分頁', '對話選項…', '側邊欄裡沒有這個對話', '在新視窗中開啟', '放回主視窗', '這個對話已歸檔', '這個對話已被刪除', '歸檔的對話不會出現在側邊欄。取消歸檔就能接著聊。', '它已經打不開了，可以關掉這個分頁。', '取消歸檔並開啟', '取消歸檔沒有成功，請再試一次。', '群聊選項…', '這個群聊已被刪除', '關閉所有分頁', '關閉分頁及其子對話', '展開子對話（{n}）', '收合子對話（{n}）', '{t} 的子對話'],
+    ja: ['開いているスレッド', '新しいチャット', 'タブを閉じる（スレッドは削除されません）', 'タブを閉じる：', '無題のスレッド', 'タブを閉じる', '他のタブを閉じる', '右側のタブを閉じる', 'スレッドのオプション…', 'サイドバーにありません', '新しいウインドウで開く', 'メインウインドウに戻す', 'このスレッドはアーカイブされています', 'このスレッドは削除されました', 'アーカイブしたスレッドはサイドバーに表示されません。アーカイブを解除すると続きから再開できます。', 'もう開けません。このタブは閉じてかまいません。', 'アーカイブを解除して開く', 'アーカイブを解除できませんでした。もう一度お試しください。', 'グループチャットのオプション…', 'このグループチャットは削除されました', 'すべてのタブを閉じる', 'タブとサブスレッドを閉じる', 'サブスレッドを表示（{n}）', 'サブスレッドを隠す（{n}）', '{t} のサブスレッド'],
+    ko: ['열린 스레드', '새 채팅', '탭 닫기(스레드는 삭제되지 않음)', '탭 닫기: ', '제목 없는 스레드', '탭 닫기', '다른 탭 닫기', '오른쪽 탭 닫기', '스레드 옵션…', '사이드바에 없음', '새 창에서 열기', '메인 창으로 되돌리기', '보관된 스레드입니다', '삭제된 스레드입니다', '보관된 스레드는 사이드바에 표시되지 않습니다. 보관을 해제하면 이어서 대화할 수 있습니다.', '더 이상 열 수 없습니다. 이 탭은 닫아도 됩니다.', '보관 해제 후 열기', '보관을 해제하지 못했습니다. 다시 시도해 주세요.', '그룹 채팅 옵션…', '삭제된 그룹 채팅입니다', '모든 탭 닫기', '탭과 하위 스레드 닫기', '하위 스레드 보기({n})', '하위 스레드 숨기기({n})', '{t}의 하위 스레드'],
+    es: ['Conversaciones abiertas', 'Nuevo chat', 'Cerrar pestaña (la conversación no se elimina)', 'Cerrar pestaña: ', 'Conversación sin título', 'Cerrar pestaña', 'Cerrar las demás pestañas', 'Cerrar pestañas a la derecha', 'Opciones de la conversación…', 'No está en la barra lateral', 'Abrir en una ventana nueva', 'Devolver a la ventana principal', 'Esta conversación está archivada', 'Esta conversación se eliminó', 'Las conversaciones archivadas no aparecen en la barra lateral. Desarchívala para seguir donde la dejaste.', 'Ya no se puede abrir. Puedes cerrar esta pestaña.', 'Desarchivar y abrir', 'No se pudo desarchivar. Inténtalo de nuevo.', 'Opciones del chat grupal…', 'Este chat grupal se eliminó', 'Cerrar todas las pestañas', 'Cerrar la pestaña y sus subconversaciones', 'Mostrar subconversaciones ({n})', 'Ocultar subconversaciones ({n})', 'Subconversación de {t}'],
+    fr: ['Conversations ouvertes', 'Nouveau chat', 'Fermer l’onglet (la conversation est conservée)', 'Fermer l’onglet : ', 'Conversation sans titre', 'Fermer l’onglet', 'Fermer les autres onglets', 'Fermer les onglets à droite', 'Options de la conversation…', 'Absente de la barre latérale', 'Ouvrir dans une nouvelle fenêtre', 'Remettre dans la fenêtre principale', 'Cette conversation est archivée', 'Cette conversation a été supprimée', 'Les conversations archivées n’apparaissent plus dans la barre latérale. Désarchivez-la pour reprendre là où vous en étiez.', 'Elle ne peut plus être ouverte. Vous pouvez fermer cet onglet.', 'Désarchiver et ouvrir', 'Impossible de la désarchiver. Réessayez.', 'Options du chat de groupe…', 'Ce chat de groupe a été supprimé', 'Fermer tous les onglets', 'Fermer l’onglet et ses sous-conversations', 'Afficher les sous-conversations ({n})', 'Masquer les sous-conversations ({n})', 'Sous-conversation de {t}'],
+    de: ['Geöffnete Threads', 'Neuer Chat', 'Tab schließen (Thread bleibt erhalten)', 'Tab schließen: ', 'Unbenannter Thread', 'Tab schließen', 'Andere Tabs schließen', 'Tabs rechts schließen', 'Thread-Optionen…', 'Nicht in der Seitenleiste', 'In neuem Fenster öffnen', 'Zurück ins Hauptfenster', 'Dieser Thread ist archiviert', 'Dieser Thread wurde gelöscht', 'Archivierte Threads erscheinen nicht in der Seitenleiste. Hol ihn aus dem Archiv, um weiterzumachen.', 'Er lässt sich nicht mehr öffnen. Du kannst diesen Tab schließen.', 'Aus dem Archiv holen und öffnen', 'Das hat nicht geklappt. Versuch es noch einmal.', 'Gruppenchat-Optionen…', 'Dieser Gruppenchat wurde gelöscht', 'Alle Tabs schließen', 'Tab und seine Unter-Threads schließen', 'Unter-Threads anzeigen ({n})', 'Unter-Threads ausblenden ({n})', 'Unter-Thread von {t}'],
+    it: ['Conversazioni aperte', 'Nuova chat', 'Chiudi scheda (la conversazione resta)', 'Chiudi scheda: ', 'Conversazione senza titolo', 'Chiudi scheda', 'Chiudi le altre schede', 'Chiudi le schede a destra', 'Opzioni conversazione…', 'Non presente nella barra laterale', 'Apri in una nuova finestra', 'Riporta nella finestra principale', 'Questa conversazione è archiviata', 'Questa conversazione è stata eliminata', 'Le conversazioni archiviate non compaiono nella barra laterale. Ripristinala per riprendere da dove eri rimasto.', 'Non si può più aprire. Puoi chiudere questa scheda.', 'Ripristina e apri', 'Ripristino non riuscito. Riprova.', 'Opzioni chat di gruppo…', 'Questa chat di gruppo è stata eliminata', 'Chiudi tutte le schede', 'Chiudi la scheda e le sue sottoconversazioni', 'Mostra sottoconversazioni ({n})', 'Nascondi sottoconversazioni ({n})', 'Sottoconversazione di {t}'],
+    pt: ['Conversas abertas', 'Novo chat', 'Fechar aba (a conversa não é excluída)', 'Fechar aba: ', 'Conversa sem título', 'Fechar aba', 'Fechar outras abas', 'Fechar abas à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir em nova janela', 'Voltar para a janela principal', 'Esta conversa está arquivada', 'Esta conversa foi excluída', 'Conversas arquivadas não aparecem na barra lateral. Desarquive para continuar de onde parou.', 'Ela não pode mais ser aberta. Você pode fechar esta aba.', 'Desarquivar e abrir', 'Não foi possível desarquivar. Tente de novo.', 'Opções do chat em grupo…', 'Este chat em grupo foi excluído', 'Fechar todas as abas', 'Fechar aba e suas subconversas', 'Mostrar subconversas ({n})', 'Ocultar subconversas ({n})', 'Subconversa de {t}'],
+    'pt-PT': ['Conversas abertas', 'Novo chat', 'Fechar separador (a conversa não é eliminada)', 'Fechar separador: ', 'Conversa sem título', 'Fechar separador', 'Fechar os outros separadores', 'Fechar separadores à direita', 'Opções da conversa…', 'Não está na barra lateral', 'Abrir numa nova janela', 'Voltar à janela principal', 'Esta conversa está arquivada', 'Esta conversa foi eliminada', 'As conversas arquivadas não aparecem na barra lateral. Desarquive-a para continuar onde parou.', 'Já não pode ser aberta. Pode fechar este separador.', 'Desarquivar e abrir', 'Não foi possível desarquivar. Tente novamente.', 'Opções do chat de grupo…', 'Este chat de grupo foi eliminado', 'Fechar todos os separadores', 'Fechar separador e as suas subconversas', 'Mostrar subconversas ({n})', 'Ocultar subconversas ({n})', 'Subconversa de {t}'],
+    nl: ['Geopende gesprekken', 'Nieuwe chat', 'Tabblad sluiten (gesprek blijft bewaard)', 'Tabblad sluiten: ', 'Naamloos gesprek', 'Tabblad sluiten', 'Andere tabbladen sluiten', 'Tabbladen rechts sluiten', 'Gespreksopties…', 'Niet in de zijbalk', 'Openen in nieuw venster', 'Terug naar hoofdvenster', 'Dit gesprek is gearchiveerd', 'Dit gesprek is verwijderd', 'Gearchiveerde gesprekken staan niet in de zijbalk. Haal het uit het archief om verder te gaan.', 'Het kan niet meer worden geopend. Je kunt dit tabblad sluiten.', 'Uit archief halen en openen', 'Dat lukte niet. Probeer het opnieuw.', 'Groepschatopties…', 'Deze groepschat is verwijderd', 'Alle tabbladen sluiten', 'Tabblad en subgesprekken sluiten', 'Subgesprekken tonen ({n})', 'Subgesprekken verbergen ({n})', 'Subgesprek van {t}'],
+    pl: ['Otwarte wątki', 'Nowy czat', 'Zamknij kartę (wątek pozostaje)', 'Zamknij kartę: ', 'Wątek bez tytułu', 'Zamknij kartę', 'Zamknij pozostałe karty', 'Zamknij karty po prawej', 'Opcje wątku…', 'Brak na pasku bocznym', 'Otwórz w nowym oknie', 'Przenieś do głównego okna', 'Ten wątek jest zarchiwizowany', 'Ten wątek został usunięty', 'Zarchiwizowane wątki nie pojawiają się na pasku bocznym. Przywróć go z archiwum, aby kontynuować.', 'Nie można go już otworzyć. Możesz zamknąć tę kartę.', 'Przywróć i otwórz', 'Nie udało się przywrócić. Spróbuj ponownie.', 'Opcje czatu grupowego…', 'Ten czat grupowy został usunięty', 'Zamknij wszystkie karty', 'Zamknij kartę i jej podwątki', 'Pokaż podwątki ({n})', 'Ukryj podwątki ({n})', 'Podwątek: {t}'],
+    ru: ['Открытые чаты', 'Новый чат', 'Закрыть вкладку (чат не удаляется)', 'Закрыть вкладку: ', 'Чат без названия', 'Закрыть вкладку', 'Закрыть другие вкладки', 'Закрыть вкладки справа', 'Параметры чата…', 'Нет на боковой панели', 'Открыть в новом окне', 'Вернуть в главное окно', 'Этот чат в архиве', 'Этот чат удалён', 'Архивные чаты не показываются на боковой панели. Верните его из архива, чтобы продолжить.', 'Его больше нельзя открыть. Эту вкладку можно закрыть.', 'Вернуть из архива и открыть', 'Не получилось вернуть из архива. Попробуйте ещё раз.', 'Параметры группового чата…', 'Этот групповой чат удалён', 'Закрыть все вкладки', 'Закрыть вкладку и её подчаты', 'Показать подчаты ({n})', 'Скрыть подчаты ({n})', 'Подчат: {t}'],
+    uk: ['Відкриті чати', 'Новий чат', 'Закрити вкладку (чат не видаляється)', 'Закрити вкладку: ', 'Чат без назви', 'Закрити вкладку', 'Закрити інші вкладки', 'Закрити вкладки праворуч', 'Параметри чату…', 'Немає на бічній панелі', 'Відкрити в новому вікні', 'Повернути в головне вікно', 'Цей чат в архіві', 'Цей чат видалено', 'Архівні чати не показуються на бічній панелі. Поверніть його з архіву, щоб продовжити.', 'Його більше не можна відкрити. Цю вкладку можна закрити.', 'Повернути з архіву й відкрити', 'Не вдалося повернути з архіву. Спробуйте ще раз.', 'Параметри групового чату…', 'Цей груповий чат видалено', 'Закрити всі вкладки', 'Закрити вкладку та її підчати', 'Показати підчати ({n})', 'Сховати підчати ({n})', 'Підчат: {t}'],
+    tr: ['Açık sohbetler', 'Yeni sohbet', 'Sekmeyi kapat (sohbet silinmez)', 'Sekmeyi kapat: ', 'Adsız sohbet', 'Sekmeyi kapat', 'Diğer sekmeleri kapat', 'Sağdaki sekmeleri kapat', 'Sohbet seçenekleri…', 'Kenar çubuğunda yok', 'Yeni pencerede aç', 'Ana pencereye geri taşı', 'Bu sohbet arşivlendi', 'Bu sohbet silindi', 'Arşivlenen sohbetler kenar çubuğunda görünmez. Kaldığın yerden devam etmek için arşivden çıkar.', 'Artık açılamıyor. Bu sekmeyi kapatabilirsin.', 'Arşivden çıkar ve aç', 'Arşivden çıkarılamadı. Tekrar dene.', 'Grup sohbeti seçenekleri…', 'Bu grup sohbeti silindi', 'Tüm sekmeleri kapat', 'Sekmeyi ve alt sohbetlerini kapat', 'Alt sohbetleri göster ({n})', 'Alt sohbetleri gizle ({n})', '{t} alt sohbeti'],
+    vi: ['Cuộc trò chuyện đang mở', 'Cuộc trò chuyện mới', 'Đóng thẻ (không xóa cuộc trò chuyện)', 'Đóng thẻ: ', 'Cuộc trò chuyện chưa đặt tên', 'Đóng thẻ', 'Đóng các thẻ khác', 'Đóng các thẻ bên phải', 'Tùy chọn cuộc trò chuyện…', 'Không có trong thanh bên', 'Mở trong cửa sổ mới', 'Đưa về cửa sổ chính', 'Cuộc trò chuyện này đã được lưu trữ', 'Cuộc trò chuyện này đã bị xóa', 'Cuộc trò chuyện đã lưu trữ không hiện trong thanh bên. Bỏ lưu trữ để tiếp tục.', 'Không thể mở nữa. Bạn có thể đóng thẻ này.', 'Bỏ lưu trữ và mở', 'Không bỏ lưu trữ được. Hãy thử lại.', 'Tùy chọn trò chuyện nhóm…', 'Cuộc trò chuyện nhóm này đã bị xóa', 'Đóng tất cả các thẻ', 'Đóng thẻ và các cuộc trò chuyện con', 'Hiện cuộc trò chuyện con ({n})', 'Ẩn cuộc trò chuyện con ({n})', 'Cuộc trò chuyện con của {t}'],
+    id: ['Percakapan terbuka', 'Chat baru', 'Tutup tab (percakapan tidak dihapus)', 'Tutup tab: ', 'Percakapan tanpa judul', 'Tutup tab', 'Tutup tab lain', 'Tutup tab di sebelah kanan', 'Opsi percakapan…', 'Tidak ada di bilah samping', 'Buka di jendela baru', 'Kembalikan ke jendela utama', 'Percakapan ini diarsipkan', 'Percakapan ini sudah dihapus', 'Percakapan yang diarsipkan tidak muncul di bilah samping. Batalkan arsip untuk melanjutkan.', 'Percakapan ini tidak bisa dibuka lagi. Anda bisa menutup tab ini.', 'Batalkan arsip dan buka', 'Gagal membatalkan arsip. Coba lagi.', 'Opsi obrolan grup…', 'Obrolan grup ini sudah dihapus', 'Tutup semua tab', 'Tutup tab beserta subpercakapannya', 'Tampilkan subpercakapan ({n})', 'Sembunyikan subpercakapan ({n})', 'Subpercakapan dari {t}'],
+    th: ['แชทที่เปิดอยู่', 'แชทใหม่', 'ปิดแท็บ (แชทจะไม่ถูกลบ)', 'ปิดแท็บ: ', 'แชทที่ไม่มีชื่อ', 'ปิดแท็บ', 'ปิดแท็บอื่น', 'ปิดแท็บทางขวา', 'ตัวเลือกแชท…', 'ไม่อยู่ในแถบด้านข้าง', 'เปิดในหน้าต่างใหม่', 'ย้ายกลับไปหน้าต่างหลัก', 'แชทนี้ถูกเก็บถาวรแล้ว', 'แชทนี้ถูกลบแล้ว', 'แชทที่เก็บถาวรจะไม่แสดงในแถบด้านข้าง เลิกเก็บถาวรเพื่อคุยต่อ', 'เปิดแชทนี้ไม่ได้แล้ว ปิดแท็บนี้ได้เลย', 'เลิกเก็บถาวรและเปิด', 'เลิกเก็บถาวรไม่สำเร็จ ลองอีกครั้ง', 'ตัวเลือกแชทกลุ่ม…', 'แชทกลุ่มนี้ถูกลบแล้ว', 'ปิดแท็บทั้งหมด', 'ปิดแท็บและแชทย่อย', 'แสดงแชทย่อย ({n})', 'ซ่อนแชทย่อย ({n})', 'แชทย่อยของ {t}'],
   };
-  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack', 'archivedTitle', 'deletedTitle', 'archivedNote', 'deletedNote', 'unarchive', 'unarchiveFailed', 'groupOptions', 'groupDeleted'];
+  const KEYS = ['bar', 'add', 'closeTip', 'closeLabel', 'untitled', 'close', 'closeOthers', 'closeRight', 'options', 'noRow', 'newWindow', 'moveBack', 'archivedTitle', 'deletedTitle', 'archivedNote', 'deletedNote', 'unarchive', 'unarchiveFailed', 'groupOptions', 'groupDeleted',
+    'closeAll', 'closeGroup', 'subsShow', 'subsHide', 'subOf'];
+  const fmt = (s, vars) => s.replace(/\{(\w)\}/g, (m, k) => vars[k] ?? m);
+  // A thread started in this session keeps a client-side id ("client-new-thread:<uuid>") on its row.
+  // CodexHost Web ids can also carry a prefix such as "web-remote:".
+  // A CodexHost group chat gets the id "group:<roomId>".
+  const ID = web ? /^[\w.:-]{1,256}$/ : /^(?:client-new-thread:|group:)?[\w-]{1,100}$/, CLIENT = 'client-new-thread:';
+  const AGENT = /^[\w.-]{1,64}$/;
+  // A thread id that can take part in parent and child relations: not a group chat.
+  const isThread = x => typeof x === 'string' && ID.test(x) && !x.startsWith('group:');
+
+  // ---- Subthreads ----
+  // A thread opened from another one (a delegation, a context handoff, a fork: whatever the host
+  // reports as its parent) is a subthread. Its tab joins the group of its main thread, the topmost
+  // known ancestor. The main thread's tab leads the group and is always shown; the other tabs of a
+  // group show only while one of its threads is on screen and the group is expanded (it starts
+  // collapsed). The thread on screen and its ancestors always show, so opening a subthread from the
+  // sidebar puts it straight into its group. `lineage` maps a thread id to its parent's id.
+  // These helpers only take and return values, so tests/ can run them without a page.
+  const MAX_DEPTH = 32;
+  // When a thread is listed twice, or a group sums up its hidden tabs, the more urgent state wins.
+  const RANK = { '': 0, done: 1, running: 2, error: 3, waiting: 4 };
+  const urgent = (a, b) => (RANK[b] || 0) > (RANK[a] || 0) ? b : a;
+  // Ancestors, nearest first. A thread caught in a cycle of parents counts as a main thread.
+  function ancestors(id, lineage) {
+    const out = [], seen = new Set([id]);
+    for (let p = lineage.get(id); p; p = lineage.get(p)) {
+      if (seen.has(p) || out.length >= MAX_DEPTH) return [];
+      seen.add(p); out.push(p);
+    }
+    return out;
+  }
+  function rootOf(id, lineage) { const a = ancestors(id, lineage); return a.length ? a[a.length - 1] : id; }
+  function groupsOf(tabs, lineage) {
+    const groups = new Map();
+    for (const t of tabs) { const r = rootOf(t.id, lineage); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(t); }
+    return groups;
+  }
+  // Each group's tabs together, main thread first; groups keep the order of their first tab.
+  function arrange(tabs, lineage) {
+    const out = [];
+    for (const [root, members] of groupsOf(tabs, lineage)) {
+      const head = members.find(t => t.id === root);
+      if (head) out.push(head);
+      for (const t of members) if (t !== head) out.push(t);
+    }
+    return out;
+  }
+  // A subthread tab whose main thread has no tab gets one, made by `make` (null: leave it out).
+  function addHeads(tabs, lineage, make) {
+    const ids = new Set(tabs.map(t => t.id)), out = [];
+    for (const t of tabs) {
+      const root = rootOf(t.id, lineage);
+      if (root !== t.id && !ids.has(root)) { const head = make(root); if (head) { ids.add(root); out.push(head); } }
+      out.push(t);
+    }
+    return out;
+  }
+  // Over the limit, drop the oldest tab that no other tab hangs from, outside the group on screen if possible.
+  function trimTabs(tabs, lineage, active, max) {
+    tabs = tabs.slice();
+    const here = active ? rootOf(active, lineage) : null;
+    while (tabs.length > max) {
+      const parents = new Set(tabs.flatMap(t => ancestors(t.id, lineage)));
+      const leaf = t => !parents.has(t.id) && t.id !== active;
+      let at = tabs.findIndex(t => leaf(t) && rootOf(t.id, lineage) !== here);
+      if (at < 0) at = tabs.findIndex(leaf);
+      if (at < 0) break;
+      tabs.splice(at, 1);
+    }
+    return tabs;
+  }
+  // What the bar shows, in order. Every group's lead tab (its main thread; the first tab if the main
+  // thread has none) carries the number of its other tabs and the most urgent state among the hidden
+  // ones. `isOpen(root)`: the group was expanded.
+  function shown(tabs, lineage, active, isOpen) {
+    const here = active ? rootOf(active, lineage) : null;
+    const chain = new Set(active ? [active, ...ancestors(active, lineage)] : []);
+    const out = [];
+    for (const [root, members] of groupsOf(tabs, lineage)) {
+      const lead = members.find(t => t.id === root) || members[0];
+      const rest = members.filter(t => t !== lead), wanted = root === here && !!isOpen(root);
+      const visible = rest.filter(t => wanted || (root === here && chain.has(t.id)));
+      // Expanded as far as the screen goes: also when every subthread tab shows anyway (the one on
+      // screen and its ancestors are all there is), so the badge never offers to show nothing more.
+      const open = root === here && rest.length > 0 && (wanted || visible.length === rest.length);
+      const summary = rest.filter(t => !visible.includes(t)).reduce((s, t) => urgent(s, t.status || ''), '');
+      out.push({ id: lead.id, tab: lead, root, head: true, depth: 0, kids: rest.length, open, summary, parent: '' });
+      for (const t of visible) out.push({ id: t.id, tab: t, root, head: false, depth: ancestors(t.id, lineage).length,
+        kids: 0, open, summary: '', parent: lineage.get(t.id) || '' });
+    }
+    return out;
+  }
+  // Collapsing the group on screen hides nothing when all its subthread tabs are the one on screen
+  // and its ancestors.
+  function collapseLeavesAll(tabs, lineage, active, root) {
+    const list = shown(tabs, lineage, active, () => false), lead = list.find(e => e.head && e.root === root);
+    return !!lead && lead.kids > 0 && list.filter(e => !e.head && e.root === root).length === lead.kids;
+  }
+  // What a press on a group's badge does. Group not on screen: open its main thread, expanded.
+  // On screen and collapsed: expand. On screen and expanded (or showing everything anyway):
+  // collapse, and go back to the main thread when collapsing would hide nothing otherwise.
+  function toggleAction(tabs, lineage, active, isOpen, id) {
+    const root = rootOf(id, lineage);
+    if (!active || rootOf(active, lineage) !== root) return { expand: true, go: id };
+    const lead = shown(tabs, lineage, active, isOpen).find(e => e.head && e.root === root);
+    if (!lead?.open) return { expand: true, go: '' };
+    return { expand: false, go: collapseLeavesAll(tabs, lineage, active, root) ? lead.id : '' };
+  }
+  // A drag's neighbour gap, taken inside the units it can swap with: inside a group the subthread
+  // tabs sit closer together than the group sits to the next tab.
+  function unitGap(units, from, lo, hi) {
+    const u = units[from], next = from < hi ? units[from + 1] : null, prev = from > lo ? units[from - 1] : null;
+    return next ? next.left - u.left - u.width : prev ? u.left - prev.left - prev.width : 0;
+  }
+  // The tabs a close action takes. A tab always goes with the tabs that hang from it, so closing a
+  // main thread's tab closes its group. `order`: the tabs as shown, for "to the right".
+  function closing(tabs, lineage, id, kind, order) {
+    const all = tabs.map(t => t.id);
+    const under = x => all.filter(y => y === x || ancestors(y, lineage).includes(x));
+    if (kind === 'all') return new Set(all);
+    if (kind === 'close') return new Set(under(id));
+    if (kind === 'others') { const keep = new Set([...under(id), ...ancestors(id, lineage)]); return new Set(all.filter(y => !keep.has(y))); }
+    if (kind === 'right') { const at = order.indexOf(id); return new Set(at < 0 ? [] : order.slice(at + 1).flatMap(under)); }
+    return new Set();
+  }
+  // After the selected tab closes: a neighbour in its own group (right, then left), else any neighbour.
+  function pickNext(order, removed, from, lineage) {
+    const at = order.indexOf(from), root = rootOf(from, lineage);
+    const right = at < 0 ? order : order.slice(at + 1), left = order.slice(0, Math.max(at, 0)).reverse();
+    const ok = x => !removed.has(x), mine = x => ok(x) && rootOf(x, lineage) === root;
+    return right.find(mine) || left.find(mine) || right.find(ok) || left.find(ok) || '';
+  }
+  // Dragging a lead tab moves its whole group among the groups; a subthread tab moves among the
+  // shown subthread tabs of its group only. Units are lists of tab ids that move together.
+  function dragPlan(entries, id) {
+    const at = entries.findIndex(e => e.id === id), e = entries[at];
+    if (!e) return null;
+    if (e.head) {
+      const units = [];
+      for (const x of entries) { if (x.head) units.push([x.id]); else units[units.length - 1].push(x.id); }
+      return { kind: 'group', units, from: units.findIndex(u => u[0] === id), lo: 0, hi: units.length - 1 };
+    }
+    const lo = entries.findIndex(x => !x.head && x.root === e.root);
+    let hi = lo; while (entries[hi + 1] && !entries[hi + 1].head && entries[hi + 1].root === e.root) hi++;
+    return { kind: 'member', units: entries.map(x => [x.id]), from: at, lo, hi };
+  }
+  // The tab list after a drop of unit `plan.from` at unit index `to`.
+  function applyDrop(tabs, lineage, plan, to) {
+    if (!plan || to === plan.from) return tabs;
+    const units = plan.units.slice(), [moved] = units.splice(plan.from, 1); units.splice(to, 0, moved);
+    const groups = groupsOf(arrange(tabs, lineage), lineage);
+    if (plan.kind === 'group') {
+      const order = [...new Set([...units.map(u => rootOf(u[0], lineage)), ...groups.keys()])];
+      return order.flatMap(r => groups.get(r) || []);
+    }
+    const now = units.slice(plan.lo, plan.hi + 1).flat(), moving = new Set(now);
+    const byId = new Map(tabs.map(t => [t.id, t]));
+    let k = 0;
+    return [...groups.values()].flat().map(t => moving.has(t.id) ? byId.get(now[k++]) : t);
+  }
+  // The sidebar's own expand or collapse of a main thread wins when it changes; the bar's toggle
+  // wins until then, so the two never fight. The first state seen for a main thread is only a
+  // baseline: groups start collapsed (or as saved), whatever the sidebar shows on load. Only main
+  // threads in `tracked` (those with a tab) take a change; others just update their baseline.
+  // `side`: root -> expanded in the sidebar; `seen`: last sidebar states. Returns whether
+  // `expanded` changed.
+  function followSidebar(expanded, seen, side, tracked) {
+    let changed = false;
+    for (const [root, open] of side) {
+      const before = seen.get(root); seen.set(root, open);
+      if (before === undefined || before === open || (tracked && !tracked.has(root))) continue;
+      if (expanded[root] !== open) { expanded[root] = open; changed = true; }
+    }
+    return changed;
+  }
+  // CodexHost Web sidebar row: data-row-key "session:<id>" (in a project) or "recent:<id>", with
+  // data-thread-parent on a child row, data-thread-depth, and aria-expanded on a row with children.
+  function rowFacts(key, parent, depth, expanded) {
+    return { parent: isThread(parent) ? parent : '', top: key.startsWith('session:') && !parent && depth === '0',
+      open: expanded === 'true' ? true : expanded === 'false' ? false : undefined };
+  }
+  // Who is whose parent, strongest source last: what the tabs remember (saved with them), what the
+  // sidebar showed earlier in this session, CodexHost's thread tree (context handoffs, then
+  // delegations), and the sidebar rows on screen now. A row shown at the top level of a project
+  // overrides what was only remembered.
+  function lineageFrom(rows, tree, tabs, learned) {
+    const m = new Map();
+    for (const t of tabs) if (isThread(t.id) && isThread(t.parent)) m.set(t.id, t.parent);
+    for (const [c, p] of learned) m.set(c, p);
+    for (const [id, r] of rows) if (r.top) m.delete(id);
+    if (tree) {
+      for (const [c, h] of Object.entries(tree.handoffs || {})) if (isThread(c) && isThread(h?.sourceThreadId)) m.set(c, h.sourceThreadId);
+      for (const [c, p] of Object.entries(tree.parents || {})) if (isThread(c) && isThread(p)) m.set(c, p);
+    }
+    for (const [id, r] of rows) if (isThread(id) && r.parent) m.set(id, r.parent);
+    for (const [c, p] of m) if (c === p) m.delete(c);
+    return m;
+  }
+  function learn(learned, rows) { for (const [id, r] of rows) { if (r.parent) learned.set(id, r.parent); else if (r.top) learned.delete(id); } }
+  // Saved tabs: id, title, and the agent and parent when known.
+  function stored({ id, title, agent, parent }) {
+    const t = { id, title };
+    if (agent) t.agent = agent;
+    if (isThread(id) && isThread(parent) && parent !== id) t.parent = parent;
+    return t;
+  }
+  function valid(t) { return t && typeof t.id === 'string' && ID.test(t.id) && typeof t.title === 'string' && (t.agent === undefined || AGENT.test(t.agent)); }
+  function restoreGroups(raw) {
+    const out = {};
+    try { for (const [k, v] of Object.entries(JSON.parse(raw || '{}') || {})) if (isThread(k) && typeof v === 'boolean') out[k] = v; } catch {}
+    return out;
+  }
+  // ⌘1–⌘8 pick a shown tab by position, ⌘9 the last one.
+  function shortcutTarget(entries, digit) { return (digit === '9' ? entries[entries.length - 1] : entries[Number(digit) - 1])?.id || ''; }
+  if (options?.test) return { STRINGS, KEYS, fmt, ancestors, rootOf, arrange, addHeads, trimTabs, shown, closing, pickNext,
+    dragPlan, applyDrop, followSidebar, toggleAction, collapseLeavesAll, unitGap, rowFacts, lineageFrom, learn, stored, valid, restoreGroups, shortcutTarget, urgent };
   // Titles stored by older versions for threads without a name; shown in the current language now.
   const OLD_UNTITLED = new Set(['未命名对话']);
   let str = {}, lang = '';
@@ -108,21 +325,24 @@
   }
   localize();
   if (web && isPoppedOut()) return windowMode();
-  // A thread started in this session keeps a client-side id ("client-new-thread:<uuid>") on its row.
-  // CodexHost Web ids can also carry a prefix such as "web-remote:".
-  // A CodexHost group chat gets the id "group:<roomId>".
-  const ID = web ? /^[\w.:-]{1,256}$/ : /^(?:client-new-thread:|group:)?[\w-]{1,100}$/, CLIENT = 'client-new-thread:';
   const abort = new AbortController();
   const opts = { signal: abort.signal };
   // active: the tab shown as selected. appActive: what the app itself reports.
   // pending: a tab the user just picked, shown as selected before the app catches up.
+  // suppressed: tabs just closed; the app's thread is not added back while it is one of them (or in
+  // the group of one), until the app has moved on.
   let tabs = [], active = '', appActive = '', pending = null, scrolledTo = '';
-  let disposed = false, timer = 0, suppressed = '', saved = '';
-  const AGENT = /^[\w.-]{1,64}$/;
+  let disposed = false, timer = 0, saved = '', savedGroups = '';
+  const suppressed = new Set();
   try { tabs = JSON.parse(store.getItem(key) || '[]').filter(valid).slice(-MAX_TABS).map(stored); } catch {}
   for (const tab of tabs) if (OLD_UNTITLED.has(tab.title)) tab.title = '';
-  function valid(t) { return t && typeof t.id === 'string' && ID.test(t.id) && typeof t.title === 'string' && (t.agent === undefined || AGENT.test(t.agent)); }
-  function stored({ id, title, agent }) { return agent ? { id, title, agent } : { id, title }; }
+  // Subthread groups: lineage (thread -> parent), what the sidebar taught us this session, which
+  // groups are expanded (saved per main thread; absent means collapsed), and what the bar shows.
+  const groupKey = key + ':groups', learned = new Map(), sideSeen = new Map();
+  const expanded = restoreGroups(store.getItem(groupKey));
+  let lineage = lineageFrom(new Map(), null, tabs, learned), entries = [];
+  function blocked(id) { return !!id && (suppressed.has(id) || (suppressed.size > 0 && suppressed.has(rootOf(id, lineage)))); }
+  function release() { if (!blocked(appActive)) suppressed.clear(); }
   function visible(el) { return el && !el.closest('[data-app-shell-active-page="false"], [inert]') && el.getBoundingClientRect().width > 0; }
   function isLocal(r) { return ['', 'local'].includes(r.getAttribute(attr + 'host-id') || ''); }
   // Threads created in this session keep "local:client-new-thread:<uuid>" on data-app-action-sidebar-thread-id,
@@ -269,10 +489,36 @@
     return span;
   }
   // A draft (CodexHost Web's new chat before its first message) has a tab but is never saved.
-  function persist() { try { const value = JSON.stringify(tabs.filter(t => !t.draft).map(stored)); if (value !== saved) { store.setItem(key, value); saved = value; } } catch {} }
+  function persist() {
+    try { const value = JSON.stringify(tabs.filter(t => !t.draft).map(stored)); if (value !== saved) { store.setItem(key, value); saved = value; } } catch {}
+    // Expand states are kept for main threads that still have a tab.
+    const roots = new Set(tabs.map(t => rootOf(t.id, lineage)));
+    for (const r of Object.keys(expanded)) if (!roots.has(r)) delete expanded[r];
+    try { const value = JSON.stringify(expanded); if (value !== savedGroups) { store.setItem(groupKey, value); savedGroups = value; } } catch {}
+  }
+  // After the tab list or the lineage changed: every tab records its parent, a subthread tab gets
+  // its main thread's tab (`make`), groups sit together, and the oldest tabs go over the limit.
+  function regroup(make) {
+    for (const t of tabs) { const p = t.draft ? '' : lineage.get(t.id); if (p) t.parent = p; else delete t.parent; }
+    tabs = arrange(addHeads(tabs, lineage, r => blocked(r) || !isThread(r) ? null : make(r)), lineage);
+    if (tabs.length > MAX_TABS) tabs = trimTabs(tabs, lineage, active, MAX_TABS);
+  }
+  // Show or hide a group's subthread tabs. A group that is not on screen opens its main thread too.
+  function toggleGroup(id) {
+    const root = rootOf(id, lineage), act = toggleAction(tabs, lineage, active || appActive, r => expanded[r] === true, id);
+    expanded[root] = act.expand;
+    persist();
+    if (act.go) go(act.go);
+    render();
+    if (expanded[root]) {
+      const last = entries.filter(e => e.root === root).at(-1);
+      reveal(nodes.get(last?.id)?.item); reveal(nodes.get(id)?.item);
+    }
+  }
   const icon = {
     close: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
-    plus: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    plus: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    chevron: '<svg class="rt-chev" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M3 1.5 5.5 4 3 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   const style = css ? Object.assign(document.createElement('style'), { textContent: css }) : null;
   const bar = document.createElement('nav');
@@ -418,7 +664,8 @@
     if (!id) return;
     if (id === goneId) return;
     // Leaving a gone thread's page for the thread the app still shows underneath it.
-    if (id === appActive && !pending) { if (goneId) { hideGone(); active = id; render(); } return; }
+    // Also after a close left nothing selected while the app still shows this thread.
+    if (id === appActive && !pending) { if (goneId) hideGone(); if (active !== id) { active = id; render(); } return; }
     // Select the tab right away; the app's own navigation finishes a moment later.
     if (id !== active) { pending = { id, at: performance.now() }; active = id; render(); }
     if (web) return webGo(id);
@@ -548,22 +795,24 @@
     if (disposed || goneId !== id) return;
     hideGone(); pending = { id, at: performance.now() }; openThread(id); render();
   }
-  function close(id) {
-    const at = tabs.findIndex(t => t.id === id); if (at < 0) return;
-    suppressed = id; tabs.splice(at, 1); persist();
-    if (id === goneId) hideGone();
-    if (id === active) { active = ''; pending = null; if (tabs.length) go(tabs[Math.min(at, tabs.length - 1)].id); else newChat(); }
-    render(); layout();
-  }
-  // Close several tabs at once; if the selected one goes, `keep` becomes the selection.
-  function closeOthers(keep, gone) {
-    const ids = new Set(gone.map(t => t.id)); if (!ids.size) return;
+  // Closing a tab closes the tabs that hang from it (a main thread's tab: its whole group).
+  function close(id) { if (tabs.some(t => t.id === id)) closeIds(closing(tabs, lineage, id, 'close', entries.map(e => e.id))); }
+  function closeKind(id, kind) { closeIds(closing(tabs, lineage, id, kind, entries.map(e => e.id)), kind === 'all' ? '' : id); }
+  // Close several tabs at once; if the selected one goes, `prefer` (else a neighbour) becomes the selection.
+  function closeIds(ids, prefer = '') {
+    if (!ids.size) return;
+    const order = entries.map(e => e.id), was = active;
+    for (const x of ids) suppressed.add(x);
     tabs = tabs.filter(t => !ids.has(t.id)); persist();
     if (ids.has(goneId)) hideGone();
-    if (ids.has(active)) { suppressed = active; active = ''; pending = null; go(keep); }
+    if (ids.has(was)) {
+      active = ''; pending = null;
+      const next = prefer && !ids.has(prefer) && tabs.some(t => t.id === prefer) ? prefer : pickNext(order, ids, was, lineage) || tabs[0]?.id;
+      if (next) go(next); else newChat();
+    }
     render(); layout();
   }
-  // One element set per tab, kept across renders: a refresh only touches what changed.
+  // One element set per shown tab, kept across renders: a refresh only touches what changed.
   const nodes = new Map();
   function node(id) {
     let n = nodes.get(id); if (n) return n;
@@ -572,20 +821,40 @@
     const dot = document.createElement('span'); dot.className = 'rt-dot'; dot.hidden = true;
     const label = document.createElement('span'); label.className = 'rt-label';
     open.append(dot, label);
+    // On a main thread's tab: how many subthread tabs its group has, the most urgent state among the
+    // hidden ones, and a chevron. Pressing it shows or hides them.
+    const kids = document.createElement('button'); kids.className = 'rt-kids'; kids.type = 'button'; kids.hidden = true;
+    const kidsDot = document.createElement('span'); kidsDot.className = 'rt-dot'; kidsDot.hidden = true;
+    const kidsN = document.createElement('span'); kidsN.className = 'rt-kids-n';
+    kids.append(kidsDot, kidsN); kids.insertAdjacentHTML('beforeend', icon.chevron);
     const x = document.createElement('button'); x.className = 'rt-close'; x.innerHTML = icon.close;
-    item.append(open, x);
-    n = { item, open, dot, label, x, title: null, lang: '', kind: null, agentName: '' }; nodes.set(id, n);
+    item.append(open, kids, x);
+    n = { item, open, dot, label, kids, kidsDot, kidsN, x, title: null, lang: '', kind: null, agentName: '', kidsKey: '', closeKey: '' }; nodes.set(id, n);
     return n;
   }
-  function shortcut(i) { return i < 8 ? `⌘${i + 1}` : i === tabs.length - 1 ? '⌘9' : ''; }
+  function shortcut(i) { return i < 8 ? `⌘${i + 1}` : i === entries.length - 1 ? '⌘9' : ''; }
+  function flag(el, cls, on) { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); }
+  function setDot(dot, status) {
+    if (dot.hidden === !!status) dot.hidden = !status;
+    if ((dot.dataset.state || '') !== status) { if (status) dot.dataset.state = status; else delete dot.dataset.state; }
+  }
   function render() {
-    const ids = new Set(tabs.map(t => t.id));
+    entries = shown(tabs, lineage, active, r => expanded[r] === true);
+    const ids = new Set(entries.map(e => e.id));
     for (const [id, n] of nodes) if (!ids.has(id)) { n.item.remove(); nodes.delete(id); }
-    tabs.forEach((tab, i) => {
-      const n = node(tab.id), title = tab.draft ? str.add : tab.title || str.untitled, on = tab.id === active;
+    // The group on screen, when some of its subthread tabs show, is drawn as one band.
+    const band = entries.find(e => !e.head)?.root, inBand = entries.filter(e => e.root === band);
+    const titleOf = id => { const t = tabs.find(x => x.id === id); return t ? t.title || str.untitled : ''; };
+    entries.forEach((e, i) => {
+      const tab = e.tab, n = node(tab.id), title = tab.draft ? str.add : tab.title || str.untitled, on = tab.id === active;
       if (n.title !== title || n.lang !== lang) {
-        n.title = title; n.lang = lang; n.label.textContent = title; n.x.title = str.closeTip;
-        n.open.setAttribute('aria-label', title); n.x.setAttribute('aria-label', str.closeLabel + title);
+        n.title = title; n.lang = lang; n.label.textContent = title;
+        n.open.setAttribute('aria-label', title); n.closeKey = '';
+      }
+      const closeKey = (e.kids ? 'g' : 't') + lang + title;
+      if (n.closeKey !== closeKey) {
+        n.closeKey = closeKey; n.x.title = e.kids ? str.closeGroup : str.closeTip;
+        n.x.setAttribute('aria-label', (e.kids ? str.closeGroup + ': ' : str.closeLabel) + title);
       }
       const kind = isGroup(tab.id) ? GROUP : tab.agent || '';
       if (n.kind !== kind) {
@@ -596,22 +865,33 @@
         n.agentName = logo?.getAttribute('aria-label') || logo?.dataset.name || '';
       }
       // running: spinner; waiting: needs the user; error; done: finished and not read yet.
-      const status = tab.status || '';
-      if (n.dot.hidden === !!status) n.dot.hidden = !status;
-      if ((n.dot.dataset.state || '') !== status) { if (status) n.dot.dataset.state = status; else delete n.dot.dataset.state; }
-      const isGone = gone.has(tab.id);
-      if (n.item.classList.contains('rt-gone') !== isGone) n.item.classList.toggle('rt-gone', isGone);
+      setDot(n.dot, tab.status || '');
+      const kidsKey = e.kids ? [e.kids, e.open, e.summary, lang].join('|') : '';
+      if (n.kidsKey !== kidsKey) {
+        n.kidsKey = kidsKey; n.kids.hidden = !e.kids;
+        if (e.kids) {
+          const label = fmt(e.open ? str.subsHide : str.subsShow, { n: e.kids });
+          n.kidsN.textContent = String(e.kids); n.kids.title = label; n.kids.setAttribute('aria-label', label);
+          n.kids.setAttribute('aria-expanded', String(e.open)); setDot(n.kidsDot, e.summary);
+        }
+      }
+      flag(n.item, 'rt-gone', gone.has(tab.id));
+      flag(n.item, 'rt-child', !e.head);
+      flag(n.item, 'rt-band', e.root === band);
+      flag(n.item, 'rt-band-end', e.root === band && inBand.at(-1) === e);
       if (n.item.classList.contains('rt-active') !== on) {
         n.item.classList.toggle('rt-active', on);
         n.open.setAttribute('aria-selected', String(on));
         if (on) n.open.setAttribute('aria-current', 'page'); else n.open.removeAttribute('aria-current');
       }
-      const tip = [title, n.agentName, shortcut(i)].filter(Boolean).join(' · ');
+      const of = e.head ? '' : fmt(str.subOf, { t: titleOf(e.parent) || titleOf(e.root) });
+      if ((n.open.getAttribute('aria-description') || '') !== of) { if (of) n.open.setAttribute('aria-description', of); else n.open.removeAttribute('aria-description'); }
+      const tip = [title, of, n.agentName, shortcut(i)].filter(Boolean).join(' · ');
       if (n.item.title !== tip) n.item.title = tip;
     });
     let ref = list.firstElementChild;
-    for (const tab of tabs) {
-      const item = nodes.get(tab.id).item;
+    for (const e of entries) {
+      const item = nodes.get(e.id).item;
       if (item === ref) ref = ref.nextElementSibling; else list.insertBefore(item, ref);
     }
     // Scroll only when the selection changes, so a manually scrolled bar stays where the user left it.
@@ -659,7 +939,7 @@
       if (pending?.id === old) pending.id = real;
       if (active === old) active = real;
       if (scrolledTo === old) scrolledTo = real;
-      if (suppressed === old) suppressed = real;
+      if (suppressed.delete(old)) suppressed.add(real);
     }
     watchGroups();
     // An open group chat covers the thread the app still has selected underneath.
@@ -671,7 +951,7 @@
     const id = pending ? pending.id : appActive;
     // Keep a just-closed tab suppressed until the app itself has left it: the optimistic
     // selection (pending) can time out while the app still shows the closed thread.
-    active = id; if (appActive !== suppressed) suppressed = '';
+    active = id; release();
     const groups = groupRows();
     for (const t of tabs) {
       if (isGroup(t.id)) { const g = groups.get(t.id); if (g?.title) t.title = g.title; t.status = g?.status || ''; continue; }
@@ -684,13 +964,15 @@
       if (row) { t.title = row.getAttribute(attr+'title') || t.title; t.agent = agentOf(row) || t.agent; }
       t.status = deskStatus(row);
     }
-    if (id && id !== suppressed && ID.test(id) && !tabs.some(t => t.id === id)) {
+    if (id && !blocked(id) && ID.test(id) && !tabs.some(t => t.id === id)) {
       const row = activeRow || byId.get(id);
       const agent = isGroup(id) ? '' : agentOf(row);
       const title = isGroup(id) ? groups.get(id)?.title || '' : row?.getAttribute(attr+'title') || '';
       tabs.push(agent ? { id, title, agent } : { id, title });
-      if (tabs.length > MAX_TABS) tabs.shift();
     }
+    // The Codex desktop app's sidebar reports no parents: tabs only group by what they remember.
+    lineage = lineageFrom(new Map(), null, tabs, learned);
+    regroup(r => ({ id: r, title: byId.get(r)?.getAttribute(attr + 'title') || '' }));
     render(); persist(); layout();
   }
   // Codex desktop app: the row carries the indicator it shows, by priority, in data-sidebar-indicator:
@@ -703,9 +985,6 @@
     if (kind != null) return DESK_STATUS[kind] || '';
     return row.querySelector('[data-loading-indicator]') ? 'running' : '';
   }
-  // When a thread is listed twice, the more urgent state wins.
-  const RANK = { '': 0, done: 1, running: 2, error: 3, waiting: 4 };
-  const urgent = (a, b) => RANK[b] > RANK[a] ? b : a;
   // CodexHost Web: the selection comes from the active session (extension API). Title, harness and
   // status come from the sidebar row while it is rendered, else from the thread tree (which
   // only holds threads with delegations or handoffs), else from the active session. A tab whose
@@ -717,17 +996,26 @@
   function webRows() {
     const rows = new Map();
     for (const r of document.querySelectorAll('[data-cx-region="sidebar"] :is([data-row-key^="session:"], [data-row-key^="recent:"])')) {
-      const id = r.getAttribute('data-row-key').replace(ROW_KEY, '');
+      const key = r.getAttribute('data-row-key');
+      // A parent's "Show more" button under its children has the key "session:overflow-children:<id>".
+      if (r.hasAttribute('data-thread-children-more') || key.includes('overflow-children:')) continue;
+      const id = key.replace(ROW_KEY, '');
       const status = r.querySelector('[data-session-status]')?.getAttribute('data-session-status') || '';
       const info = { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
         agent: r.querySelector('[data-harness-id]')?.getAttribute('data-harness-id') || '',
         // The row's state: ongoing (a spinner), warning (orange: approval, an answer or a plan
         // review), done (green: finished) or no attribute (idle, the row shows its time).
-        status: WEB_STATUS[status] || '' };
+        status: WEB_STATUS[status] || '',
+        // Its place in the thread tree: parent, top level of a project, expanded or collapsed.
+        ...rowFacts(key, r.getAttribute('data-thread-parent'), r.getAttribute('data-thread-depth'), r.getAttribute('aria-expanded')) };
       // The same thread can be listed twice (its project and Recent): fill in what the first row lacked.
       const seen = rows.get(id);
       if (!seen) rows.set(id, info);
-      else { for (const k of ['title', 'agent']) if (!seen[k]) seen[k] = info[k]; seen.status = urgent(seen.status, info.status); }
+      else {
+        for (const k of ['title', 'agent', 'parent']) if (!seen[k]) seen[k] = info[k];
+        seen.status = urgent(seen.status, info.status);
+        seen.top = (seen.top || info.top) && !seen.parent; seen.open ??= info.open;
+      }
     }
     return rows;
   }
@@ -756,27 +1044,37 @@
     let id = pending ? pending.id : appActive;
     // The page of a gone thread stays up until the app itself moves (the sidebar, a new chat).
     if (goneId) { if (appActive !== goneFrom || !tabs.some(t => t.id === goneId)) hideGone(); else id = goneId; }
-    active = id; if (appActive !== suppressed) suppressed = '';
+    // Parents first: they decide which tabs are closed groups and which thread is in whose group.
+    learn(learned, rows);
+    lineage = lineageFrom(rows, tree, tabs, learned);
+    active = id; release();
     const draft = tabs.find(t => t.draft);
     if (draft && draft.id !== current) {
-      if (current && blank && current !== suppressed) draft.id = current;
+      if (current && blank && !blocked(current)) draft.id = current;
       else if (current && !blank && !group && lastActive === draft.id && !tabs.some(t => t.id === current)) { delete draft.draft; draft.id = current; draft.title = ''; }
       else tabs.splice(tabs.indexOf(draft), 1);
-    } else if (!draft && current && blank && current !== suppressed && !pending) tabs.push({ id: current, title: '', draft: true });
+    } else if (!draft && current && blank && !blocked(current) && !pending) tabs.push({ id: current, title: '', draft: true });
     lastActive = current;
     for (const t of tabs) {
       if (t.draft) { t.status = ''; continue; }
       if ((isGroup(t.id) ? groups : rows).has(t.id) && gone.delete(t.id) && t.id === goneId) { hideGone(); id = active = appActive; }
       const info = tabInfo(t.id, rows, groups, session); if (!info) continue;
-      t.title = info.title || t.title; if (AGENT.test(info.agent)) t.agent = info.agent;
+      t.title = info.title || t.title; if (info.agent && AGENT.test(info.agent)) t.agent = info.agent;
       t.status = info.status;
     }
-    if (id && id === appActive && !blank && id !== suppressed && !tabs.some(t => t.id === id)) {
-      const info = tabInfo(id, rows, groups, session), agent = AGENT.test(info?.agent) ? info.agent : '';
-      const title = info?.title || '';
-      tabs.push(agent ? { id, title, agent } : { id, title });
-      if (tabs.length > MAX_TABS) tabs.shift();
-    }
+    const make = r => {
+      const info = tabInfo(r, rows, groups, session), t = { id: r, title: info?.title || '', status: info?.status || '' };
+      if (info?.agent && AGENT.test(info.agent)) t.agent = info.agent;
+      return t;
+    };
+    // A subthread opened from the sidebar (or a link) joins its main thread's group, which gets a
+    // tab for the main thread if it has none.
+    if (id && id === appActive && !blank && !blocked(id) && !tabs.some(t => t.id === id)) tabs.push(make(id));
+    regroup(make);
+    // The sidebar's expand and collapse of a main thread's row (rows without children have no state).
+    const side = new Map();
+    for (const [rid, r] of rows) if (r.open !== undefined && !lineage.has(rid)) side.set(rid, r.open);
+    followSidebar(expanded, sideSeen, side, new Set(tabs.map(t => t.id)));
     render(); persist(); layout();
   }
   // A popped-out window asked to move its thread back: it becomes a tab here again and opens.
@@ -786,13 +1084,14 @@
     const r = values?.[RETURN_KEY];
     if (!r || typeof r.id !== 'string' || !ID.test(r.id) || !(Math.abs(Date.now() - r.at) < 20000)) return;
     const key = r.id + '@' + r.at; if (taken.has(key)) return; taken.add(key);
+    // Clear first: a main thread popped out a moment ago must get its tab back with its subthread.
+    suppressed.clear();
     if (!tabs.some(t => t.id === r.id)) {
       tabs.push({ id: r.id, title: typeof r.title === 'string' ? r.title.slice(0, 300) : '' });
-      if (tabs.length > MAX_TABS) tabs.shift();
+      regroup(x => ({ id: x, title: '' }));
       persist();
     }
-    if (suppressed === r.id) suppressed = '';
-    render(); layout(); go(r.id);
+    render(); layout(); go(r.id); schedule();
     try { window.focus(); } catch {}
   }
   // Throttle rather than debounce: a steady stream of mutations must not postpone the refresh forever.
@@ -825,7 +1124,11 @@
     unsubscribe.push(web.storage.onChange(takeBack));
     // Switching threads rebuilds the conversation column and drops the bar with it. Put it back in
     // the same task, before the next paint, so the conversation never jumps up and down.
-    const placed = new MutationObserver(() => {
+    // The sidebar's thread tree: a parent expanded or collapsed, child rows added or removed.
+    // Streaming replies send many batches: look the sidebar up once per batch, then only compare nodes.
+    const placed = new MutationObserver(ms => {
+      const sidebar = document.querySelector('[data-cx-region="sidebar"]');
+      if (sidebar) for (const m of ms) if (sidebar.contains(m.target)) { schedule(); break; }
       if (!tabs.length) return;
       const at = webHost(), c = slot?.container;
       if (at && (!c?.isConnected || c.parentElement !== at.host || at.header && c.previousElementSibling !== at.header)) webLayout();
@@ -833,7 +1136,7 @@
       const page = document.querySelector('[data-group-chat-page]')?.getAttribute('data-group-chat-page') || '';
       if (page !== shownPage) { shownPage = page; schedule(); }
     });
-    placed.observe(document.body, { childList: true, subtree: true });
+    placed.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'data-thread-parent'] });
     unsubscribe.push(() => placed.disconnect());
   } else {
     observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:[attr+'active',attr+'title',archiveAttr,'data-app-shell-active-page','data-sidebar-indicator']});
@@ -858,6 +1161,7 @@
   list.addEventListener('click', e => {
     const item = e.target.closest('.rt-item'); if (!item) return;
     if (e.target.closest('.rt-close')) { e.stopPropagation(); close(item.dataset.id); }
+    else if (e.target.closest('.rt-kids')) { e.stopPropagation(); toggleGroup(item.dataset.id); }
     // Mouse presses were handled on pointerdown; this is Enter/Space on a focused tab.
     else if (e.detail === 0 && e.target.closest('.rt-open')) go(item.dataset.id);
   }, opts);
@@ -869,7 +1173,7 @@
   list.addEventListener('pointerdown', e => {
     if (drag) endDrag(true);  // the release of the previous press never arrived
     // Ctrl-click is a right-click on macOS: leave it to the contextmenu handler.
-    if (e.button !== 0 || e.ctrlKey || e.target.closest('.rt-close')) return;
+    if (e.button !== 0 || e.ctrlKey || e.target.closest('.rt-close, .rt-kids')) return;
     const item = e.target.closest('.rt-item'); if (!item) return;
     // Select on press, as browsers do; dragging still works from here.
     go(item.dataset.id);
@@ -883,7 +1187,7 @@
     drag.x = e.clientX; drag.y = e.clientY; drag.sx = e.screenX; drag.sy = e.screenY;
     // Only where tabs can be dragged out does a vertical move start a drag.
     const moved = popper ? Math.hypot(drag.x - drag.startX, drag.y - drag.startY) : Math.abs(drag.x - drag.startX);
-    if (!drag.moved) { if (moved < 5) return; startDrag(); }
+    if (!drag.moved) { if (moved < 5) return; startDrag(); if (!drag.moved) return; }
     if (popper) detachCheck();
     dragUpdate();
   }, opts);
@@ -924,14 +1228,17 @@
     const from = menu.hidden ? document.activeElement : menuFrom?.el;
     menuFrom = { id, el: from };
     const at = tabs.findIndex(t => t.id === id), draft = !!tabs[at].draft, hasRow = !draft && !!rowOf(id);
-    // Positions are looked up again when an item runs: the tab list may change while the menu is open.
-    const closeRight = () => { const i = tabs.findIndex(t => t.id === id); if (i >= 0) closeOthers(id, tabs.slice(i + 1)); };
-    const closeOther = () => { if (tabs.some(t => t.id === id)) closeOthers(id, tabs.filter(t => t.id !== id)); };
-    const entries = [
-      [str.close, () => close(id), true],
-      [str.closeOthers, closeOther, tabs.length > 1],
-      [str.closeRight, closeRight, at < tabs.length - 1],
+    // Close takes the tabs that hang from this one too; "others" keeps this tab's own group; "to the
+    // right" goes by the tabs as shown. Targets are worked out again when an item runs: the tab list
+    // may change while the menu is open.
+    const order = entries.map(e => e.id), entry = entries.find(e => e.id === id), kids = entry?.head ? entry.kids : 0;
+    const actions = [
+      [kids ? str.closeGroup : str.close, () => close(id), true],
+      [str.closeOthers, () => closeKind(id, 'others'), closing(tabs, lineage, id, 'others', order).size > 0],
+      [str.closeRight, () => closeKind(id, 'right'), closing(tabs, lineage, id, 'right', order).size > 0],
+      [str.closeAll, () => closeKind(id, 'all'), true],
       null,
+      ...kids ? [[fmt(entry.open ? str.subsHide : str.subsShow, { n: kids }), () => toggleGroup(id), true], null] : [],
       ...popper && !isGroup(id) ? [[str.newWindow, () => popout(id), canPop(tabs[at])]] : [],
       // A new chat has no thread yet, so no thread menu either.
       ...draft ? [] : [!hasRow ? [str.noRow, null, false]
@@ -940,7 +1247,7 @@
         : isGroup(id) && !web ? [str.groupOptions, () => threadMenu(id, x, y), true]
         : [isGroup(id) ? str.groupOptions : str.options, b => openThreadMenu(id, b), true, 'sub']],
     ];
-    menu.replaceChildren(...entries.map(entry => {
+    menu.replaceChildren(...actions.map(entry => {
       if (!entry) { const hr = document.createElement('hr'); hr.setAttribute('role', 'separator'); return hr; }
       const [label, run, enabled, kind] = entry;
       const b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.textContent = label; b.disabled = !enabled; b.tabIndex = -1;
@@ -1058,17 +1365,28 @@
     e.preventDefault(); e.stopPropagation();
     if (!drag?.moved) tabMenu(item.dataset.id, e.clientX, e.clientY);
   }, opts);
+  // A drag moves a unit: a main thread's tab with the subthread tabs shown after it, or one
+  // subthread tab among the others of its group (see dragPlan). Units outside its range stay put.
   function startDrag() {
-    const d = drag, items = [...list.children];
-    d.moved = true; d.items = items; d.from = d.to = items.indexOf(d.item);
-    d.lefts = items.map(it => it.offsetLeft); d.widths = items.map(it => it.offsetWidth);
-    d.width = d.widths[d.from]; d.end = d.lefts.at(-1) + d.widths.at(-1);
-    d.gap = items.length > 1 ? d.lefts[1] - d.lefts[0] - d.widths[0] : 0;
+    const d = drag, plan = dragPlan(entries, d.id);
+    if (!plan) return;
+    d.moved = true; d.plan = plan; d.items = [...list.children];
+    d.units = plan.units.map(ids => {
+      const els = ids.map(i => nodes.get(i)?.item).filter(Boolean);
+      const left = Math.min(...els.map(el => el.offsetLeft)), right = Math.max(...els.map(el => el.offsetLeft + el.offsetWidth));
+      return { els, left, width: right - left };
+    });
+    d.from = d.to = plan.from;
+    const u = d.units[d.from];
+    d.els = u.els; d.width = u.width;
+    d.min = d.units[plan.lo].left; d.end = d.units[plan.hi].left + d.units[plan.hi].width;
+    d.gap = unitGap(d.units, d.from, plan.lo, plan.hi);
     d.scroll0 = list.scrollLeft;
     // The titlebar is a window drag region: the system takes mouse events over it, and a
     // release there would never reach the page. Switch drag regions off until the drop.
     dom.mark(document.documentElement, 'dragging');
-    bar.classList.add('rt-reordering'); d.item.classList.remove('rt-settle'); d.item.classList.add('rt-lifted');
+    bar.classList.add('rt-reordering');
+    for (const el of d.els) { el.classList.remove('rt-settle'); el.classList.add('rt-lifted'); }
     const edge = 36, step = () => {
       if (drag !== d) return;
       const r = list.getBoundingClientRect();
@@ -1095,28 +1413,29 @@
     if (out) ghost.style.transform = `translate(${Math.round(d.x + 12)}px, ${Math.round(d.y + 8)}px)`;
   }
   function dragUpdate() {
-    const d = drag, start = d.lefts[d.from];
+    const d = drag, start = d.units[d.from].left, move = s => { for (const el of d.els) el.style.transform = s; };
     if (d.out) {
-      d.item.style.transform = '';
-      if (d.to !== d.from) { d.to = d.from; d.items.forEach(it => { if (it !== d.item) it.style.transform = ''; }); }
+      move('');
+      if (d.to !== d.from) { d.to = d.from; d.units.forEach((u, k) => { if (k !== d.from) for (const el of u.els) el.style.transform = ''; }); }
       return;
     }
-    const left = Math.min(Math.max(start + d.x - d.startX + list.scrollLeft - d.scroll0, 0), d.end - d.width);
-    d.item.style.transform = `translateX(${left - start}px)`;
+    const left = Math.min(Math.max(start + d.x - d.startX + list.scrollLeft - d.scroll0, d.min), d.end - d.width);
+    move(`translateX(${left - start}px)`);
     // Swap with a neighbour once the leading edge crosses its midpoint. Testing the dragged tab's
     // centre instead never reaches the last slot: the clamp stops it exactly on the last midpoint.
-    let to = 0;
-    d.items.forEach((it, k) => {
-      const mid = d.lefts[k] + d.widths[k] / 2;
-      if (k < d.from ? left >= mid : k > d.from && left + d.width > mid) to++;
+    let to = d.plan.lo;
+    d.units.forEach((u, k) => {
+      if (k < d.plan.lo || k > d.plan.hi || k === d.from) return;
+      const mid = u.left + u.width / 2;
+      if (k < d.from ? left >= mid : left + d.width > mid) to++;
     });
     if (to === d.to) return;
     d.to = to;
     const shift = d.width + d.gap;
-    d.items.forEach((it, k) => {
+    d.units.forEach((u, k) => {
       if (k === d.from) return;
       const s = d.from < k && k <= to ? -shift : to <= k && k < d.from ? shift : 0;
-      it.style.transform = s ? `translateX(${s}px)` : '';
+      for (const el of u.els) el.style.transform = s ? `translateX(${s}px)` : '';
     });
   }
   function endDrag(commit) {
@@ -1132,24 +1451,22 @@
     bar.classList.remove('rt-detaching'); ghost.hidden = true;
     unmark(document.documentElement, 'dragging');
     const moved = commit && d.to !== d.from;
-    const before = d.item.getBoundingClientRect().left;
-    if (moved) {
-      const at = tabs.findIndex(t => t.id === d.id);
-      if (at >= 0) { const [t] = tabs.splice(at, 1); tabs.splice(d.to, 0, t); persist(); }
-    } else {
+    const before = d.els.map(el => el.getBoundingClientRect().left);
+    if (moved) { tabs = arrange(applyDrop(tabs, lineage, d.plan, d.to), lineage); persist(); }
+    else {
       // Cancelled or dropped in place: let the others slide back.
-      d.items.forEach(it => { if (it !== d.item) it.classList.add('rt-settle'); });
+      d.items.forEach(it => { if (!d.els.includes(it)) it.classList.add('rt-settle'); });
     }
     bar.classList.remove('rt-reordering');
     // After a move the new DOM order matches where the others already sit, so they snap invisibly.
     d.items.forEach(it => { it.style.transform = ''; });
     render();
-    // Slide the dropped tab from under the pointer into its slot.
-    d.item.style.transform = `translateX(${before - d.item.getBoundingClientRect().left}px)`;
-    d.item.offsetWidth;
-    d.item.classList.add('rt-settle'); d.item.style.transform = '';
+    // Slide the dropped tabs from under the pointer into their slots.
+    d.els.forEach((el, i) => { el.style.transform = `translateX(${before[i] - el.getBoundingClientRect().left}px)`; });
+    d.els[0]?.offsetWidth;
+    for (const el of d.els) { el.classList.add('rt-settle'); el.style.transform = ''; }
     // A plain click on the same tab within the settle time must not leave it looking lifted.
-    const done = () => d.items.forEach(it => { if (!(drag?.moved && drag.item === it)) it.classList.remove('rt-settle', 'rt-lifted'); });
+    const done = () => d.items.forEach(it => { if (!(drag?.moved && drag.els?.includes(it))) it.classList.remove('rt-settle', 'rt-lifted'); });
     setTimeout(done, 220);
     refresh();
     if (detach) popout(d.id, { x: d.sx, y: d.sy });
@@ -1180,8 +1497,9 @@
     // e.code, not e.key: keyboard layouts that put symbols on the digit row still switch tabs.
     const digit = /^Digit([1-9])$/.exec(e.code)?.[1] || (/^[1-9]$/.test(e.key) ? e.key : ''); if (!digit) return;
     if (appModalOpen()) return;
-    const tab = digit === '9' ? tabs[tabs.length - 1] : tabs[Number(digit) - 1];
-    if (tab) { e.preventDefault(); if (!web) e.stopImmediatePropagation(); go(tab.id); }
+    // Positions count the tabs as shown: hidden subthread tabs are skipped.
+    const id = shortcutTarget(entries, digit);
+    if (id) { e.preventDefault(); if (!web) e.stopImmediatePropagation(); go(id); }
   }
   // CodexHost (Web UI and its desktop app) has a configurable shortcut registry and a native menu
   // bar. Listen after it, in the bubble phase on window, and leave every key it took (or a shortcut

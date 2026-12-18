@@ -4,6 +4,8 @@
 #ruoyu-chat-tabs{position:relative;height:38px;padding:0 12px;font-family:var(--dsw-font-family,inherit)}
 #ruoyu-chat-tabs .rt-item{border-radius:var(--dsw-radius-sm,8px)}
 #ruoyu-chat-tabs .rt-add{border-radius:var(--dsw-radius-sm,8px)}
+#ruoyu-chat-tabs .rt-item.rt-child.rt-band-end{border-start-end-radius:var(--dsw-radius-sm,8px);border-end-end-radius:var(--dsw-radius-sm,8px)}
+#ruoyu-chat-tabs .rt-kids{color:var(--dsw-alias-label-secondary,#61666b)}
 /* Same colors as the sidebar's state dots: spinner while running, orange when it needs you, green when done. */
 #ruoyu-chat-tabs .rt-dot[data-state=done]{background:var(--dsw-alias-state-success-primary,#22a06b)}
 #ruoyu-chat-tabs .rt-dot[data-state=waiting]{background:var(--dsw-alias-state-warn-primary,#f59e0b)}

@@ -27,7 +27,7 @@ Codex keeps every thread in the sidebar. With four or five going at once, I kept
 It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser, and the CodexHost desktop app. Nothing in `/Applications` is modified.
 
 > [!NOTE]
-> **New in 1.7:** CodexHost's group chats get tabs too, in its Web UI, its desktop app and the Codex desktop app. A group's tab works like a thread's: it shows the same status as the group's sidebar row, and **Group chat options…** in the tab menu opens the group's own menu to pin, rename or delete it. Since 1.3, **Thread options…** opens CodexHost's thread menu from a tab. 1.2 added popping a tab out into its own window: drag it off the bar, and **Move back to main window** turns it back into a tab. Since 1.1 the bar also runs in CodexHost's Web UI and desktop app, and every [release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) carries a ready-made plugin zip and standalone package.
+> **New in 1.9:** Subthreads in CodexHost now expand **downward as a second row** under the main tab bar so Row 1 stays strictly main tabs and `⌘1`–`⌘9` never shift. Live subthreads are discovered automatically—even before you click them open—showing a count badge, urgent state dot, and clickable dashed bubbles in Row 2 with drag reordering. Popped-out windows now place **Move back to main window** in-flow inside the conversation header (no overlap with header icons or the right sidebar), and the plugin automatically stays off on CodexHost's phone remote so the built-in mobile switcher stays clean. Since 1.7–1.8: group chat tabs, subthread grouping, archived/deleted thread recovery pages with one-click unarchive, **Thread options…**, and pop-out windows. Every [release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) carries a ready-made plugin zip and standalone package.
 
 <p align="center">
   <img alt="CodexHost's app with the tab bar under the conversation header; a thread popped out into its own window sits beside it, showing only that conversation" src="assets/web-windows-cutout.png" width="860">
@@ -59,8 +59,12 @@ It runs in three places: the Codex desktop app, CodexHost's Web UI in a browser,
     <td valign="top"><img src="assets/icons/translate.svg" width="18" height="18" align="top">&nbsp; <b>Speaks your language</b><br><sub>Follows the app's language. 20 languages built in; anything else falls back to English.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="18" height="18" align="top">&nbsp; <b>Remembers your order</b><br><sub>Tab order survives restarts.</sub></td>
-    <td valign="top"><img src="assets/icons/shield-warning.svg" width="18" height="18" align="top">&nbsp; <b>App left untouched</b><br><sub>The official signature stays intact and app updates keep working.</sub></td>
+    <td valign="top"><img src="assets/icons/tree-structure.svg" width="18" height="18" align="top">&nbsp; <b>Subthread second row</b><br><sub>In CodexHost, delegations and handoffs group under their main thread and expand downward into Row 2, with live status bubbles and drag reorder. <kbd>⌘1</kbd>–<kbd>⌘9</kbd> stay on Row 1.</sub></td>
+    <td valign="top"><img src="assets/icons/tabs.svg" width="18" height="18" align="top">&nbsp; <b>Group chats &amp; recovery</b><br><sub>Group chats get tabs with live status and <b>Group chat options…</b>. Archived or deleted tabs show a clear page with one-click unarchive.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="18" height="18" align="top">&nbsp; <b>Remembers your order</b><br><sub>Main tab order, expanded groups and Row 2 subthread order survive restarts.</sub></td>
+    <td valign="top"><img src="assets/icons/shield-warning.svg" width="18" height="18" align="top">&nbsp; <b>App left untouched &amp; desktop-only</b><br><sub>The official signature stays intact and updates keep working. On CodexHost's phone remote, the plugin stays off automatically.</sub></td>
   </tr>
 </table>
 
@@ -86,9 +90,15 @@ Hover **Thread options…** and the sidebar's own menu opens next to it, while t
 
 ### In CodexHost
 
-The bar sits under the conversation header and follows the app's colors. Its tab menu adds **Open in new window**, and **Thread options…** opens CodexHost's own thread menu: pin, move to a section, rename, fork, copy the link, archive, delete.
+The bar sits under the conversation header and follows the app's colors. Its tab menu adds **Open in new window** and **Close all tabs**, and **Thread options…** opens CodexHost's own thread menu: pin, move to a section, rename, fork, copy the link, archive, delete. Group chats get tabs with live status and **Group chat options…**, and archived or deleted tabs show a dedicated recovery page with one-click unarchive.
 
-Subthreads (delegations and context handoffs) group under their main thread. Their tabs show only while you're in that thread or one of its subthreads, and the group starts collapsed: the main thread's tab shows how many there are, with a dot when one is running, waiting or done. Click the count to expand them; expanding or collapsing the parent in the sidebar does the same. Closing the main thread's tab closes its subthread tabs, and dragging it moves the whole group.
+Subthreads (delegations and context handoffs) group under their main thread and expand **downward into a second row** (`Row 2`), keeping `Row 1` strictly main tabs so `⌘1`–`⌘9` never shift. Live subthreads are discovered automatically from the sidebar and `watchTree` even before you click them open: the main tab immediately displays a count badge and the most urgent state dot, while Row 2 shows unopened subthreads as dashed bubbles you can click to open or drag to reorder. Closing an opened subthread demotes it back to a bubble rather than hiding it permanently; closing the main tab closes its whole group, and dragging a main tab moves the group together.
+
+On CodexHost's phone remote (mobile browsers, PWA, Android app, and `< 640 px` phone layout), the plugin automatically disables itself with zero side effects so the official mobile thread switcher stays unobstructed. Popped-out windows place **Move back to main window** in-flow inside the conversation header so it never overlaps header controls or the right sidebar.
+
+<p align="center">
+  <img alt="The tab bar in CodexHost with subthreads expanded downward into Row 2, showing live status bubbles, a collapsed sibling group, and a group chat tab" src="assets/web-subthreads-cutout.png" width="860">
+</p>
 
 <p align="center">
   <img alt="The tab bar in CodexHost's app, with a tab's right-click menu: close tab, close other tabs, close tabs to the right, open in new window" src="assets/web-menu-cutout.png" width="760">
@@ -124,7 +134,7 @@ Subthreads (delegations and context handoffs) group under their main thread. The
 |---|---|
 | A Mac | Tested on macOS 27.0.1 |
 | `ChatGPT.app` (the Electron build with Codex) in `/Applications` | Tested on 26.1027.51404 and 26.1029.61003. `Codex.app` is matched too but untested |
-| [CodexHost](https://github.com/BytePioneer-AI/codex-host), for the plugin | Tested on 0.17 to 0.32. Not needed for the standalone install |
+| [CodexHost](https://github.com/BytePioneer-AI/codex-host), for the plugin | Tested on 0.17+. Not needed for the standalone install |
 | `/usr/bin/python3`, for the standalone install | Run `python3 --version` in Terminal. If macOS offers to install the tools, click Install |
 
 <a id="as-a-codexhost-plugin"></a>
@@ -238,7 +248,9 @@ A tab bar that is already on screen goes away on the next reload or app restart.
 
 - In the Codex desktop app, only local Codex threads get tabs. Remote hosts, cloud tasks and plain ChatGPT chats don't yet.
 - **Thread options…** needs the thread's row in the sidebar. If the thread sits in a collapsed project, or has dropped out of CodexHost's Recent list, the item is greyed out.
-- Popping tabs out works in CodexHost's Web UI and desktop app, not in the Codex desktop app.
+- Group chats stay in the main window and cannot be popped out into standalone windows.
+- CodexHost's phone remote (phones, PWA, Android app, `< 640 px` layout) disables the tab bar by design, leaving switching to CodexHost's own mobile UI.
+- Native Subagents in CodexHost stay in its right-sidebar viewer rather than the sidebar tree or `watchTree`, so they are not grouped into Row 2.
 - Without CodexHost there are no agent logos, so tabs show titles only.
 - In standalone mode, every cold start costs one extra app launch, a few seconds.
 - The bar relies on the app's DOM attributes. If an update renames them, the bar stops appearing until the selectors are updated.

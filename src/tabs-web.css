@@ -1,10 +1,12 @@
 /* Codex Tabs in CodexHost Web. Loaded after tabs.css: the bar is a row of the conversation column, and colors come from the Web UI's own tokens. */
 #ruoyu-chat-tabs,#ruoyu-chat-tabs-menu,#ruoyu-chat-tabs-ghost{--rt-fg:var(--dsw-alias-label-primary,#0f1115);--rt-muted:var(--dsw-alias-label-secondary,#61666b);--rt-hover:var(--dsw-alias-interactive-bg-hover,#2631480f);--rt-line:var(--dsw-alias-border-l2,#0000001a);--rt-ring:var(--dsw-alias-link,#4176e6);--rt-bg:var(--dsw-alias-bg-base,Canvas)}
 .rt-web-slot{flex:none;position:relative;z-index:1;min-width:0}
-#ruoyu-chat-tabs{position:relative;height:38px;padding:0 12px;font-family:var(--dsw-font-family,inherit)}
+#ruoyu-chat-tabs{position:relative;padding:0;font-family:var(--dsw-font-family,inherit)}
+#ruoyu-chat-tabs .rt-main{height:37px;padding:0 12px}
+#ruoyu-chat-tabs .rt-sub{height:32px;padding:0 12px 0 var(--rt-sub-indent,14px);padding-inline:var(--rt-sub-indent,14px) 12px}
 #ruoyu-chat-tabs .rt-item{border-radius:var(--dsw-radius-sm,8px)}
+#ruoyu-chat-tabs .rt-item.rt-child{border-radius:var(--dsw-radius-xs,6px)}
 #ruoyu-chat-tabs .rt-add{border-radius:var(--dsw-radius-sm,8px)}
-#ruoyu-chat-tabs .rt-item.rt-child.rt-band-end{border-start-end-radius:var(--dsw-radius-sm,8px);border-end-end-radius:var(--dsw-radius-sm,8px)}
 #ruoyu-chat-tabs .rt-kids{color:var(--dsw-alias-label-secondary,#61666b)}
 /* Same colors as the sidebar's state dots: spinner while running, orange when it needs you, green when done. */
 #ruoyu-chat-tabs .rt-dot[data-state=done]{background:var(--dsw-alias-state-success-primary,#22a06b)}
@@ -19,7 +21,12 @@
 /* A popped-out window shows one thread: no sidebar, no sidebar rail. */
 [data-cx-ext-chatgpt-codex-tabs-window] [data-cx-region="app"]>:has([data-cx-region="sidebar"]){display:none!important}
 [data-cx-ext-chatgpt-codex-tabs-window] [data-cx-region="app"]>:has([data-cx-region="conversation"]){grid-column:1/span 2!important}
-#ruoyu-chat-tabs-back{position:fixed;top:9px;right:52px;z-index:46;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;border:0;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover,#2631480f);color:var(--dsw-alias-label-secondary,#61666b);font:500 12.5px/1 var(--dsw-font-family,-apple-system,sans-serif);cursor:default;transition:background-color .15s,color .15s}
+.rt-back-slot{display:contents}
+#ruoyu-chat-tabs-back{position:fixed;top:9px;right:16px;z-index:46;display:inline-flex;align-items:center;gap:6px;flex:none;height:28px;padding:0 11px 0 9px;border:0;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover,#2631480f);color:var(--dsw-alias-label-secondary,#61666b);font:500 12.5px/1 var(--dsw-font-family,-apple-system,sans-serif);white-space:nowrap;cursor:default;pointer-events:auto;-webkit-app-region:no-drag;app-region:no-drag;transition:background-color .15s,color .15s}
+#ruoyu-chat-tabs-back[data-in-header]{position:static;top:auto;right:auto;z-index:auto}
+#ruoyu-chat-tabs-back[data-pending]{visibility:hidden}
+/* Right before the corner seat (blank or sessionless header) nothing else pushes it to the right. */
+.rt-back-slot:has(+ [data-conversation-header-corner]) #ruoyu-chat-tabs-back[data-in-header]{margin-left:auto}
 #ruoyu-chat-tabs-back:hover{background:var(--dsw-alias-interactive-bg-hover-accent,#26314824);color:var(--dsw-alias-label-primary,#0f1115)}
 #ruoyu-chat-tabs-back:focus-visible{outline:2px solid var(--dsw-alias-link,#4176e6);outline-offset:1px}
 #ruoyu-chat-tabs-back:disabled{opacity:.6}
@@ -47,7 +54,12 @@
 #ruoyu-chat-tabs-gone .rt-gone-secondary:hover{background:var(--dsw-alias-interactive-bg-hover-accent,#26314824)}
 @keyframes rt-gone-in{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){#ruoyu-chat-tabs-gone .rt-gone-card{animation:none}#ruoyu-chat-tabs-gone button{transition:none}}
-/* CodexHost's floating summary island (changes, subagents) sits at the top of the conversation column: move it below the tab bar. */
-[data-cx-region="conversation"]:has(>.rt-web-slot>#ruoyu-chat-tabs:not([hidden])) [data-floating-summary-island]{margin-top:38px!important}
+/* CodexHost's floating summary island (changes, subagents) sits at the top of the conversation column: move it below the tab bar (38px for 1 row, 70px when Row 2 is open). */
+[data-cx-region="conversation"]:not([data-phone] *):has(>.rt-web-slot>#ruoyu-chat-tabs:not([hidden])) [data-floating-summary-island]{margin-top:38px!important}
+[data-cx-region="conversation"]:not([data-phone] *):has(>.rt-web-slot>#ruoyu-chat-tabs[data-rows="2"]:not([hidden])) [data-floating-summary-island]{margin-top:70px!important}
 /* A group chat's summary island sits on the second row of the room's header, which the tab bar now follows: move it below the bar. */
-:has(>.rt-web-slot>#ruoyu-chat-tabs:not([hidden]))>[data-floating-summary-island="group"]{margin-top:70px!important}
+:has(>.rt-web-slot>#ruoyu-chat-tabs:not([hidden]))>[data-floating-summary-island="group"]:not([data-phone] *){margin-top:70px!important}
+:has(>.rt-web-slot>#ruoyu-chat-tabs[data-rows="2"]:not([hidden]))>[data-floating-summary-island="group"]:not([data-phone] *){margin-top:102px!important}
+/* CodexHost's phone layout has its own thread switcher: the bar stays out of it. The script removes
+   the bar there; this only covers the moment between the layout switching and the script reacting. */
+[data-cx-region="app"][data-phone] :is(.rt-web-slot,#ruoyu-chat-tabs,#ruoyu-chat-tabs-gone){display:none!important}

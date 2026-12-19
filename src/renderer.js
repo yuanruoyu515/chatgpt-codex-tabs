@@ -28,7 +28,6 @@
   }
   function windowMode() {
     try { web.dom.mark(document.documentElement, 'window'); } catch {}
-    const slot = web.dom.mount(document.body);
     const back = document.createElement('button'); back.id = 'ruoyu-chat-tabs-back'; back.type = 'button';
     back.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4 3 7.5 6.5 11M3.5 7.5H10a3 3 0 0 1 0 6H8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const label = document.createElement('span'); back.append(label);
@@ -46,12 +45,99 @@
       const r = await web.backend.invoke('windows/return', { threadId: session.id }).catch(() => null);
       if (!r?.ok) window.close();
     });
-    slot?.container.append(back);
+    // The button sits in the conversation header's trailing controls, so it never covers the
+    // header's own icons (the right sidebar toggle in the corner seat). In a thread's header it goes
+    // first in the utilities; in a blank or sessionless header, right before the corner seat. It stays
+    // unseen until the header renders; without one it takes the top right corner after a moment.
+    let slot = null, mountParent = null, syncQueued = false, disposed = false, reveal = 0;
+    const wait = () => { back.dataset.pending = '1'; clearTimeout(reveal); reveal = setTimeout(() => delete back.dataset.pending, 1500); };
+    function headerSpot() {
+      const corner = document.querySelector('[data-cx-region="conversation"] [data-conversation-header-corner]')
+        || document.querySelector('[data-conversation-header-corner]');
+      if (!corner?.parentElement) return null;
+      const prev = corner.previousElementSibling;
+      if (prev?.querySelector('[data-slot="conversation.session.header.utilities"]')) return { parent: prev, before: prev.firstElementChild };
+      return { parent: corner.parentElement, before: corner };
+    }
+    function syncMount() {
+      syncQueued = false;
+      if (disposed) return;
+      const spot = headerSpot(), parent = spot ? spot.parent : document.body;
+      if (mountParent !== parent || !slot?.container.isConnected) {
+        try { slot?.dispose(); } catch {}
+        slot = null; mountParent = null;
+        try { slot = web.dom.mount(parent); } catch {}
+        if (!slot) return;
+        mountParent = parent;
+        slot.container.className = 'rt-back-slot';
+        slot.container.append(back);
+      }
+      if (spot) {
+        back.dataset.inHeader = '1'; delete back.dataset.pending; clearTimeout(reveal);
+        if (spot.before !== slot.container && slot.container.nextElementSibling !== spot.before) parent.insertBefore(slot.container, spot.before);
+      } else if (back.dataset.inHeader) { delete back.dataset.inHeader; wait(); }
+    }
+    const domWatch = new MutationObserver(() => {
+      if (syncQueued || disposed) return;
+      syncQueued = true;
+      queueMicrotask(syncMount);
+    });
+    domWatch.observe(document.body, { childList: true, subtree: true });
+    wait();
+    syncMount();
     const dispose = () => {
-      langWatch.disconnect(); slot?.dispose();
+      if (disposed) return;
+      disposed = true;
+      clearTimeout(reveal); domWatch.disconnect(); langWatch.disconnect();
+      try { slot?.dispose(); } catch {}
+      back.remove(); slot = null;
+      web.signal.removeEventListener('abort', dispose);
       try { web.dom.unmark(document.documentElement, 'window'); } catch {}
     };
     web.signal.addEventListener('abort', dispose, { once: true });
+    return dispose;
+  }
+  // CodexHost's phone remote (its Web UI on a phone, the installed PWA, the Android app) has its own
+  // thread switcher, and the bar does not fit there. On a phone nothing is installed at all: no bar,
+  // no marks, no listeners, no observers. A desktop page narrowed into CodexHost's phone layout
+  // (data-phone on its app frame, under 640 px) drops the bar completely and gets it back when widened.
+  // Popped-out windows open at least 640 px wide, so they start in the desktop layout.
+  function phoneDevice(ua, uaData, androidShell) {
+    if (androidShell || uaData?.mobile === true) return true;
+    return /\b(iPhone|iPod)\b|Android.+Mobile|Mobile.+Android|Windows Phone|webOS|BlackBerry|Opera Mini/i.test(ua || '');
+  }
+  // framePhone: whether CodexHost's app frame carries data-phone, or null before the frame renders,
+  // when the window width (CodexHost's 640 px breakpoint) stands in for it.
+  function phoneView(device, framePhone, width, breakpoint = 640) {
+    if (device) return true;
+    if (framePhone != null) return framePhone;
+    return width > 0 && width < breakpoint;
+  }
+  function phoneGate(start) {
+    if (phoneDevice(navigator.userAgent, navigator.userAgentData, !!window.__codexhostAndroidHostSwitcher)) return () => {};
+    // A popped-out window is a desktop feature: only a phone turns it off, not its width.
+    if (isPoppedOut()) return start();
+    let stop = null, frame = null, done = false;
+    const halt = () => { const s = stop; stop = null; try { s?.(); } catch {} };
+    function check() {
+      if (done) return;
+      if (window.__codexhostAndroidHostSwitcher) return dispose();
+      if (!frame?.isConnected) frame = document.querySelector('[data-cx-region="app"]');
+      if (phoneView(false, frame ? frame.hasAttribute('data-phone') : null, window.innerWidth)) halt();
+      else if (!stop) stop = start() || (() => {});
+    }
+    const watch = new MutationObserver(check);
+    watch.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-phone'] });
+    window.addEventListener('resize', check);
+    function dispose() {
+      if (done) return;
+      done = true;
+      watch.disconnect(); window.removeEventListener('resize', check);
+      web.signal.removeEventListener('abort', dispose);
+      halt();
+    }
+    web.signal.addEventListener('abort', dispose, { once: true });
+    check();
     return dispose;
   }
   // The bar changes the app's own elements only through data-attribute marks, which tabs.css
@@ -131,14 +217,167 @@
     for (const t of tabs) { const r = rootOf(t.id, lineage); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(t); }
     return groups;
   }
-  // Each group's tabs together, main thread first; groups keep the order of their first tab.
+  // Each group's tabs together, main thread first and descendants depth-first under their parent;
+  // groups keep the order of their first tab, and siblings keep their relative order.
   function arrange(tabs, lineage) {
     const out = [];
     for (const [root, members] of groupsOf(tabs, lineage)) {
       const head = members.find(t => t.id === root);
-      if (head) out.push(head);
-      for (const t of members) if (t !== head) out.push(t);
+      const ids = new Set(members.map(t => t.id)), kids = new Map();
+      for (const t of members) {
+        if (t === head) continue;
+        const p = ancestors(t.id, lineage).find(a => ids.has(a)) || (head ? head.id : '');
+        if (!kids.has(p)) kids.set(p, []);
+        kids.get(p).push(t);
+      }
+      const walk = pid => {
+        for (const t of kids.get(pid) || []) { out.push(t); walk(t.id); }
+      };
+      if (head) { out.push(head); walk(head.id); }
+      walk('');
     }
+    return out;
+  }
+  const MAX_DISCOVERED = 50;
+  // Keep discovered subthread order stable across refreshes (sidebar expand/collapse or recency
+  // re-sorting must not shuffle subthreads under the pointer).
+  function stableDiscovered(items, seen) {
+    let max = 0;
+    for (const v of seen.values()) if (v > max) max = v;
+    for (const d of items) if (d && isThread(d.id) && !seen.has(d.id)) seen.set(d.id, ++max);
+    return items.slice().sort((a, b) => (seen.get(a.id) ?? Infinity) - (seen.get(b.id) ?? Infinity));
+  }
+  // Collect live discovered subthreads from sidebar rows, the thread tree, and session-learned
+  // forks. `goneIds` keeps archived/deleted threads from resurrecting after close, while `goneId`
+  // keeps a gone bubble visible while its 404/archived page is on screen. `overflowParents` marks
+  // expanded sidebar parents whose children are truncated behind "Show more".
+  function discoverFrom(rows, tree, learnedInfo, lineage, goneIds, goneId, overflowParents, infoFor) {
+    const disc = [], seenDisc = new Set();
+    const addDisc = (did, info) => {
+      if (!isThread(did) || seenDisc.has(did) || !lineage.has(did)) return;
+      if (goneIds?.has(did) && did !== goneId) return;
+      seenDisc.add(did);
+      const t = { id: did, title: info?.title || '', status: info?.status || '' };
+      if (info?.agent && AGENT.test(info.agent)) t.agent = info.agent;
+      disc.push(t);
+    };
+    for (const [rid, info] of rows) addDisc(rid, info);
+    if (tree) {
+      const treeNodes = tree.nodes && typeof tree.nodes === 'object' ? tree.nodes : null;
+      const hasNodes = treeNodes && Object.keys(treeNodes).length > 0;
+      for (const nid of [...Object.keys(tree.parents || {}), ...Object.keys(tree.handoffs || {}), ...Object.keys(treeNodes || {})]) {
+        const tn = treeNodes?.[nid];
+        if (tn?.archived || tn?.deleted) continue;
+        if (hasNodes && !rows.has(nid) && !Object.hasOwn(treeNodes, nid)) continue;
+        const info = infoFor ? infoFor(nid) : rows.get(nid) || (tn ? {
+          title: tn.title || '', agent: tn.harnessId || '',
+          status: tn.status === 'running' || tn.status === 'waiting' ? tn.status : '',
+        } : { title: '', agent: '', status: '' });
+        addDisc(nid, info);
+      }
+    }
+    for (const [lid, info] of [...learnedInfo]) {
+      if (seenDisc.has(lid)) continue;
+      if (goneIds?.has(lid) && lid !== goneId) continue;
+      const ancs = ancestors(lid, lineage);
+      if (!ancs.length) { learnedInfo.delete(lid); continue; }
+      // Keep previously seen forks while their parent/project is collapsed OR truncated behind "Show more".
+      // If the parent IS expanded without overflow and this child is missing, drop the stale record.
+      if (rows.get(ancs[0])?.open === true && !overflowParents?.has(ancs[0]) && lid !== goneId) {
+        learnedInfo.delete(lid); continue;
+      }
+      if (lid === goneId || overflowParents?.has(ancs[0]) || ancs.some(a => rows.get(a)?.open !== true)) addDisc(lid, info);
+    }
+    return disc;
+  }
+  // Merge live discovered subthreads (from the sidebar or thread tree) into open groups so every
+  // main thread with subthreads shows its badge even before the user opens them. Opened tabs keep
+  // their relative order; discovered subthreads slot in without jumping when one is clicked;
+  // custom Row 2 drag order (`subOrder[root]`) applies without promoting discovered items into `tabs`.
+  function withDiscovered(tabs, lineage, discovered, subOrder) {
+    if (!discovered?.length) return tabs;
+    const openRoots = new Set(tabs.map(t => rootOf(t.id, lineage)));
+    const tabIds = new Set(tabs.map(t => t.id));
+    const discIndex = new Map(), extraByRoot = new Map();
+    discovered.forEach((d, i) => {
+      if (!d || !isThread(d.id)) return;
+      if (!discIndex.has(d.id)) discIndex.set(d.id, i);
+      const r = rootOf(d.id, lineage);
+      if (r === d.id || !openRoots.has(r) || tabIds.has(d.id)) return;
+      if (!extraByRoot.has(r)) extraByRoot.set(r, []);
+      extraByRoot.get(r).push({ ...d, parent: lineage.get(d.id) || d.parent || '', discovered: true });
+    });
+    // Cap per root while preferring active-status (waiting/error/running/done) and newest entries.
+    for (const [r, list] of extraByRoot) {
+      if (list.length <= MAX_DISCOVERED) continue;
+      const keep = new Set(list
+        .map((d, i) => ({ id: d.id, rank: RANK[d.status || ''] || 0, i }))
+        .sort((a, b) => (b.rank - a.rank) || (b.i - a.i))
+        .slice(0, MAX_DISCOVERED)
+        .map(x => x.id));
+      extraByRoot.set(r, list.filter(d => keep.has(d.id)));
+    }
+    if (!extraByRoot.size && !subOrder) return tabs;
+    const out = [];
+    for (const [root, members] of groupsOf(tabs, lineage)) {
+      const extra = extraByRoot.get(root);
+      const custom = subOrder?.[root];
+      if (!extra && !custom?.length) { out.push(...members); continue; }
+      const head = members.find(t => t.id === root);
+      const subs = members.filter(t => t !== head);
+      if (extra) {
+        for (const d of extra) {
+          const idx = discIndex.get(d.id);
+          const at = subs.findIndex(s => discIndex.has(s.id) && discIndex.get(s.id) > idx);
+          if (at < 0) subs.push(d); else subs.splice(at, 0, d);
+        }
+      }
+      if (custom?.length) {
+        const rank = new Map(custom.map((id, i) => [id, i]));
+        const ordered = [], tail = [];
+        for (const s of subs) (rank.has(s.id) ? ordered : tail).push(s);
+        ordered.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+        subs.length = 0; subs.push(...ordered, ...tail);
+      }
+      if (head) out.push(head);
+      out.push(...subs);
+    }
+    return arrange(out, lineage);
+  }
+  // Reorder a subthread in Row 2 without promoting discovered siblings into `tabs` (and therefore
+  // without ever touching MAX_TABS): records the group's Row 2 order in `subOrder` and only reorders
+  // already-opened tabs of that group in `tabs`.
+  function dropMember(tabs, viewTabs, lineage, plan, to, subOrder) {
+    if (!plan || plan.kind !== 'member' || to === plan.from) return { tabs, subOrder };
+    const nextView = arrange(applyDrop(viewTabs, lineage, plan, to), lineage);
+    const root = rootOf(plan.units[plan.from][0], lineage);
+    const order = nextView.filter(t => t.id !== root && rootOf(t.id, lineage) === root).map(t => t.id);
+    const rank = new Map(order.map((id, i) => [id, i]));
+    const groups = groupsOf(arrange(tabs, lineage), lineage);
+    const nextTabs = [];
+    for (const [r, members] of groups) {
+      if (r !== root) { nextTabs.push(...members); continue; }
+      const head = members.find(t => t.id === root);
+      const subs = members.filter(t => t !== head);
+      const known = [], rest = [];
+      for (const s of subs) (rank.has(s.id) ? known : rest).push(s);
+      known.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+      if (head) nextTabs.push(head);
+      nextTabs.push(...known, ...rest);
+    }
+    return { tabs: arrange(nextTabs, lineage), subOrder: { ...subOrder, [root]: order } };
+  }
+  // Insert a newly opened tab without jumping past sibling tabs that already sat after it on screen.
+  function insertTab(tabs, tab, entries, lineage) {
+    const out = tabs.slice();
+    const pos = entries.findIndex(e => e.id === tab.id);
+    if (pos >= 0) {
+      const root = rootOf(tab.id, lineage);
+      const after = new Set(entries.slice(pos + 1).filter(e => !e.head && e.root === root).map(e => e.id));
+      const at = out.findIndex(t => after.has(t.id));
+      if (at >= 0) { out.splice(at, 0, tab); return out; }
+    }
+    out.push(tab);
     return out;
   }
   // A subthread tab whose main thread has no tab gets one, made by `make` (null: leave it out).
@@ -208,8 +447,13 @@
     const u = units[from], next = from < hi ? units[from + 1] : null, prev = from > lo ? units[from - 1] : null;
     return next ? next.left - u.left - u.width : prev ? u.left - prev.left - prev.width : 0;
   }
+  // Same-row order for "Close tabs to the right": Row 1 has main tabs, Row 2 has the open group's subthreads.
+  function rowOrder(entries, id) {
+    const e = entries.find(x => x.id === id);
+    return e ? entries.filter(x => x.head === e.head).map(x => x.id) : [];
+  }
   // The tabs a close action takes. A tab always goes with the tabs that hang from it, so closing a
-  // main thread's tab closes its group. `order`: the tabs as shown, for "to the right".
+  // main thread's tab closes its group. `order`: the same-row tabs as shown, for "to the right".
   function closing(tabs, lineage, id, kind, order) {
     const all = tabs.map(t => t.id);
     const under = x => all.filter(y => y === x || ancestors(y, lineage).includes(x));
@@ -219,26 +463,49 @@
     if (kind === 'right') { const at = order.indexOf(id); return new Set(at < 0 ? [] : order.slice(at + 1).flatMap(under)); }
     return new Set();
   }
-  // After the selected tab closes: a neighbour in its own group (right, then left), else any neighbour.
-  function pickNext(order, removed, from, lineage) {
+  // After the selected tab closes: prefer an opened neighbour in its own group (right, then left),
+  // else any opened neighbour. Passing `opened` keeps closing a tab from auto-opening a discovered bubble.
+  function pickNext(order, removed, from, lineage, opened) {
     const at = order.indexOf(from), root = rootOf(from, lineage);
     const right = at < 0 ? order : order.slice(at + 1), left = order.slice(0, Math.max(at, 0)).reverse();
-    const ok = x => !removed.has(x), mine = x => ok(x) && rootOf(x, lineage) === root;
+    const ok = x => !removed.has(x) && (!opened || opened.has(x)), mine = x => ok(x) && rootOf(x, lineage) === root;
     return right.find(mine) || left.find(mine) || right.find(ok) || left.find(ok) || '';
   }
-  // Dragging a lead tab moves its whole group among the groups; a subthread tab moves among the
-  // shown subthread tabs of its group only. Units are lists of tab ids that move together.
-  function dragPlan(entries, id) {
-    const at = entries.findIndex(e => e.id === id), e = entries[at];
+  // Dragging a main tab in Row 1 moves its whole group among the groups; dragging a subthread tab
+  // in Row 2 moves it (with any shown descendants) among siblings that share the same shown parent.
+  // Units are lists of tab ids that move together within their row.
+  function dragPlan(entries, id, lineage) {
+    const e = entries.find(x => x.id === id);
     if (!e) return null;
     if (e.head) {
-      const units = [];
-      for (const x of entries) { if (x.head) units.push([x.id]); else units[units.length - 1].push(x.id); }
-      return { kind: 'group', units, from: units.findIndex(u => u[0] === id), lo: 0, hi: units.length - 1 };
+      const heads = entries.filter(x => x.head);
+      return { kind: 'group', units: heads.map(x => [x.id]), from: heads.findIndex(x => x.id === id), lo: 0, hi: heads.length - 1 };
     }
-    const lo = entries.findIndex(x => !x.head && x.root === e.root);
-    let hi = lo; while (entries[hi + 1] && !entries[hi + 1].head && entries[hi + 1].root === e.root) hi++;
-    return { kind: 'member', units: entries.map(x => [x.id]), from: at, lo, hi };
+    const subs = entries.filter(x => !x.head && x.root === e.root);
+    const subSet = new Set(subs.map(x => x.id));
+    const parentIn = x => lineage ? (ancestors(x.id, lineage).find(a => subSet.has(a)) || '') : (subSet.has(x.parent) ? x.parent : '');
+    const underOf = (x, anc) => x.id === anc || (lineage ? ancestors(x.id, lineage).includes(anc) : x.parent === anc);
+    const targetParent = parentIn(e);
+    const units = [];
+    let lo = -1, hi = -1, from = -1;
+    for (let i = 0; i < subs.length; ) {
+      const x = subs[i];
+      if (parentIn(x) === targetParent) {
+        const block = [x.id];
+        let j = i + 1;
+        while (j < subs.length && underOf(subs[j], x.id)) block.push(subs[j++].id);
+        const u = units.length;
+        units.push(block);
+        if (lo < 0) lo = u;
+        hi = u;
+        if (x.id === id) from = u;
+        i = j;
+      } else {
+        units.push([x.id]);
+        i++;
+      }
+    }
+    return from < 0 ? null : { kind: 'member', units, from, lo, hi };
   }
   // The tab list after a drop of unit `plan.from` at unit index `to`.
   function applyDrop(tabs, lineage, plan, to) {
@@ -306,10 +573,33 @@
     try { for (const [k, v] of Object.entries(JSON.parse(raw || '{}') || {})) if (isThread(k) && typeof v === 'boolean') out[k] = v; } catch {}
     return out;
   }
-  // ⌘1–⌘8 pick a shown tab by position, ⌘9 the last one.
-  function shortcutTarget(entries, digit) { return (digit === '9' ? entries[entries.length - 1] : entries[Number(digit) - 1])?.id || ''; }
-  if (options?.test) return { STRINGS, KEYS, fmt, ancestors, rootOf, arrange, addHeads, trimTabs, shown, closing, pickNext,
-    dragPlan, applyDrop, followSidebar, toggleAction, collapseLeavesAll, unitGap, rowFacts, lineageFrom, learn, stored, valid, restoreGroups, shortcutTarget, urgent };
+  function restoreSubOrder(raw) {
+    const out = {};
+    try {
+      for (const [k, v] of Object.entries(JSON.parse(raw || '{}') || {})) {
+        if (!isThread(k) || !Array.isArray(v)) continue;
+        const ids = v.filter(x => isThread(x) && x !== k).slice(0, MAX_DISCOVERED + MAX_TABS);
+        if (ids.length) out[k] = [...new Set(ids)];
+      }
+    } catch {}
+    return out;
+  }
+  // Align Row 2 directly under the expanded parent tab, clamping so subthread tabs keep room on the right.
+  function subIndent(barWidth, desired, count, basePad = 14) {
+    if (!(barWidth > 0) || !(count > 0)) return basePad;
+    const needed = count * 184 + Math.max(0, count - 1) * 2;
+    // Reserve 14px for the L-branch mark + gap, and 12px for trailing padding.
+    const maxIndent = Math.max(basePad, Math.floor(barWidth - 26 - needed));
+    return Math.max(basePad, Math.min(Math.round(desired), maxIndent));
+  }
+  // ⌘1–⌘8 pick a main tab in Row 1 by position, ⌘9 the last main tab; expanding subthreads below never shifts them.
+  function shortcutTarget(entries, digit) {
+    const heads = entries.filter(e => e.head);
+    return (digit === '9' ? heads[heads.length - 1] : heads[Number(digit) - 1])?.id || '';
+  }
+  if (options?.test) return { phoneDevice, phoneView, STRINGS, KEYS, fmt, ancestors, rootOf, arrange, stableDiscovered, discoverFrom, withDiscovered, dropMember, insertTab, addHeads, trimTabs, shown, rowOrder, closing, pickNext,
+    dragPlan, applyDrop, followSidebar, toggleAction, collapseLeavesAll, unitGap, rowFacts, lineageFrom, learn, stored, valid, restoreGroups, restoreSubOrder, subIndent, shortcutTarget, urgent };
+  if (web && !options.gated) return phoneGate(() => installTabs(navigate, { ...options, gated: true }));
   // Titles stored by older versions for threads without a name; shown in the current language now.
   const OLD_UNTITLED = new Set(['未命名对话']);
   let str = {}, lang = '';
@@ -332,15 +622,19 @@
   // suppressed: tabs just closed; the app's thread is not added back while it is one of them (or in
   // the group of one), until the app has moved on.
   let tabs = [], active = '', appActive = '', pending = null, scrolledTo = '';
-  let disposed = false, timer = 0, saved = '', savedGroups = '';
+  let disposed = false, timer = 0, subEnterTimer = 0, saved = '', savedGroups = '', savedSubOrder = '';
   const suppressed = new Set();
   try { tabs = JSON.parse(store.getItem(key) || '[]').filter(valid).slice(-MAX_TABS).map(stored); } catch {}
   for (const tab of tabs) if (OLD_UNTITLED.has(tab.title)) tab.title = '';
   // Subthread groups: lineage (thread -> parent), what the sidebar taught us this session, which
-  // groups are expanded (saved per main thread; absent means collapsed), and what the bar shows.
-  const groupKey = key + ':groups', learned = new Map(), sideSeen = new Map();
+  // groups are expanded (saved per main thread; absent means collapsed), custom Row 2 drag order
+  // per main thread, stable first-seen discovery sequence, and what the bar shows.
+  const groupKey = key + ':groups', subOrderKey = key + ':suborder', learned = new Map(), learnedInfo = new Map(), sideSeen = new Map(), firstSeen = new Map();
   const expanded = restoreGroups(store.getItem(groupKey));
-  let lineage = lineageFrom(new Map(), null, tabs, learned), entries = [];
+  let subOrder = restoreSubOrder(store.getItem(subOrderKey));
+  let lineage = lineageFrom(new Map(), null, tabs, learned), discovered = [], viewTabs = tabs, entries = [], subRoot = '';
+  const tabById = id => viewTabs.find(t => t.id === id) || tabs.find(t => t.id === id) || null;
+  function syncView() { viewTabs = withDiscovered(tabs, lineage, discovered, subOrder); }
   function blocked(id) { return !!id && (suppressed.has(id) || (suppressed.size > 0 && suppressed.has(rootOf(id, lineage)))); }
   function release() { if (!blocked(appActive)) suppressed.clear(); }
   function visible(el) { return el && !el.closest('[data-app-shell-active-page="false"], [inert]') && el.getBoundingClientRect().width > 0; }
@@ -491,10 +785,12 @@
   // A draft (CodexHost Web's new chat before its first message) has a tab but is never saved.
   function persist() {
     try { const value = JSON.stringify(tabs.filter(t => !t.draft).map(stored)); if (value !== saved) { store.setItem(key, value); saved = value; } } catch {}
-    // Expand states are kept for main threads that still have a tab.
+    // Expand states and custom Row 2 order are kept for main threads that still have a tab.
     const roots = new Set(tabs.map(t => rootOf(t.id, lineage)));
     for (const r of Object.keys(expanded)) if (!roots.has(r)) delete expanded[r];
+    for (const r of Object.keys(subOrder)) if (!roots.has(r)) delete subOrder[r];
     try { const value = JSON.stringify(expanded); if (value !== savedGroups) { store.setItem(groupKey, value); savedGroups = value; } } catch {}
+    try { const value = JSON.stringify(subOrder); if (value !== savedSubOrder) { store.setItem(subOrderKey, value); savedSubOrder = value; } } catch {}
   }
   // After the tab list or the lineage changed: every tab records its parent, a subthread tab gets
   // its main thread's tab (`make`), groups sit together, and the oldest tabs go over the limit.
@@ -503,29 +799,37 @@
     tabs = arrange(addHeads(tabs, lineage, r => blocked(r) || !isThread(r) ? null : make(r)), lineage);
     if (tabs.length > MAX_TABS) tabs = trimTabs(tabs, lineage, active, MAX_TABS);
   }
-  // Show or hide a group's subthread tabs. A group that is not on screen opens its main thread too.
+  // Show or hide a group's subthread tabs below the main row. A group that is not on screen opens its main thread too.
   function toggleGroup(id) {
-    const root = rootOf(id, lineage), act = toggleAction(tabs, lineage, active || appActive, r => expanded[r] === true, id);
+    const root = rootOf(id, lineage), act = toggleAction(viewTabs, lineage, active || appActive, r => expanded[r] === true, id);
     expanded[root] = act.expand;
     persist();
     if (act.go) go(act.go);
-    render();
+    render(); layout();
     if (expanded[root]) {
-      const last = entries.filter(e => e.root === root).at(-1);
-      reveal(nodes.get(last?.id)?.item); reveal(nodes.get(id)?.item);
+      reveal(nodes.get(id)?.item);
+      const firstSub = entries.find(e => !e.head && e.root === root);
+      reveal(nodes.get(active === root ? firstSub?.id : active)?.item || nodes.get(firstSub?.id)?.item);
     }
   }
   const icon = {
     close: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     plus: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    chevron: '<svg class="rt-chev" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M3 1.5 5.5 4 3 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    chevron: '<svg class="rt-chev" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   const style = css ? Object.assign(document.createElement('style'), { textContent: css }) : null;
   const bar = document.createElement('nav');
   bar.id = 'ruoyu-chat-tabs';
-  const list = document.createElement('div'); list.className = 'rt-list'; list.setAttribute('role','tablist'); bar.append(list);
-  const add = document.createElement('button'); add.className = 'rt-add'; add.innerHTML = icon.plus;
-  add.addEventListener('click', () => newChat(), opts); bar.append(add);
+  const mainRow = document.createElement('div'); mainRow.className = 'rt-row rt-main';
+  const list = document.createElement('div'); list.className = 'rt-list'; list.setAttribute('role', 'tablist');
+  const add = document.createElement('button'); add.className = 'rt-add'; add.type = 'button'; add.innerHTML = icon.plus;
+  add.addEventListener('click', () => newChat(), opts);
+  mainRow.append(list, add);
+  const subBar = document.createElement('div'); subBar.id = 'ruoyu-chat-tabs-sub'; subBar.className = 'rt-row rt-sub'; subBar.hidden = true;
+  const subMark = document.createElement('span'); subMark.className = 'rt-sub-mark'; subMark.setAttribute('aria-hidden', 'true');
+  const subList = document.createElement('div'); subList.className = 'rt-list rt-sub-list'; subList.setAttribute('role', 'tablist');
+  subBar.append(subMark, subList);
+  bar.append(mainRow, subBar);
   const menu = document.createElement('div'); menu.id = 'ruoyu-chat-tabs-menu'; menu.hidden = true;
   // role="menu" only while it is open: CodexHost treats any [role="menu"] in the page as an open
   // menu and blocks its keyboard shortcuts and menu bar commands, even when the element is hidden.
@@ -586,8 +890,8 @@
   }
   // `at`: the screen point where a dragged tab was dropped. The window opens under it.
   function popout(id, at) {
-    const tab = tabs.find(t => t.id === id); if (!tab || !popper || !canPop(tab)) return;
-    const w = Math.round(Math.min(Math.max(innerWidth * 0.7, 560), 1000));
+    const tab = tabById(id); if (!tab || !popper || !canPop(tab)) return;
+    const w = Math.round(Math.min(Math.max(innerWidth * 0.7, 640), 1000));
     const h = Math.round(Math.min(Math.max(innerHeight * 0.85, 480), 900));
     const x = Math.round(at ? at.x - Math.min(160, w / 4) : window.screenX + 48);
     const y = Math.round(at ? at.y - 14 : window.screenY + 48);
@@ -599,7 +903,8 @@
   // A group chat has no window of its own.
   function canPop(tab) { return !tab.draft && !isGroup(tab.id) && !(!web && tab.id.startsWith(CLIENT)); }
   function labels() {
-    bar.setAttribute('aria-label', str.bar); add.title = str.add; add.setAttribute('aria-label', str.add);
+    bar.setAttribute('aria-label', str.bar);
+    add.title = str.add; add.setAttribute('aria-label', str.add);
   }
   labels();
   // Follow a language change in the app's settings without a reload.
@@ -607,7 +912,9 @@
   langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   let spaced, background = '', observed = null;
   // Follows the main surface when the sidebar is dragged or toggled, without waiting for the next poll.
-  const resized = new ResizeObserver(() => layout());
+  const resized = new ResizeObserver(() => {
+    if (web) { alignSub(); if (goneId) placeGone(); } else layout();
+  });
   function layout() {
     if (disposed) return;
     if (web) return webLayout();
@@ -658,7 +965,9 @@
       slot.container.append(bar);
     }
     if (header && slot.container.previousSibling !== header) host.insertBefore(slot.container, header.nextSibling);
-    if (goneId) { if (observed !== host) { observed = host; resized.disconnect(); resized.observe(host); } placeGone(); }
+    if (observed !== host) { observed = host; resized.disconnect(); resized.observe(host); }
+    if (goneId) placeGone();
+    alignSub();
   }
   function go(id) {
     if (!id) return;
@@ -679,7 +988,9 @@
   // shows a toast) and a deleted one opens an error bar, so the tab shows its own page instead: the
   // duck, a 404, what happened, and for an archived thread a button that brings it back.
   // The extension API has no archive state, so this asks the Web UI's own API, as the page does.
-  const gone = new Map();  // thread id -> 'archived' | 'deleted', learned when its tab was picked
+  // `goneIds` keeps confirmed archived/deleted threads out of discovery even after their tab is
+  // closed, until they reappear in the sidebar or are unarchived.
+  const gone = new Map(), goneIds = new Set();
   let goneId = '', goneFrom = '', panel = null, sessionsAt = 0, sessionsReq = null;
   // randomUUID needs a secure context; CodexHost reached over plain http on the LAN is not one.
   function uuid() {
@@ -737,9 +1048,9 @@
     if (!webRows().has(id)) {
       const state = await threadState(id);
       if (disposed || (pending ? pending.id : active) !== id) return;
-      if (state) { gone.set(id, state); return showGone(id); }
+      if (state) { gone.set(id, state); goneIds.add(id); return showGone(id); }
     }
-    gone.delete(id);
+    gone.delete(id); goneIds.delete(id);
     openThread(id);
   }
   const duck = '<svg class="rt-gone-duck" viewBox="70 120 884 800" aria-hidden="true"><g transform="translate(150 40) scale(.72)"><g stroke="#30363B" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path d="M590 200C585 182 572 170 556 160M596 200C596 182 604 168 616 158" fill="none"/><path d="M160 525C200 530 220 560 258 578C330 575 410 560 425 505C435 460 405 420 410 340C420 250 495 205 595 205C690 205 760 275 768 380L752 470C745 500 735 525 745 555C790 650 790 760 640 815C520 855 330 850 230 805C130 760 120 660 192 607C165 590 140 560 150 535Z" fill="#FCFCFC"/><path d="M764 380C812 385 860 402 885 430C852 458 805 470 756 465Z" fill="#FFB547"/><ellipse cx="667" cy="348" rx="13" ry="17" fill="#30363B" stroke="none"/><ellipse cx="640" cy="418" rx="25" ry="13" fill="#FFD5C2" stroke="none"/></g></g><g stroke="#30363B" stroke-width="22" stroke-linejoin="round"><path d="M90 690H934" stroke-linecap="round"/><path d="M110 690L140 610Q148 590 170 590H330Q352 590 360 610L390 690" fill="#E8F1FF"/><path d="M370 690L400 600Q408 578 432 578H640Q664 578 672 600L702 690" fill="#007AFF"/><path d="M682 690L712 610Q720 590 742 590H880Q902 590 910 610L934 690" fill="#E8F1FF"/><rect x="90" y="690" width="844" height="210" rx="34" fill="#fff"/></g><g fill="#E5E8ED"><rect x="150" y="750" width="420" height="26" rx="13"/><rect x="150" y="806" width="300" height="26" rx="13"/></g></svg>';
@@ -754,7 +1065,7 @@
   }
   function fillGone() {
     if (!panel || !goneId) return;
-    const state = gone.get(goneId), tab = tabs.find(t => t.id === goneId), archived = state === 'archived';
+    const state = gone.get(goneId), tab = tabById(goneId), archived = state === 'archived';
     panel.dataset.state = state;
     panel.querySelector('h2').textContent = archived ? str.archivedTitle : isGroup(goneId) ? str.groupDeleted : str.deletedTitle;
     const name = panel.querySelector('.rt-gone-name'); name.textContent = tab?.title || ''; name.hidden = !tab?.title;
@@ -787,7 +1098,7 @@
     const note = panel?.querySelector('.rt-gone-note');
     try { await rpc('workspace/unarchiveSession', { request: { sessionId: id, scope: 'single' } }); }
     catch { b.disabled = false; if (note) note.textContent = str.unarchiveFailed; return; }
-    gone.delete(id); sessionsReq = null;
+    gone.delete(id); goneIds.delete(id); sessionsReq = null;
     // The Web UI learns of the change from its workspace feed a moment later and refuses to open
     // the thread until then: wait for its sidebar row, then open it.
     const until = performance.now() + 4000;
@@ -795,19 +1106,30 @@
     if (disposed || goneId !== id) return;
     hideGone(); pending = { id, at: performance.now() }; openThread(id); render();
   }
-  // Closing a tab closes the tabs that hang from it (a main thread's tab: its whole group).
-  function close(id) { if (tabs.some(t => t.id === id)) closeIds(closing(tabs, lineage, id, 'close', entries.map(e => e.id))); }
-  function closeKind(id, kind) { closeIds(closing(tabs, lineage, id, kind, entries.map(e => e.id)), kind === 'all' ? '' : id); }
-  // Close several tabs at once; if the selected one goes, `prefer` (else a neighbour) becomes the selection.
+  // Closing an opened tab closes the opened tabs that hang from it (a main tab: its whole group).
+  // Closing an opened subthread demotes it back to a discovered bubble rather than hiding it forever.
+  function close(id) {
+    if (tabs.some(t => t.id === id)) return closeIds(closing(tabs, lineage, id, 'close', rowOrder(entries, id)));
+    if (id === goneId) {
+      gone.delete(id); learnedInfo.delete(id); hideGone();
+      active = appActive;
+      discovered = discovered.filter(d => !goneIds.has(d.id));
+      syncView(); render(); layout();
+    }
+  }
+  function closeKind(id, kind) { closeIds(closing(tabs, lineage, id, kind, rowOrder(entries, id)), kind === 'all' ? '' : id); }
+  // Close several opened tabs at once; if the selected one goes, `prefer` (else an opened neighbour) becomes the selection.
   function closeIds(ids, prefer = '') {
     if (!ids.size) return;
     const order = entries.map(e => e.id), was = active;
-    for (const x of ids) suppressed.add(x);
-    tabs = tabs.filter(t => !ids.has(t.id)); persist();
+    for (const x of ids) { suppressed.add(x); gone.delete(x); }
+    tabs = tabs.filter(t => !ids.has(t.id));
+    syncView(); persist();
     if (ids.has(goneId)) hideGone();
     if (ids.has(was)) {
       active = ''; pending = null;
-      const next = prefer && !ids.has(prefer) && tabs.some(t => t.id === prefer) ? prefer : pickNext(order, ids, was, lineage) || tabs[0]?.id;
+      const opened = new Set(tabs.map(t => t.id));
+      const next = prefer && !ids.has(prefer) && opened.has(prefer) ? prefer : pickNext(order, ids, was, lineage, opened) || tabs[0]?.id;
       if (next) go(next); else newChat();
     }
     render(); layout();
@@ -832,21 +1154,40 @@
     n = { item, open, dot, label, kids, kidsDot, kidsN, x, title: null, lang: '', kind: null, agentName: '', kidsKey: '', closeKey: '' }; nodes.set(id, n);
     return n;
   }
-  function shortcut(i) { return i < 8 ? `⌘${i + 1}` : i === entries.length - 1 ? '⌘9' : ''; }
+  function shortcut(i, total) { return i < 8 ? `⌘${i + 1}` : i === total - 1 ? '⌘9' : ''; }
   function flag(el, cls, on) { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); }
   function setDot(dot, status) {
     if (dot.hidden === !!status) dot.hidden = !status;
     if ((dot.dataset.state || '') !== status) { if (status) dot.dataset.state = status; else delete dot.dataset.state; }
   }
+  function reconcile(box, items) {
+    let ref = box.firstElementChild;
+    for (const e of items) {
+      const item = nodes.get(e.id).item;
+      if (item === ref) ref = ref.nextElementSibling; else box.insertBefore(item, ref);
+    }
+  }
   function render() {
-    entries = shown(tabs, lineage, active, r => expanded[r] === true);
+    entries = shown(viewTabs, lineage, active, r => expanded[r] === true);
     const ids = new Set(entries.map(e => e.id));
     for (const [id, n] of nodes) if (!ids.has(id)) { n.item.remove(); nodes.delete(id); }
-    // The group on screen, when some of its subthread tabs show, is drawn as one band.
-    const band = entries.find(e => !e.head)?.root, inBand = entries.filter(e => e.root === band);
-    const titleOf = id => { const t = tabs.find(x => x.id === id); return t ? t.title || str.untitled : ''; };
-    entries.forEach((e, i) => {
+    // Row 1 holds main tabs; Row 2 expands downward with the open group's subthread tabs.
+    const heads = entries.filter(e => e.head), subs = entries.filter(e => !e.head);
+    const nextSubRoot = subs[0]?.root || '';
+    subRoot = nextSubRoot;
+    const wasSubHidden = subBar.hidden;
+    const titleOf = id => { const t = tabById(id); return t ? t.title || str.untitled : ''; };
+    const headIndex = new Map(heads.map((e, i) => [e.id, i]));
+    const focused = document.activeElement;
+    const headFocused = list.contains(focused) ? focused.dataset?.id : '';
+    const subFocused = subList.contains(focused) ? focused.dataset?.id : '';
+    const headFocusId = (headFocused && heads.some(e => e.id === headFocused)) ? headFocused
+      : heads.find(e => e.id === active)?.id || heads.find(e => e.root === subRoot)?.id || heads[0]?.id || '';
+    const subFocusId = (subFocused && subs.some(e => e.id === subFocused)) ? subFocused
+      : subs.find(e => e.id === active)?.id || subs[0]?.id || '';
+    for (const e of entries) {
       const tab = e.tab, n = node(tab.id), title = tab.draft ? str.add : tab.title || str.untitled, on = tab.id === active;
+      const isGroupOpen = e.head && e.root === subRoot, ancestorOn = isGroupOpen && !on, isDisc = !!tab.discovered;
       if (n.title !== title || n.lang !== lang) {
         n.title = title; n.lang = lang; n.label.textContent = title;
         n.open.setAttribute('aria-label', title); n.closeKey = '';
@@ -856,6 +1197,7 @@
         n.closeKey = closeKey; n.x.title = e.kids ? str.closeGroup : str.closeTip;
         n.x.setAttribute('aria-label', (e.kids ? str.closeGroup + ': ' : str.closeLabel) + title);
       }
+      if (n.x.hidden !== isDisc) n.x.hidden = isDisc;
       const kind = isGroup(tab.id) ? GROUP : tab.agent || '';
       if (n.kind !== kind) {
         n.open.querySelector('.rt-agent')?.remove();
@@ -866,42 +1208,81 @@
       }
       // running: spinner; waiting: needs the user; error; done: finished and not read yet.
       setDot(n.dot, tab.status || '');
-      const kidsKey = e.kids ? [e.kids, e.open, e.summary, lang].join('|') : '';
+      const kidsKey = e.kids ? [e.kids, e.open, e.summary, isGroupOpen, lang].join('|') : '';
       if (n.kidsKey !== kidsKey) {
         n.kidsKey = kidsKey; n.kids.hidden = !e.kids;
         if (e.kids) {
           const label = fmt(e.open ? str.subsHide : str.subsShow, { n: e.kids });
           n.kidsN.textContent = String(e.kids); n.kids.title = label; n.kids.setAttribute('aria-label', label);
           n.kids.setAttribute('aria-expanded', String(e.open)); setDot(n.kidsDot, e.summary);
-        }
+          if (isGroupOpen) n.kids.setAttribute('aria-controls', subBar.id); else n.kids.removeAttribute('aria-controls');
+        } else n.kids.removeAttribute('aria-controls');
       }
       flag(n.item, 'rt-gone', gone.has(tab.id));
       flag(n.item, 'rt-child', !e.head);
-      flag(n.item, 'rt-band', e.root === band);
-      flag(n.item, 'rt-band-end', e.root === band && inBand.at(-1) === e);
-      if (n.item.classList.contains('rt-active') !== on) {
-        n.item.classList.toggle('rt-active', on);
-        n.open.setAttribute('aria-selected', String(on));
-        if (on) n.open.setAttribute('aria-current', 'page'); else n.open.removeAttribute('aria-current');
+      flag(n.item, 'rt-discovered', isDisc);
+      flag(n.item, 'rt-nested', !e.head && e.depth >= 2);
+      flag(n.item, 'rt-group-open', isGroupOpen);
+      flag(n.item, 'rt-ancestor-active', ancestorOn);
+      if (!e.head && e.depth >= 2) n.item.dataset.depth = String(e.depth); else delete n.item.dataset.depth;
+      if (n.item.classList.contains('rt-active') !== on) n.item.classList.toggle('rt-active', on);
+      const wantSel = String(on), wantCur = on ? 'page' : ancestorOn ? 'true' : '';
+      const wantTabIndex = e.id === (e.head ? headFocusId : subFocusId) ? 0 : -1;
+      if (n.open.tabIndex !== wantTabIndex) n.open.tabIndex = wantTabIndex;
+      if (n.open.getAttribute('aria-selected') !== wantSel) n.open.setAttribute('aria-selected', wantSel);
+      if ((n.open.getAttribute('aria-current') || '') !== wantCur) {
+        if (wantCur) n.open.setAttribute('aria-current', wantCur); else n.open.removeAttribute('aria-current');
       }
       const of = e.head ? '' : fmt(str.subOf, { t: titleOf(e.parent) || titleOf(e.root) });
       if ((n.open.getAttribute('aria-description') || '') !== of) { if (of) n.open.setAttribute('aria-description', of); else n.open.removeAttribute('aria-description'); }
-      const tip = [title, of, n.agentName, shortcut(i)].filter(Boolean).join(' · ');
+      const keyHint = e.head ? shortcut(headIndex.get(e.id), heads.length) : '';
+      const tip = [title, of, n.agentName, keyHint].filter(Boolean).join(' · ');
       if (n.item.title !== tip) n.item.title = tip;
-    });
-    let ref = list.firstElementChild;
-    for (const e of entries) {
-      const item = nodes.get(e.id).item;
-      if (item === ref) ref = ref.nextElementSibling; else list.insertBefore(item, ref);
     }
+    reconcile(list, heads);
+    reconcile(subList, subs);
+    const focusInSub = !subs.length && subBar.contains(document.activeElement);
+    subBar.hidden = !subs.length;
+    if (subs.length) {
+      bar.dataset.rows = '2';
+      subList.setAttribute('aria-label', fmt(str.subOf, { t: titleOf(subRoot) }));
+      if (wasSubHidden) {
+        subBar.classList.add('rt-sub-enter');
+        clearTimeout(subEnterTimer);
+        subEnterTimer = setTimeout(() => subBar.classList.remove('rt-sub-enter'), 180);
+      }
+    } else {
+      delete bar.dataset.rows;
+      clearTimeout(subEnterTimer);
+      subBar.classList.remove('rt-sub-enter');
+      if (focusInSub) (nodes.get(active)?.open || list.querySelector('.rt-open[tabindex="0"]') || list.querySelector('.rt-open'))?.focus({ preventScroll: true });
+    }
+    if (goneId && wasSubHidden !== subBar.hidden) placeGone();
     // Scroll only when the selection changes, so a manually scrolled bar stays where the user left it.
-    if (active !== scrolledTo) { scrolledTo = active; reveal(nodes.get(active)?.item); }
+    if (active !== scrolledTo) {
+      scrolledTo = active;
+      reveal(nodes.get(active)?.item);
+      if (subRoot && active !== subRoot) reveal(nodes.get(subRoot)?.item);
+    }
+    alignSub();
+  }
+  let lastSubIndent = '';
+  function alignSub() {
+    if (subBar.hidden || !subRoot) return;
+    const headEl = nodes.get(subRoot)?.item; if (!headEl) return;
+    const br = subBar.getBoundingClientRect(), pr = headEl.getBoundingClientRect();
+    if (!(br.width > 0) || !(pr.width > 0)) return;
+    const rtl = getComputedStyle(subBar).direction === 'rtl';
+    const offset = rtl ? br.right - pr.right : pr.left - br.left;
+    // +8px aligns the vertical stem of the └ branch directly under the parent tab's icon/label start.
+    const px = `${subIndent(br.width, offset + 8, subList.childElementCount)}px`;
+    if (px !== lastSubIndent) { lastSubIndent = px; subBar.style.setProperty('--rt-sub-indent', px); }
   }
   function reveal(item) {
-    if (!item) return;
+    const box = item?.closest('.rt-list'); if (!box) return;
     const left = item.offsetLeft, right = left + item.offsetWidth;
-    if (left < list.scrollLeft) list.scrollLeft = left - 4;
-    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth + 4;
+    if (left < box.scrollLeft) box.scrollLeft = left - 4;
+    else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth + 4;
   }
   function refresh() {
     if (disposed) return;
@@ -973,6 +1354,7 @@
     // The Codex desktop app's sidebar reports no parents: tabs only group by what they remember.
     lineage = lineageFrom(new Map(), null, tabs, learned);
     regroup(r => ({ id: r, title: byId.get(r)?.getAttribute(attr + 'title') || '' }));
+    discovered = []; syncView();
     render(); persist(); layout();
   }
   // Codex desktop app: the row carries the indicator it shows, by priority, in data-sidebar-indicator:
@@ -993,12 +1375,18 @@
   let tree = null;
   const ROW_KEY = /^(?:session|recent):/;
   const WEB_STATUS = { ongoing: 'running', warning: 'waiting', done: 'done' };
-  function webRows() {
+  function webRows(overflowParents) {
     const rows = new Map();
     for (const r of document.querySelectorAll('[data-cx-region="sidebar"] :is([data-row-key^="session:"], [data-row-key^="recent:"])')) {
       const key = r.getAttribute('data-row-key');
       // A parent's "Show more" button under its children has the key "session:overflow-children:<id>".
-      if (r.hasAttribute('data-thread-children-more') || key.includes('overflow-children:')) continue;
+      if (r.hasAttribute('data-thread-children-more') || key.includes('overflow-children:')) {
+        if (overflowParents) {
+          const pid = r.getAttribute('data-thread-parent') || key.replace(/^session:overflow-children:/, '');
+          if (isThread(pid)) overflowParents.add(pid);
+        }
+        continue;
+      }
       const id = key.replace(ROW_KEY, '');
       const status = r.querySelector('[data-session-status]')?.getAttribute('data-session-status') || '';
       const info = { title: r.querySelector('[data-session-title]')?.textContent.trim() || '',
@@ -1036,16 +1424,23 @@
   // that thread takes over the draft's tab. Leaving the draft unsent drops its tab.
   let lastActive = '';
   function webRefresh() {
-    const session = web.session.getActive(), rows = webRows(), groups = groupRows(), group = openGroup();
+    const overflowParents = new Set();
+    const session = web.session.getActive(), rows = webRows(overflowParents), groups = groupRows(), group = openGroup();
     // A group chat is a main panel of its own: no session is active while it shows.
     const current = group || (session && ID.test(session.id) ? session.id : ''), blank = !group && !!session?.isBlank;
     appActive = current;
     if (pending && (pending.id === appActive || performance.now() - pending.at > 1500)) pending = null;
     let id = pending ? pending.id : appActive;
     // The page of a gone thread stays up until the app itself moves (the sidebar, a new chat).
-    if (goneId) { if (appActive !== goneFrom || !tabs.some(t => t.id === goneId)) hideGone(); else id = goneId; }
+    if (goneId) { if (appActive !== goneFrom || (!tabById(goneId) && !gone.has(goneId))) hideGone(); else id = goneId; }
     // Parents first: they decide which tabs are closed groups and which thread is in whose group.
     learn(learned, rows);
+    for (const [rid, info] of rows) {
+      goneIds.delete(rid);
+      if (gone.delete(rid) && rid === goneId) { hideGone(); id = active = appActive; }
+      if (info.parent) learnedInfo.set(rid, { title: info.title, agent: info.agent });
+      else if (info.top) learnedInfo.delete(rid);
+    }
     lineage = lineageFrom(rows, tree, tabs, learned);
     active = id; release();
     const draft = tabs.find(t => t.draft);
@@ -1057,7 +1452,7 @@
     lastActive = current;
     for (const t of tabs) {
       if (t.draft) { t.status = ''; continue; }
-      if ((isGroup(t.id) ? groups : rows).has(t.id) && gone.delete(t.id) && t.id === goneId) { hideGone(); id = active = appActive; }
+      if (isGroup(t.id) && groups.has(t.id) && gone.delete(t.id) && t.id === goneId) { hideGone(); id = active = appActive; }
       const info = tabInfo(t.id, rows, groups, session); if (!info) continue;
       t.title = info.title || t.title; if (info.agent && AGENT.test(info.agent)) t.agent = info.agent;
       t.status = info.status;
@@ -1069,8 +1464,15 @@
     };
     // A subthread opened from the sidebar (or a link) joins its main thread's group, which gets a
     // tab for the main thread if it has none.
-    if (id && id === appActive && !blank && !blocked(id) && !tabs.some(t => t.id === id)) tabs.push(make(id));
+    if (id && id === appActive && !blank && !blocked(id) && !tabs.some(t => t.id === id)) {
+      tabs = insertTab(tabs, make(id), entries, lineage);
+    }
     regroup(make);
+    // Live subthreads known from the sidebar or thread tree, so main tabs carry their badge even
+    // before any subthread is clicked open. Keep discovery order stable via `firstSeen`.
+    const disc = discoverFrom(rows, tree, learnedInfo, lineage, goneIds, goneId, overflowParents, nid => webInfo(nid, rows, session));
+    discovered = stableDiscovered(disc, firstSeen);
+    syncView();
     // The sidebar's expand and collapse of a main thread's row (rows without children have no state).
     const side = new Map();
     for (const [rid, r] of rows) if (r.open !== undefined && !lineage.has(rid)) side.set(rid, r.open);
@@ -1087,10 +1489,11 @@
     // Clear first: a main thread popped out a moment ago must get its tab back with its subthread.
     suppressed.clear();
     if (!tabs.some(t => t.id === r.id)) {
-      tabs.push({ id: r.id, title: typeof r.title === 'string' ? r.title.slice(0, 300) : '' });
+      tabs = insertTab(tabs, { id: r.id, title: typeof r.title === 'string' ? r.title.slice(0, 300) : '' }, entries, lineage);
       regroup(x => ({ id: x, title: '' }));
+      syncView();
       persist();
-    }
+    } else syncView();
     render(); layout(); go(r.id); schedule();
     try { window.focus(); } catch {}
   }
@@ -1158,7 +1561,7 @@
     if (goneId && e.target.closest?.('[data-cx-region="sidebar"] [data-row-key]')) { hideGone(); active = appActive; render(); schedule(); }
   }, { capture: true, signal: abort.signal });
   window.addEventListener('popstate',schedule,opts);
-  list.addEventListener('click', e => {
+  bar.addEventListener('click', e => {
     const item = e.target.closest('.rt-item'); if (!item) return;
     if (e.target.closest('.rt-close')) { e.stopPropagation(); close(item.dataset.id); }
     else if (e.target.closest('.rt-kids')) { e.stopPropagation(); toggleGroup(item.dataset.id); }
@@ -1170,18 +1573,18 @@
   // A tab must never stay stuck to the pointer, so a drag also ends when the release is missed:
   // the pointer comes back with no button down, pointer capture is lost, or the window loses focus.
   let drag = null;
-  list.addEventListener('pointerdown', e => {
+  bar.addEventListener('pointerdown', e => {
     if (drag) endDrag(true);  // the release of the previous press never arrived
     // Ctrl-click is a right-click on macOS: leave it to the contextmenu handler.
     if (e.button !== 0 || e.ctrlKey || e.target.closest('.rt-close, .rt-kids')) return;
-    const item = e.target.closest('.rt-item'); if (!item) return;
+    const item = e.target.closest('.rt-item'), rowList = item?.closest('.rt-list'); if (!item || !rowList) return;
     // Select on press, as browsers do; dragging still works from here.
     go(item.dataset.id);
-    drag = { id: item.dataset.id, item, pointerId: e.pointerId, startX: e.clientX, x: e.clientX, startY: e.clientY, y: e.clientY, moved: false };
+    drag = { id: item.dataset.id, item, list: rowList, pointerId: e.pointerId, startX: e.clientX, x: e.clientX, startY: e.clientY, y: e.clientY, moved: false };
     // Capture from the press on, so the release reaches us wherever the pointer is let go.
-    try { list.setPointerCapture(e.pointerId); } catch {}
+    try { bar.setPointerCapture(e.pointerId); } catch {}
   }, opts);
-  list.addEventListener('pointermove', e => {
+  bar.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
     if (!(e.buttons & 1)) return endDrag(true);
     drag.x = e.clientX; drag.y = e.clientY; drag.sx = e.screenX; drag.sy = e.screenY;
@@ -1191,9 +1594,9 @@
     if (popper) detachCheck();
     dragUpdate();
   }, opts);
-  list.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pointerId) endDrag(true); }, opts);
-  list.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pointerId) endDrag(false); }, opts);
-  list.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === drag.pointerId) endDrag(true); }, opts);
+  bar.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pointerId) endDrag(true); }, opts);
+  bar.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pointerId) endDrag(false); }, opts);
+  bar.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === drag.pointerId) endDrag(true); }, opts);
   // Fallback for a release that bypasses the list despite capture.
   window.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pointerId) endDrag(true); }, { capture: true, signal: abort.signal });
   document.addEventListener('keydown', e => {
@@ -1224,22 +1627,22 @@
   // right-click, the tab after Shift+F10), else the tab the menu was for, else the selected tab.
   let menuFrom = null;
   function tabMenu(id, x, y) {
-    if (!tabs.some(t => t.id === id)) return;
+    const tab = tabById(id); if (!tab) return;
     const from = menu.hidden ? document.activeElement : menuFrom?.el;
     menuFrom = { id, el: from };
-    const at = tabs.findIndex(t => t.id === id), draft = !!tabs[at].draft, hasRow = !draft && !!rowOf(id);
+    const draft = !!tab.draft, hasRow = !draft && !!rowOf(id);
     // Close takes the tabs that hang from this one too; "others" keeps this tab's own group; "to the
-    // right" goes by the tabs as shown. Targets are worked out again when an item runs: the tab list
-    // may change while the menu is open.
-    const order = entries.map(e => e.id), entry = entries.find(e => e.id === id), kids = entry?.head ? entry.kids : 0;
+    // right" goes by the tabs shown in the same row. Targets are worked out again when an item runs.
+    const order = rowOrder(entries, id), entry = entries.find(e => e.id === id), kids = entry?.head ? entry.kids : 0;
+    const opened = !tab.discovered;
     const actions = [
-      [kids ? str.closeGroup : str.close, () => close(id), true],
+      [kids ? str.closeGroup : str.close, () => close(id), opened || id === goneId],
       [str.closeOthers, () => closeKind(id, 'others'), closing(tabs, lineage, id, 'others', order).size > 0],
       [str.closeRight, () => closeKind(id, 'right'), closing(tabs, lineage, id, 'right', order).size > 0],
-      [str.closeAll, () => closeKind(id, 'all'), true],
+      [str.closeAll, () => closeKind(id, 'all'), tabs.length > 0],
       null,
       ...kids ? [[fmt(entry.open ? str.subsHide : str.subsShow, { n: kids }), () => toggleGroup(id), true], null] : [],
-      ...popper && !isGroup(id) ? [[str.newWindow, () => popout(id), canPop(tabs[at])]] : [],
+      ...popper && !isGroup(id) ? [[str.newWindow, () => popout(id), canPop(tab)]] : [],
       // A new chat has no thread yet, so no thread menu either.
       ...draft ? [] : [!hasRow ? [str.noRow, null, false]
         // A room's menu (pin, rename, delete) opens at its sidebar row. In the Codex desktop app it
@@ -1293,6 +1696,7 @@
     const before = new Set(document.querySelectorAll('[role="menu"]'));
     threadMenu(id, m.right + 2, r.top - 5);
     requestAnimationFrame(() => {
+      if (disposed) return;
       sub = [...document.querySelectorAll('[role="menu"]')].find(el => el !== menu && !before.has(el)) || null;
       if (!sub) return nativeClosed();
       clearInterval(subWatch);
@@ -1334,7 +1738,7 @@
   }, { capture: true, signal: abort.signal });
   function restoreFocus() {
     const from = menuFrom; menuFrom = null;
-    const el = [from?.el, nodes.get(from?.id)?.open, list.querySelector('.rt-active .rt-open')]
+    const el = [from?.el, nodes.get(from?.id)?.open, bar.querySelector('.rt-active .rt-open')]
       .find(e => e?.isConnected && e !== document.body && !menu.contains(e));
     el?.focus({ preventScroll: true });
   }
@@ -1360,17 +1764,17 @@
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus(); }
     if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); items.at(e.key === 'Home' ? 0 : -1)?.focus(); }
   }, opts);
-  list.addEventListener('contextmenu', e => {
+  bar.addEventListener('contextmenu', e => {
     const item = e.target.closest('.rt-item'); if (!item) return;
     e.preventDefault(); e.stopPropagation();
     if (!drag?.moved) tabMenu(item.dataset.id, e.clientX, e.clientY);
   }, opts);
-  // A drag moves a unit: a main thread's tab with the subthread tabs shown after it, or one
-  // subthread tab among the others of its group (see dragPlan). Units outside its range stay put.
+  // A drag moves a unit within its own row: a main tab moves its group in Row 1; a subthread tab
+  // moves with its shown descendants among siblings in Row 2 (see dragPlan).
   function startDrag() {
-    const d = drag, plan = dragPlan(entries, d.id);
+    const d = drag, plan = dragPlan(entries, d.id, lineage);
     if (!plan) return;
-    d.moved = true; d.plan = plan; d.items = [...list.children];
+    d.moved = true; d.plan = plan; d.items = [...d.list.children];
     d.units = plan.units.map(ids => {
       const els = ids.map(i => nodes.get(i)?.item).filter(Boolean);
       const left = Math.min(...els.map(el => el.offsetLeft)), right = Math.max(...els.map(el => el.offsetLeft + el.offsetWidth));
@@ -1381,7 +1785,7 @@
     d.els = u.els; d.width = u.width;
     d.min = d.units[plan.lo].left; d.end = d.units[plan.hi].left + d.units[plan.hi].width;
     d.gap = unitGap(d.units, d.from, plan.lo, plan.hi);
-    d.scroll0 = list.scrollLeft;
+    d.scroll0 = d.list.scrollLeft;
     // The titlebar is a window drag region: the system takes mouse events over it, and a
     // release there would never reach the page. Switch drag regions off until the drop.
     dom.mark(document.documentElement, 'dragging');
@@ -1389,9 +1793,9 @@
     for (const el of d.els) { el.classList.remove('rt-settle'); el.classList.add('rt-lifted'); }
     const edge = 36, step = () => {
       if (drag !== d) return;
-      const r = list.getBoundingClientRect();
+      const r = d.list.getBoundingClientRect();
       const v = d.x < r.left + edge ? -(r.left + edge - d.x) : d.x > r.right - edge ? d.x - (r.right - edge) : 0;
-      if (v && list.scrollWidth > list.clientWidth) { list.scrollLeft += Math.max(-14, Math.min(14, v / 2.5)); dragUpdate(); }
+      if (v && d.list.scrollWidth > d.list.clientWidth) { d.list.scrollLeft += Math.max(-14, Math.min(14, v / 2.5)); dragUpdate(); }
       d.raf = requestAnimationFrame(step);
     };
     d.raf = requestAnimationFrame(step);
@@ -1405,7 +1809,7 @@
       d.out = out;
       bar.classList.toggle('rt-detaching', out);
       if (out) {
-        const tab = tabs.find(t => t.id === d.id), logo = agentIcon(tab?.agent);
+        const tab = tabById(d.id), logo = agentIcon(tab?.agent);
         ghost.replaceChildren(...(logo ? [logo] : []), Object.assign(document.createElement('span'), { textContent: tab?.title || str.untitled }));
       }
       ghost.hidden = !out;
@@ -1419,7 +1823,7 @@
       if (d.to !== d.from) { d.to = d.from; d.units.forEach((u, k) => { if (k !== d.from) for (const el of u.els) el.style.transform = ''; }); }
       return;
     }
-    const left = Math.min(Math.max(start + d.x - d.startX + list.scrollLeft - d.scroll0, d.min), d.end - d.width);
+    const left = Math.min(Math.max(start + d.x - d.startX + d.list.scrollLeft - d.scroll0, d.min), d.end - d.width);
     move(`translateX(${left - start}px)`);
     // Swap with a neighbour once the leading edge crosses its midpoint. Testing the dragged tab's
     // centre instead never reaches the last slot: the clamp stops it exactly on the last midpoint.
@@ -1442,7 +1846,7 @@
     const d = drag; drag = null;
     if (!d) return;
     // Clear `drag` first: releasing capture fires lostpointercapture, which must find nothing to end.
-    try { list.releasePointerCapture(d.pointerId); } catch {}
+    try { bar.releasePointerCapture(d.pointerId); } catch {}
     if (!d.moved) return;
     cancelAnimationFrame(d.raf);
     // Released off the bar: put the tab back, then open it in its own window.
@@ -1452,7 +1856,15 @@
     unmark(document.documentElement, 'dragging');
     const moved = commit && d.to !== d.from;
     const before = d.els.map(el => el.getBoundingClientRect().left);
-    if (moved) { tabs = arrange(applyDrop(tabs, lineage, d.plan, d.to), lineage); persist(); }
+    if (moved) {
+      if (d.plan.kind === 'member') {
+        const res = dropMember(tabs, viewTabs, lineage, d.plan, d.to, subOrder);
+        tabs = res.tabs; subOrder = res.subOrder;
+      } else {
+        tabs = arrange(applyDrop(tabs, lineage, d.plan, d.to), lineage);
+      }
+      syncView(); persist();
+    }
     else {
       // Cancelled or dropped in place: let the others slide back.
       d.items.forEach(it => { if (!d.els.includes(it)) it.classList.add('rt-settle'); });
@@ -1471,14 +1883,16 @@
     refresh();
     if (detach) popout(d.id, { x: d.sx, y: d.sy });
   }
-  list.addEventListener('auxclick', e => {
+  bar.addEventListener('auxclick', e => {
     const item = e.target.closest('.rt-item');
     if (item && e.button === 1) { e.preventDefault(); close(item.dataset.id); }
   }, opts);
-  // The scrollbar is hidden, so let a vertical mouse wheel scroll the tabs sideways.
-  list.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || list.scrollWidth <= list.clientWidth) return;
-    e.preventDefault(); list.scrollLeft += e.deltaY;
+  // Keep Row 2 aligned directly under its parent tab when Row 1 scrolls horizontally.
+  list.addEventListener('scroll', alignSub, { passive: true, signal: abort.signal });
+  // The scrollbar is hidden, so let a vertical mouse wheel scroll whichever row the pointer is over.
+  for (const box of [list, subList]) box.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || box.scrollWidth <= box.clientWidth) return;
+    e.preventDefault(); box.scrollLeft += e.deltaY;
   }, { passive: false, signal: abort.signal });
   // Avoid rebinding the app's default Cmd+W: closing a tab has an explicit control.
   // Cmd+1-8 pick a position, Cmd+9 the last tab, as in browsers.
@@ -1497,7 +1911,7 @@
     // e.code, not e.key: keyboard layouts that put symbols on the digit row still switch tabs.
     const digit = /^Digit([1-9])$/.exec(e.code)?.[1] || (/^[1-9]$/.test(e.key) ? e.key : ''); if (!digit) return;
     if (appModalOpen()) return;
-    // Positions count the tabs as shown: hidden subthread tabs are skipped.
+    // Positions count the main tabs in Row 1 so expanding subthreads never shifts ⌘1–⌘9.
     const id = shortcutTarget(entries, digit);
     if (id) { e.preventDefault(); if (!web) e.stopImmediatePropagation(); go(id); }
   }
@@ -1506,30 +1920,44 @@
   // being recorded) alone. The Codex desktop app binds nothing to ⌘1–⌘9 that we must yield to.
   if (web) window.addEventListener('keydown', tabKey, opts);
   else document.addEventListener('keydown', tabKey, { capture: true, signal: abort.signal });
-  list.addEventListener('keydown', e => {
-    const buttons = Array.from(list.querySelectorAll('.rt-open'));
-    const i = buttons.indexOf(document.activeElement); if (i < 0) return;
+  function focusTab(el) {
+    const box = el?.closest('.rt-list'); if (!box) return;
+    for (const b of box.querySelectorAll('.rt-open')) b.tabIndex = b === el ? 0 : -1;
+    el.focus();
+  }
+  bar.addEventListener('keydown', e => {
+    const focused = document.activeElement, rowList = focused?.closest?.('.rt-list');
+    if (!rowList || !focused.classList.contains('rt-open')) return;
+    const buttons = Array.from(rowList.querySelectorAll('.rt-open'));
+    const i = buttons.indexOf(focused); if (i < 0) return;
     let next;
-    if (e.key === 'ArrowRight') next = (i+1)%buttons.length;
-    if (e.key === 'ArrowLeft') next = (i+buttons.length-1)%buttons.length;
+    if (e.key === 'ArrowRight') next = (i + 1) % buttons.length;
+    if (e.key === 'ArrowLeft') next = (i + buttons.length - 1) % buttons.length;
     if (e.key === 'Home') next = 0;
-    if (e.key === 'End') next = buttons.length-1;
-    if (next != null) { e.preventDefault(); buttons[next].focus(); }
-    if (e.key === 'Delete') { e.preventDefault(); close(buttons[i].dataset.id); }
-    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
-      e.preventDefault(); const r = buttons[i].getBoundingClientRect(); tabMenu(buttons[i].dataset.id, r.left, r.bottom);
+    if (e.key === 'End') next = buttons.length - 1;
+    if (next != null) { e.preventDefault(); focusTab(buttons[next]); return; }
+    if (e.key === 'ArrowDown' && rowList === list && !subBar.hidden && focused.dataset.id === subRoot) {
+      e.preventDefault(); focusTab(subList.querySelector('.rt-active .rt-open') || subList.querySelector('.rt-open')); return;
     }
-  },opts);
+    if (e.key === 'ArrowUp' && rowList === subList && subRoot) {
+      e.preventDefault(); focusTab(nodes.get(subRoot)?.open); return;
+    }
+    if (e.key === 'Delete') { e.preventDefault(); close(focused.dataset.id); }
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      e.preventDefault(); const r = focused.getBoundingClientRect(); tabMenu(focused.dataset.id, r.left, r.bottom);
+    }
+  }, opts);
   const interval = setInterval(refresh,1500);
   function dispose() {
     if (disposed) return;
     disposed = true;
     if (drag) cancelAnimationFrame(drag.raf); drag = null;
-    clearInterval(interval); clearInterval(subWatch); clearTimeout(timer);
+    clearInterval(interval); clearInterval(subWatch); clearTimeout(timer); clearTimeout(subEnterTimer);
     observer.disconnect(); groupWatch.disconnect(); langWatch.disconnect(); resized.disconnect(); abort.abort();
     for (const stop of unsubscribe) try { stop(); } catch {}
     unmark(document.documentElement, 'dragging'); unmark(spaced, 'space');
     hideGone(); bar.remove(); menu.remove(); ghost.remove(); style?.remove(); slot?.dispose(); overlay?.dispose();
+    (ext || web)?.signal.removeEventListener('abort', dispose);
     if (window.__ruoyuTabs === instance) delete window.__ruoyuTabs;
   }
   const instance = { host: ext ? 'codexhost' : web ? 'codexhost-web' : 'injector', dispose };

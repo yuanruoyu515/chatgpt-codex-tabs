@@ -41,10 +41,120 @@ test('ancestors and roots, cycle safe', () => {
   assert.equal(m.rootOf('y', lineage), 'y');
 });
 
-test('subthread tabs group under their main thread, in tab order', () => {
+test('subthread tabs group under their main thread, depth-first, preserving sibling order', () => {
   const lineage = L({ a1: 'a', a2: 'a', b1: 'b' });
   const tabs = T('a', 'b', 'a1', 'b1', 'c', 'a2');
   eq(ids(m.arrange(tabs, lineage)), ['a', 'a1', 'a2', 'b', 'b1', 'c']);
+  // A grandchild opened before its parent still sits under its parent (depth-first).
+  const deepLineage = L({ a1: 'a', a2: 'a', deep: 'a1' });
+  eq(ids(m.arrange(T('a', 'deep', 'a2', 'a1'), deepLineage)), ['a', 'a2', 'a1', 'deep']);
+  eq(ids(m.arrange(T('a', 'a1', 'a2', 'deep'), deepLineage)), ['a', 'a1', 'deep', 'a2']);
+});
+
+test('discovered subthreads give open main tabs a badge even before any subthread is opened', () => {
+  const lineage = L({ a1: 'a', a2: 'a', a3: 'a', b1: 'b' });
+  const tabs = T('a', 'b');
+  const discovered = [
+    { id: 'a1', title: 'Sub 1', status: 'done' },
+    { id: 'a2', title: 'Sub 2', status: 'running', agent: 'claude-code' },
+    { id: 'a3', title: 'Sub 3', status: 'waiting' },
+    { id: 'b1', title: 'B sub', status: 'running' },
+    { id: 'c1', title: 'Orphan', status: 'running' }, // c has no tab: ignored
+  ];
+  const view = m.withDiscovered(tabs, lineage, discovered, {});
+  eq(ids(view), ['a', 'a1', 'a2', 'a3', 'b', 'b1']);
+  assert.ok(view.filter(t => t.id.startsWith('a') && t.id !== 'a').every(t => t.discovered));
+  // Collapsed on B: A immediately shows its badge (3) and most urgent status (waiting).
+  let s = m.shown(view, lineage, 'b', () => false);
+  eq(ids(s), ['a', 'b']);
+  assert.equal(s[0].kids, 3);
+  assert.equal(s[0].summary, 'waiting');
+  assert.equal(s[1].kids, 1);
+  assert.equal(s[1].summary, 'running');
+  // Clicking A's badge expands Row 2 with all 3 discovered subthreads.
+  eq(m.toggleAction(view, lineage, 'b', () => false, 'a'), { expand: true, go: 'a' });
+  s = m.shown(view, lineage, 'a', r => r === 'a');
+  eq(ids(s.filter(e => e.head)), ['a', 'b']);
+  eq(ids(s.filter(e => !e.head)), ['a1', 'a2', 'a3']);
+  // Single discovered subthread active: collapseLeavesAll is true, badge goes back to main tab.
+  const oneView = m.withDiscovered(T('a', 'a1'), L({ a1: 'a' }), [{ id: 'a1', title: 'Sub 1' }], {});
+  assert.equal(m.collapseLeavesAll(oneView, L({ a1: 'a' }), 'a1', 'a'), true);
+  eq(m.toggleAction(oneView, L({ a1: 'a' }), 'a1', () => false, 'a'), { expand: false, go: 'a' });
+  // Closing an opened subthread demotes it back to discovered rather than hiding it forever.
+  const openedTabs = m.arrange(T('a', 'a2', 'b'), lineage);
+  const removed = m.closing(openedTabs, lineage, 'a2', 'close', m.rowOrder(m.shown(m.withDiscovered(openedTabs, lineage, discovered, {}), lineage, 'a2', () => true), 'a2'));
+  eq([...removed], ['a2']);
+  const remaining = openedTabs.filter(t => !removed.has(t.id));
+  const afterClose = m.withDiscovered(remaining, lineage, discovered, {});
+  eq(ids(afterClose), ['a', 'a1', 'a2', 'a3', 'b', 'b1']);
+  assert.equal(afterClose.find(t => t.id === 'a2').discovered, true);
+});
+
+test('stableDiscovered keeps Row 2 order stable when sidebar expands or re-sorts', () => {
+  const seen = new Map();
+  const first = m.stableDiscovered([{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }], seen);
+  eq(ids(first), ['a1', 'a2', 'a3']);
+  // Next refresh delivers rows in reversed order + a brand new subthread a4: a1..a3 stay put, a4 appends.
+  const second = m.stableDiscovered([{ id: 'a3' }, { id: 'a4' }, { id: 'a1' }, { id: 'a2' }], seen);
+  eq(ids(second), ['a1', 'a2', 'a3', 'a4']);
+});
+
+test('discoverFrom respects Show-more overflow, keeps goneId visible on 404, and prevents goneIds from resurrecting', () => {
+  const lineage = L({ f1: 'a', f2: 'a', t1: 'a', g1: 'a' });
+  const rows = new Map([['a', { title: 'A', agent: '', status: '', parent: '', top: true, open: true }]]);
+  const tree = { parents: { t1: 'a', g1: 'a' }, nodes: { t1: { title: 'T1', status: 'running' }, g1: { title: 'G1', status: '' } } };
+  // R1: parent a is expanded WITH "Show more" overflow -> learnedInfo forks stay discovered (not pruned).
+  const learned1 = new Map([['f1', { title: 'Fork 1', agent: '' }]]);
+  let disc = m.discoverFrom(rows, tree, learned1, lineage, new Set(['g1']), '', new Set(['a']));
+  eq(ids(disc), ['t1', 'f1']);
+  assert.ok(learned1.has('f1'));
+  // Without overflow, expanded parent a missing f1 prunes stale learnedInfo f1.
+  const learned2 = new Map([['f1', { title: 'Fork 1', agent: '' }]]);
+  disc = m.discoverFrom(rows, tree, learned2, lineage, new Set(['g1']), '', new Set());
+  eq(ids(disc), ['t1']);
+  assert.ok(!learned2.has('f1'));
+  // R2a: clicking a gone bubble keeps it in discovery while its 404 page is open (did === goneId).
+  disc = m.discoverFrom(rows, tree, new Map(), lineage, new Set(['g1']), 'g1', new Set());
+  eq(ids(disc), ['t1', 'g1']);
+  // R2b: once 404 is closed (goneId === ''), goneIds keeps g1 out even while tree still lists it.
+  disc = m.discoverFrom(rows, tree, new Map(), lineage, new Set(['g1']), '', new Set());
+  eq(ids(disc), ['t1']);
+});
+
+test('withDiscovered caps per root at 50 while prioritizing running/waiting and newest subthreads', () => {
+  const edges = {}, discovered = [];
+  for (let i = 1; i <= 60; i++) {
+    const id = 'a' + i;
+    edges[id] = 'a';
+    discovered.push({ id, title: 'Sub ' + i, status: i === 2 ? 'running' : i === 5 ? 'waiting' : '' });
+  }
+  const lineage = L(edges);
+  const view = m.withDiscovered(T('a'), lineage, discovered, {});
+  const subs = view.filter(t => t.id !== 'a');
+  assert.equal(subs.length, 50);
+  // Early active subthreads (a2 running, a5 waiting) and newest (a60) survive the cap; old idle a1 is dropped.
+  assert.ok(subs.some(t => t.id === 'a2'));
+  assert.ok(subs.some(t => t.id === 'a5'));
+  assert.ok(subs.some(t => t.id === 'a60'));
+  assert.ok(!subs.some(t => t.id === 'a1'));
+});
+
+test('opening a discovered subthread in the middle keeps its slot without jumping', () => {
+  const lineage = L({ a1: 'a', a2: 'a', a3: 'a' });
+  const discovered = [{ id: 'a1', title: '1' }, { id: 'a2', title: '2' }, { id: 'a3', title: '3' }];
+  let tabs = T('a');
+  let view = m.withDiscovered(tabs, lineage, discovered, {});
+  let entries = m.shown(view, lineage, 'a', () => true);
+  // Click a3 first, then a1: visual Row 2 stays [a1, a2, a3] throughout.
+  tabs = m.arrange(m.insertTab(tabs, { id: 'a3', title: '3' }, entries, lineage), lineage);
+  view = m.withDiscovered(tabs, lineage, discovered, {});
+  entries = m.shown(view, lineage, 'a3', () => true);
+  eq(ids(entries.filter(e => !e.head)), ['a1', 'a2', 'a3']);
+  tabs = m.arrange(m.insertTab(tabs, { id: 'a1', title: '1' }, entries, lineage), lineage);
+  eq(ids(tabs), ['a', 'a1', 'a3']);
+  view = m.withDiscovered(tabs, lineage, discovered, {});
+  entries = m.shown(view, lineage, 'a1', () => true);
+  eq(ids(entries.filter(e => !e.head)), ['a1', 'a2', 'a3']);
 });
 
 test('a subthread opened on its own gets its main thread as a tab, placed where it was', () => {
@@ -244,62 +354,91 @@ test('close: a main thread tab closes its group, a subthread tab only itself and
   eq([...m.closing(tabs, lineage, 'a2', 'close', order)], ['a2']);
 });
 
-test('close others, to the right and all, by the tabs as shown', () => {
+test('close others, to the right (same row) and all, in two-row layout', () => {
   const lineage = L({ a1: 'a', a2: 'a', b1: 'b' });
   const tabs = m.arrange(T('a', 'a1', 'a2', 'b', 'b1', 'c'), lineage);
-  // Expanded A on screen: a, a1, a2, b, c (b1 hidden inside b).
-  const order = ids(m.shown(tabs, lineage, 'a1', () => true));
-  eq(order, ['a', 'a1', 'a2', 'b', 'c']);
+  // Expanded A on screen: Row 1 = [a, b, c], Row 2 = [a1, a2] (b1 hidden inside b).
+  const entries = m.shown(tabs, lineage, 'a1', () => true);
+  eq(ids(entries), ['a', 'a1', 'a2', 'b', 'c']);
+  eq(m.rowOrder(entries, 'a'), ['a', 'b', 'c']);
+  eq(m.rowOrder(entries, 'a1'), ['a1', 'a2']);
   // Others from a subthread keeps it and its main thread.
-  eq([...m.closing(tabs, lineage, 'a1', 'others', order)].sort(), ['a2', 'b', 'b1', 'c']);
+  eq([...m.closing(tabs, lineage, 'a1', 'others', m.rowOrder(entries, 'a1'))].sort(), ['a2', 'b', 'b1', 'c']);
   // Others from a main thread keeps its whole group.
-  eq([...m.closing(tabs, lineage, 'b', 'others', order)].sort(), ['a', 'a1', 'a2', 'c']);
-  // To the right of a1: a2, then b with its hidden subthread, then c.
-  eq([...m.closing(tabs, lineage, 'a1', 'right', order)].sort(), ['a2', 'b', 'b1', 'c']);
-  // To the right of a collapsed group's tab leaves its hidden subthreads alone.
-  const order2 = ids(m.shown(tabs, lineage, 'c', () => false));
-  eq([...m.closing(tabs, lineage, 'a', 'right', order2)].sort(), ['b', 'b1', 'c']);
-  assert.equal(m.closing(tabs, lineage, 'c', 'right', order2).size, 0);
-  assert.equal(m.closing(tabs, lineage, 'a', 'all', order2).size, 6);
+  eq([...m.closing(tabs, lineage, 'b', 'others', m.rowOrder(entries, 'b'))].sort(), ['a', 'a1', 'a2', 'c']);
+  // To the right of main tab A in Row 1: closes b (with b1) and c, keeping A and its Row 2 subthreads!
+  eq([...m.closing(tabs, lineage, 'a', 'right', m.rowOrder(entries, 'a'))].sort(), ['b', 'b1', 'c']);
+  // To the right of subthread a1 in Row 2: only closes a2, never Row 1's b or c!
+  eq([...m.closing(tabs, lineage, 'a1', 'right', m.rowOrder(entries, 'a1'))].sort(), ['a2']);
+  // Last subthread in Row 2 has nothing to its right.
+  assert.equal(m.closing(tabs, lineage, 'a2', 'right', m.rowOrder(entries, 'a2')).size, 0);
+  // Collapsed on c: Row 1 = [a, b, c].
+  const entries2 = m.shown(tabs, lineage, 'c', () => false);
+  eq([...m.closing(tabs, lineage, 'a', 'right', m.rowOrder(entries2, 'a'))].sort(), ['b', 'b1', 'c']);
+  assert.equal(m.closing(tabs, lineage, 'c', 'right', m.rowOrder(entries2, 'c')).size, 0);
+  assert.equal(m.closing(tabs, lineage, 'a', 'all', m.rowOrder(entries2, 'a')).size, 6);
 });
 
-test('after closing the selected tab, the next one stays in its group if it can', () => {
-  const lineage = L({ a1: 'a', a2: 'a' });
-  const order = ['a', 'a1', 'a2', 'b'];
-  assert.equal(m.pickNext(order, new Set(['a2']), 'a2', lineage), 'a1');
-  assert.equal(m.pickNext(order, new Set(['a1']), 'a1', lineage), 'a2');
-  assert.equal(m.pickNext(order, new Set(['a', 'a1', 'a2']), 'a', lineage), 'b');
+test('after closing the selected tab, the next one stays in its group and prefers opened tabs over discovered bubbles', () => {
+  const lineage = L({ a1: 'a', a2: 'a', a3: 'a' });
+  const order = ['a', 'a1', 'a2', 'a3', 'b'];
+  assert.equal(m.pickNext(order, new Set(['a2']), 'a2', lineage), 'a3');
+  assert.equal(m.pickNext(order, new Set(['a3']), 'a3', lineage), 'a2');
+  assert.equal(m.pickNext(order, new Set(['a', 'a1', 'a2', 'a3']), 'a', lineage), 'b');
   assert.equal(m.pickNext(['b'], new Set(['b']), 'b', lineage), '');
+  // With opened set: closing a1 skips unopened discovered a2/a3 and returns to main tab a.
+  assert.equal(m.pickNext(order, new Set(['a1']), 'a1', lineage, new Set(['a', 'b'])), 'a');
+  // If a3 IS opened while a2 is discovered, closing a1 jumps to opened a3 instead of auto-opening a2.
+  assert.equal(m.pickNext(order, new Set(['a1']), 'a1', lineage, new Set(['a', 'a3', 'b'])), 'a3');
 });
 
-test('drag: a main thread tab moves its group, a subthread tab moves inside its group', () => {
+test('drag: a main tab moves its group in Row 1, a subthread tab moves among siblings in Row 2', () => {
   const lineage = L({ a1: 'a', a2: 'a', b1: 'b' });
   const tabs = m.arrange(T('a', 'a1', 'a2', 'b', 'b1', 'c'), lineage);
   const entries = m.shown(tabs, lineage, 'a', () => true);
-  const plan = m.dragPlan(entries, 'a');
-  eq(plan.units, [['a', 'a1', 'a2'], ['b'], ['c']]);
+  // Row 1 units hold only main tabs; their Row 2 subthreads travel with them in tabs.
+  const plan = m.dragPlan(entries, 'a', lineage);
+  eq(plan.units, [['a'], ['b'], ['c']]);
   eq(ids(m.applyDrop(tabs, lineage, plan, 2)), ['b', 'b1', 'c', 'a', 'a1', 'a2']);
   // b's hidden subthread travels with it.
-  const planB = m.dragPlan(entries, 'b');
+  const planB = m.dragPlan(entries, 'b', lineage);
   eq(ids(m.applyDrop(tabs, lineage, planB, 0)), ['b', 'b1', 'a', 'a1', 'a2', 'c']);
-  const sub = m.dragPlan(entries, 'a2');
+  // Row 2 units cover only Row 2 subthreads (0-based within Row 2).
+  const sub = m.dragPlan(entries, 'a2', lineage);
   assert.equal(sub.kind, 'member');
-  eq([sub.lo, sub.hi, sub.from], [1, 2, 2]);
-  eq(ids(m.applyDrop(tabs, lineage, sub, 1)), ['a', 'a2', 'a1', 'b', 'b1', 'c']);
+  eq(sub.units, [['a1'], ['a2']]);
+  eq([sub.lo, sub.hi, sub.from], [0, 1, 1]);
+  eq(ids(m.applyDrop(tabs, lineage, sub, 0)), ['a', 'a2', 'a1', 'b', 'b1', 'c']);
   // Dropped in place: nothing changes.
-  assert.equal(m.applyDrop(tabs, lineage, sub, 2), tabs);
+  assert.equal(m.applyDrop(tabs, lineage, sub, 1), tabs);
+});
+
+test('drag in Row 2 with multi-level subthreads moves a subtree together and keeps grandchildren inside their parent', () => {
+  const lineage = L({ a1: 'a', d1: 'a1', d2: 'a1', a2: 'a' });
+  const tabs = m.arrange(T('a', 'a1', 'd1', 'd2', 'a2'), lineage);
+  const entries = m.shown(tabs, lineage, 'a', () => true);
+  // Dragging a1 carries d1 and d2 past a2.
+  const planA1 = m.dragPlan(entries, 'a1', lineage);
+  eq(planA1.units, [['a1', 'd1', 'd2'], ['a2']]);
+  eq([planA1.lo, planA1.hi, planA1.from], [0, 1, 0]);
+  eq(ids(m.applyDrop(tabs, lineage, planA1, 1)), ['a', 'a2', 'a1', 'd1', 'd2']);
+  // Dragging d2 swaps only with d1 under a1, never crossing outside a1.
+  const planD2 = m.dragPlan(entries, 'd2', lineage);
+  eq(planD2.units, [['a1'], ['d1'], ['d2'], ['a2']]);
+  eq([planD2.lo, planD2.hi, planD2.from], [1, 2, 2]);
+  eq(ids(m.applyDrop(tabs, lineage, planD2, 1)), ['a', 'a1', 'd2', 'd1', 'a2']);
 });
 
 test('drag inside a collapsed group keeps hidden subthreads in their slots', () => {
   const lineage = L({ a1: 'a', a2: 'a', a3: 'a' });
   const tabs = m.arrange(T('a', 'a1', 'a2', 'a3'), lineage);
-  const entries = m.shown(tabs, lineage, 'a2', () => false);   // a, a2 shown
-  const plan = m.dragPlan(entries, 'a2');
-  eq([plan.lo, plan.hi], [1, 1]);
-  eq(ids(m.applyDrop(tabs, lineage, plan, 1)), ['a', 'a1', 'a2', 'a3']);
+  const entries = m.shown(tabs, lineage, 'a2', () => false);   // Row 1: [a], Row 2: [a2]
+  const plan = m.dragPlan(entries, 'a2', lineage);
+  eq([plan.lo, plan.hi, plan.from], [0, 0, 0]);
+  eq(ids(m.applyDrop(tabs, lineage, plan, 0)), ['a', 'a1', 'a2', 'a3']);
 });
 
-test('shortcuts count the tabs as shown', () => {
+test('shortcuts count Row 1 main tabs only so expanding subthreads never shifts ⌘1–⌘9', () => {
   const lineage = L({ a1: 'a', a2: 'a' });
   const tabs = m.arrange(T('a', 'a1', 'a2', 'b', 'c'), lineage);
   const collapsed = m.shown(tabs, lineage, 'b', () => true);
@@ -307,8 +446,11 @@ test('shortcuts count the tabs as shown', () => {
   assert.equal(m.shortcutTarget(collapsed, '9'), 'c');
   assert.equal(m.shortcutTarget(collapsed, '5'), '');
   const open = m.shown(tabs, lineage, 'a', () => true);
-  assert.equal(m.shortcutTarget(open, '2'), 'a1');
-  assert.equal(m.shortcutTarget(open, '4'), 'b');
+  assert.equal(m.shortcutTarget(open, '1'), 'a');
+  assert.equal(m.shortcutTarget(open, '2'), 'b');
+  assert.equal(m.shortcutTarget(open, '3'), 'c');
+  assert.equal(m.shortcutTarget(open, '4'), '');
+  assert.equal(m.shortcutTarget(open, '9'), 'c');
 });
 
 test('too many tabs: the oldest leaf outside the group on screen goes first', () => {
@@ -319,7 +461,34 @@ test('too many tabs: the oldest leaf outside the group on screen goes first', ()
   eq(ids(m.trimTabs(m.arrange(T('a', 'a1', 'a2'), lineage), lineage, 'a2', 2)), ['a', 'a2']);
 });
 
-test('persistence: parents and expand states survive a reload, bad values do not', () => {
+test('dragging in Row 2 with many discovered subthreads records subOrder without promoting into tabs or triggering MAX_TABS eviction', () => {
+  const edges = {}, discovered = [];
+  for (let i = 1; i <= 20; i++) {
+    const id = 'a' + i;
+    edges[id] = 'a';
+    discovered.push({ id, title: 'Sub ' + i });
+  }
+  const lineage = L(edges);
+  // 30 real tabs already open (full MAX_TABS): a + a5 + m1..m28.
+  const tabs = m.arrange(T('a', 'a5', ...Array.from({ length: 28 }, (_, i) => 'm' + (i + 1))), lineage);
+  assert.equal(tabs.length, 30);
+  const view = m.withDiscovered(tabs, lineage, discovered, {});
+  const entries = m.shown(view, lineage, 'a', () => true);
+  const plan = m.dragPlan(entries, 'a20', lineage);
+  const { tabs: nextTabs, subOrder } = m.dropMember(tabs, view, lineage, plan, 0, {});
+  // tabs length stays 30; zero unrelated tabs evicted; discovered a20 is NOT promoted into tabs.
+  assert.equal(nextTabs.length, 30);
+  assert.ok(!nextTabs.some(t => t.id === 'a20'));
+  eq(subOrder.a.slice(0, 3), ['a20', 'a1', 'a2']);
+  // withDiscovered respects subOrder on subsequent refreshes, and new subthread a21 appends at end.
+  const nextLineage = L({ ...edges, a21: 'a' });
+  const nextView = m.withDiscovered(nextTabs, nextLineage, [...discovered, { id: 'a21', title: 'Sub 21' }], subOrder);
+  const subs = m.shown(nextView, nextLineage, 'a', () => true).filter(e => !e.head);
+  eq(ids(subs).slice(0, 3), ['a20', 'a1', 'a2']);
+  assert.equal(subs.at(-1).id, 'a21');
+});
+
+test('persistence: parents, expand states and subOrder survive a reload, bad values do not', () => {
   eq((m.stored({ id: 'c', title: 'C', agent: 'codex', parent: 'p', status: 'running' })), { id: 'c', title: 'C', agent: 'codex', parent: 'p' });
   eq((m.stored({ id: 'c', title: 'C', parent: 'c' })), { id: 'c', title: 'C' });
   eq((m.stored({ id: 'c', title: 'C', parent: 'group:x' })), { id: 'c', title: 'C' });
@@ -330,6 +499,9 @@ test('persistence: parents and expand states survive a reload, bad values do not
   eq((m.restoreGroups('{"a":true,"b":false,"c":"yes","group:x":true}')), { a: true, b: false });
   eq((m.restoreGroups('not json')), {});
   eq((m.restoreGroups(null)), {});
+  eq((m.restoreSubOrder('{"a":["a2","a1","a","a2","bad id!"],"group:x":["b1"],"bad":"nope"}')), { a: ['a2', 'a1'] });
+  eq((m.restoreSubOrder('not json')), {});
+  eq((m.restoreSubOrder(null)), {});
 });
 
 test('every language has every string, and placeholders survive translation', () => {
@@ -358,11 +530,31 @@ test('renderer stays one function expression without patterns the CodexHost regi
   assert.doesNotMatch(source, /\b(?:row|r|header|conv|host|page|spaced|main)\.(?:style|className|classList)\b/);
 });
 
-test('styles cover the group band and badge, in both themes', () => {
+test('subIndent aligns Row 2 under the expanded parent tab and clamps when space is tight', () => {
+  // Tab 1 near left edge -> stays at base padding 14.
+  assert.equal(m.subIndent(900, 12, 1), 14);
+  // Tab 2 at x = 228 with 1 subthread -> aligns directly under Tab 2.
+  assert.equal(m.subIndent(900, 228, 1), 228);
+  // Tab 2 at x = 228 with 3 subthreads -> still fits at x = 228 (3 * 184 + 4 = 556 <= 900 - 26 - 228).
+  assert.equal(m.subIndent(900, 228, 3), 228);
+  // Parent near right edge (x = 700) with 3 subthreads -> shifts left to 318 so all 3 fit cleanly.
+  assert.equal(m.subIndent(900, 700, 3), 318);
+  // Many subthreads (10) -> falls back to base padding 14 to use full bar width for horizontal scroll.
+  assert.equal(m.subIndent(900, 228, 10), 14);
+  // Parent scrolled off to the left (negative offset) -> clamped to 14.
+  assert.equal(m.subIndent(900, -50, 1), 14);
+});
+
+test('styles cover the downward sub-row, discovered bubbles, one-shot animation and floating island offsets', () => {
   const css = readFileSync(new URL('src/tabs.css', root), 'utf8');
   const webCss = readFileSync(new URL('src/tabs-web.css', root), 'utf8');
-  for (const sel of ['.rt-kids', '.rt-child', '.rt-band', '.rt-band-end']) assert.ok(css.includes(sel), sel);
+  for (const sel of ['.rt-kids', '.rt-sub', '.rt-sub[hidden]', '.rt-sub.rt-sub-enter', '.rt-child', '.rt-discovered', '.rt-nested', '.rt-group-open', '.rt-ancestor-active']) {
+    assert.ok(css.includes(sel), sel);
+  }
   // Colours come from the theme tokens, so light and dark both work.
   assert.match(css, /--rt-band:color-mix\(in srgb,var\(--rt-fg\)/);
   assert.ok(webCss.includes('.rt-kids'));
+  assert.ok(webCss.includes('[data-rows="2"]'));
+  assert.ok(webCss.includes('margin-top:70px!important'));
+  assert.ok(webCss.includes('margin-top:102px!important'));
 });

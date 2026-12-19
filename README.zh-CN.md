@@ -27,7 +27,7 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 三个地方都能用：Codex 桌面版、浏览器里的 CodexHost 网页版，以及 CodexHost 桌面版。`/Applications` 里的东西一样都不改。
 
 > [!NOTE]
-> **1.7 新功能：**CodexHost 的群聊也有标签了，网页版、CodexHost 桌面版和 Codex 桌面版里都行。群聊标签和对话标签用法一样，状态跟侧栏里的群聊行一致；右键菜单的「群聊选项…」会打开这个群聊自己的菜单，可以置顶、重命名或删除。1.3 起，「对话选项…」能从标签上打开 CodexHost 的会话菜单。1.2 加了拆窗口：把标签拖出标签栏就成了独立窗口，点「放回主窗口」又变回标签。从 1.1 起，标签栏也能在 CodexHost 网页版和桌面版里用，每个 [Release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) 都附带插件 zip 和独立安装包。
+> **1.9 新功能：**CodexHost 里的子对话现在在标签栏内**向下展开为第二行**，第一行始终只留主对话，`⌘1`–`⌘9` 不会错位；只要主对话下存在实时子对话，即使还没点开也会立刻显示数量、最紧急状态点和可点击的虚线气泡，并支持在第二行拖动排序。弹出窗口的「放回主窗口」改为流式嵌入对话标题栏（不再遮挡右上角图标或右侧栏）；手机遥控端（手机 Web / PWA / Android 客户端 / 窄屏手机布局）自动禁用本插件，不干扰官方移动端切换方案。此前 1.7–1.8 已陆续支持群聊标签、子对话归组、归档/已删对话一键恢复页、「对话选项…」与拆出独立窗口；每个 [Release](https://github.com/yuanruoyu515/chatgpt-codex-tabs/releases/latest) 都附带插件 zip 和独立安装包。
 
 <p align="center">
   <img alt="CodexHost 里的标签栏在对话标题下面；旁边是拆出来的独立窗口，只显示这一个对话" src="assets/web-windows-cutout.png" width="860">
@@ -59,8 +59,12 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
     <td valign="top"><img src="assets/icons/translate.svg" width="18" height="18" align="top">&nbsp; <b>跟随语言</b><br><sub>界面语言跟着 App 设置走，内置 20 种语言，其他语言显示英文。</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="18" height="18" align="top">&nbsp; <b>记住顺序</b><br><sub>重启后标签顺序还在。</sub></td>
-    <td valign="top"><img src="assets/icons/shield-warning.svg" width="18" height="18" align="top">&nbsp; <b>不动 App 本体</b><br><sub>官方签名完好，App 照常更新。</sub></td>
+    <td valign="top"><img src="assets/icons/tree-structure.svg" width="18" height="18" align="top">&nbsp; <b>子对话第二行展开</b><br><sub>CodexHost 里的委派和交接子对话归在主对话下、向下展开为第二行，实时显示未点开的状态气泡并支持拖动排序；<kbd>⌘1</kbd>–<kbd>⌘9</kbd> 始终只切第一行主对话。</sub></td>
+    <td valign="top"><img src="assets/icons/tabs.svg" width="18" height="18" align="top">&nbsp; <b>群聊标签与归档恢复</b><br><sub>群聊也有标签、实时状态和「群聊选项…」。已归档或已删除的标签会显示说明页，归档对话点一下即可恢复。</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/icons/clock-counter-clockwise.svg" width="18" height="18" align="top">&nbsp; <b>记住顺序</b><br><sub>重启后主标签顺序、分组展开状态和第二行子对话排序都在。</sub></td>
+    <td valign="top"><img src="assets/icons/shield-warning.svg" width="18" height="18" align="top">&nbsp; <b>不动 App 本体，手机端自动避让</b><br><sub>官方签名完好，App 照常更新；CodexHost 手机遥控端会自动禁用本插件。</sub></td>
   </tr>
 </table>
 
@@ -86,9 +90,15 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 
 ### 在 CodexHost 里
 
-标签栏在对话标题下面，颜色跟着 App 走。标签菜单多了「在新窗口中打开」，「对话选项…」打开的是 CodexHost 自己的会话菜单：置顶、移动到分区、重命名、分叉、复制链接、归档、删除。
+标签栏在对话标题下面，颜色跟着 App 走。标签菜单支持「在新窗口中打开」和「关闭所有标签」，「对话选项…」打开的是 CodexHost 自己的会话菜单：置顶、移动到分区、重命名、分叉、复制链接、归档、删除。群聊同样有独立标签、实时状态和「群聊选项…」；已归档或已删除的对话标签会显示专属说明页，归档对话点一下即可取消归档并打开。
 
-子对话（委派和上下文交接出来的对话）归在主对话下面。只有在这个主对话或它的子对话里时，它们的标签才会出现；默认收起，主对话标签上显示子对话个数，有子对话在运行、等你处理或刚跑完时还会带个点。点数字就能展开，在侧栏里展开或收起父对话也一样。关掉主对话标签会连同子对话标签一起关，拖动它时整组一起移动。
+子对话（委派和上下文交接出来的对话）归在主对话下面，并在标签栏内**向下展开为第二行**，第一行始终只留主对话，`⌘1`–`⌘9` 不会错位。插件会从侧栏和 `watchTree` 实时发现已打开主标签下的所有子对话：即使还没点开，主标签旁也会立刻显示数量徽章和最紧急状态点，第二行以虚线气泡展示未点开的子对话，点一下即可打开，也支持在第二行拖动排序。关掉已打开的子对话标签会退回成虚线气泡而不会永久隐藏；关掉主对话标签会连同整组一起关，拖动主标签时整组一起移动。
+
+在 CodexHost 手机遥控端（手机浏览器、PWA、Android 客户端以及 `< 640 px` 手机窄屏布局），本插件会自动彻底禁用、零副作用，把切换留给官方移动端界面。拆出的独立窗口将「放回主窗口」流式放进对话标题栏尾随区域，不再遮挡右上角按钮或右侧栏。
+
+<p align="center">
+  <img alt="CodexHost 里子对话向下展开为第二行的标签栏，展示已打开子对话、未点开的虚线状态气泡、收起的分组与群聊标签" src="assets/web-subthreads-cutout.png" width="860">
+</p>
 
 <p align="center">
   <img alt="CodexHost 里的标签栏和标签右键菜单：关闭标签、关闭其他标签、关闭右侧标签、在新窗口中打开" src="assets/web-menu-cutout.png" width="760">
@@ -124,7 +134,7 @@ Codex 把所有对话都放在侧栏里。同时开着四五个对话的时候�
 |---|---|
 | 一台 Mac | 在 macOS 27.0.1 上测过 |
 | `/Applications` 里的 `ChatGPT.app`（带 Codex 的 Electron 版） | 测过 26.1027.51404 和 26.1029.61003。`Codex.app` 也能识别，但没测过 |
-| [CodexHost](https://github.com/BytePioneer-AI/codex-host)，插件要用 | 测过 0.17 到 0.32。独立安装用不着 |
+| [CodexHost](https://github.com/BytePioneer-AI/codex-host)，插件要用 | 测过 0.17 及以上版本。独立安装用不着 |
 | `/usr/bin/python3`，独立安装要用 | 在终端运行 `python3 --version`。如果 macOS 提示安装开发者工具，点「安装」 |
 
 <a id="装成-codexhost-插件"></a>
@@ -238,7 +248,9 @@ rm -rf ~/Library/Application\ Support/chatgpt-tabs-inject
 
 - 在 Codex 桌面版里，只有本地的 Codex 对话有标签。远程主机、云端任务和普通 ChatGPT 聊天暂时没有。
 - 「对话选项…」需要侧栏里有这个对话的那一行。对话在折叠的项目里，或者已经不在 CodexHost 的「最近」列表里时，这一项是灰的。
-- 拆出窗口只在 CodexHost 网页版和桌面版里能用，Codex 桌面版里不行。
+- 群聊只能留在主窗口，不能拆成独立窗口。
+- CodexHost 手机遥控端（手机浏览器、PWA、Android 客户端及 `< 640 px` 手机布局）默认禁用本插件，直接使用官方移动端切换界面。
+- CodexHost 原生 Subagent 只在右侧栏查看器中展示，不进入侧栏树和 `watchTree`，因此不会归组到第二行。
 - 没有 CodexHost 就没有 Agent logo，标签上只有标题。
 - 独立安装模式下，每次冷启动 App 会多启动一次，多花几秒。
 - 标签栏依赖 App 页面上的 DOM 属性。App 更新后这些属性改了名，标签栏就不出来，直到选择器跟着改。

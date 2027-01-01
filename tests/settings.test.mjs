@@ -91,7 +91,7 @@ function matchCompound(el, sel) {
   });
 }
 
-function createStrictEnv({ host = 'injector', initialStore = {}, sharedStore = null, throwStorage = false, hasCodexHostIcons = false, harnesses = null, animations = null } = {}) {
+function createStrictEnv({ host = 'injector', initialStore = {}, sharedStore = null, throwStorage = false, hasCodexHostIcons = false, harnesses = null, animations = null, platform = 'MacIntel' } = {}) {
   const store = sharedStore || new Map();
   for (const [k, v] of Object.entries(initialStore)) store.set(k, v);
   let failNextSet = 0, activeListeners = 0;
@@ -427,7 +427,7 @@ function createStrictEnv({ host = 'injector', initialStore = {}, sharedStore = n
   let nextFrame = 0;
   let nowMs = 1000, computedOverride = {};
   const sandbox = {
-    window: win, document: doc, navigator: { language: 'en', userAgent: 'Mozilla/5.0 (Macintosh)' },
+    window: win, document: doc, navigator: { language: 'en', platform, userAgent: platform.startsWith('Mac') ? 'Mozilla/5.0 (Macintosh)' : 'Mozilla/5.0' },
     location: { href: host === 'web' ? 'http://127.0.0.1/' : 'app://-/index.html', origin: 'http://127.0.0.1' },
     URL, AbortController, MutationObserver: Obs, ResizeObserver: Obs, atob, TextDecoder,
     get localStorage() { return win.localStorage; },
@@ -468,6 +468,23 @@ function createStrictEnv({ host = 'injector', initialStore = {}, sharedStore = n
     triggerWebChange() { webSessionCb?.(); },
   };
 }
+
+test('Windows uses Ctrl+1–9 for tab switching and labels the shortcut accordingly', () => {
+  const env = createStrictEnv({ platform: 'Win32', initialStore: {
+    'ruoyu-horizontal-tabs:v1': JSON.stringify([{ id: 't1', title: 'One' }, { id: 't2', title: 'Two' }]),
+  } });
+  addDeskProject(env, 'proj-a', 'Alpha', [['t1', 'One', true], ['t2', 'Two', false]]);
+  const dispose = env.start();
+  try {
+    const bar = env.doc.querySelector('#ruoyu-chat-tabs');
+    env.body.dispatchEvent({ type: 'keydown', key: '2', code: 'Digit2', ctrlKey: true, bubbles: true });
+    assert.equal(bar.querySelector('.rt-active')?.dataset.id, 't2');
+    env.body.dispatchEvent({ type: 'keydown', key: '1', code: 'Digit1', metaKey: true, bubbles: true });
+    assert.equal(bar.querySelector('.rt-active')?.dataset.id, 't2');
+    bar.querySelector('.rt-settings').click();
+    assert.match(env.doc.querySelector('#ruoyu-chat-tabs-prefs').textContent, /Ctrl\+1–Ctrl\+9 shortcuts/);
+  } finally { dispose(); }
+});
 
 // ---- Pure function tests ----
 test('parsePrefs returns defaults on missing or malformed input and validates every field', () => {

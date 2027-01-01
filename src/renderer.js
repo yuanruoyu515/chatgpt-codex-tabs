@@ -164,6 +164,7 @@
   const key = 'ruoyu-horizontal-tabs:v1';
   const attr = 'data-app-action-sidebar-thread-';
   const MAX_TABS = 30;
+  const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent || '');
   // UI strings follow the app's own language: it sets <html lang> from the language chosen in
   // its settings. Languages without a table here fall back to English.
   // Keys: bar, add, closeTip, closeLabel, untitled, close, closeOthers, closeRight, options, noRow, newWindow, moveBack,
@@ -950,6 +951,7 @@
     if (pick === lang) return false;
     lang = pick;
     str = Object.fromEntries(KEYS.map((k, i) => [k, STRINGS[pick][i]]));
+    if (!isMac) str.shortcuts = str.shortcuts.replaceAll('⌘', 'Ctrl+');
     return true;
   }
   localize();
@@ -1695,7 +1697,7 @@
     // The Web UI's own "new chat" button; it sits in the conversation header at every width.
     const button = webNewChatButton();
     if (button) button.click();
-    else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', metaKey: true, altKey: true, bubbles: true }));
+    else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', metaKey: isMac, ctrlKey: !isMac, altKey: true, bubbles: true }));
   }
   function openThread(id) {
     if (!web) return navigate('/local/' + id);
@@ -2092,7 +2094,7 @@
     n = { item, open, dot, label, kids, kidsDot, kidsN, x, title: null, lang: '', kind: null, agentName: '', kidsKey: '', closeKey: '' }; nodes.set(id, n);
     return n;
   }
-  function shortcut(i, total) { return i < 8 ? `⌘${i + 1}` : i === total - 1 ? '⌘9' : ''; }
+  function shortcut(i, total) { const modifier = isMac ? '⌘' : 'Ctrl+'; return i < 8 ? `${modifier}${i + 1}` : i === total - 1 ? `${modifier}9` : ''; }
   function flag(el, cls, on) { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); }
   function setDot(dot, status) {
     if (dot.hidden === !!status) dot.hidden = !status;
@@ -3488,7 +3490,8 @@
     return false;
   }
   function tabKey(e) {
-    if (!prefs.shortcuts || bar.hidden || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || !e.metaKey || e.shiftKey) return;
+    const primary = isMac ? e.metaKey : e.ctrlKey, secondary = isMac ? e.ctrlKey : e.metaKey;
+    if (!prefs.shortcuts || bar.hidden || e.defaultPrevented || e.isComposing || e.altKey || !primary || secondary || e.shiftKey) return;
     // e.code, not e.key: keyboard layouts that put symbols on the digit row still switch tabs.
     const digit = /^Digit([1-9])$/.exec(e.code)?.[1] || (/^[1-9]$/.test(e.key) ? e.key : ''); if (!digit) return;
     if (appModalOpen()) return;
